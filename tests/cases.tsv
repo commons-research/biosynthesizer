@@ -1,0 +1,62 @@
+name	smiles	expected	reference
+palmitic acid	CCCCCCCCCCCCCCCC(=O)O	acetate=16	Dewick 2009, ch. 3, fatty acids
+6-methylsalicylic acid	Cc1cccc(O)c1C(=O)O	acetate=8	Dewick 2009, ch. 3, aromatic polyketides
+orsellinic acid	Cc1cc(O)cc(O)c1C(=O)O	acetate=8	Dewick 2009, ch. 3, aromatic polyketides
+emodin	Cc1cc(O)c2C(=O)c3c(O)cc(O)cc3C(=O)c2c1	acetate=15	Dewick 2009, ch. 3, anthraquinones
+6-deoxyerythronolide B	CCC1OC(=O)C(C)C(O)C(C)C(O)C(C)CC(C)C(=O)C(C)C(O)C1C	acetate=21	Dewick 2009, ch. 3, macrolides
+tributyrin	CCCC(=O)OCC(OC(=O)CCC)COC(=O)CCC	acetate=12;carbohydrate=3	Dewick 2009, ch. 3, fats
+geraniol	CC(C)=CCCC(C)=CCO	terpenoid=10	Dewick 2009, ch. 5, monoterpenes
+limonene	CC1=CCC(CC1)C(C)=C	terpenoid=10	Dewick 2009, ch. 5, monoterpenes
+menthol	CC(C)C1CCC(C)CC1O	terpenoid=10	Dewick 2009, ch. 5, monoterpenes
+thymol	Cc1ccc(C(C)C)c(O)c1	terpenoid=10	Dewick 2009, ch. 5, monoterpenes
+farnesol	CC(C)=CCCC(C)=CCCC(C)=CCO	terpenoid=15	Dewick 2009, ch. 5, sesquiterpenes
+ferruginol	CC(C)c1cc2CCC3C(C)(C)CCCC3(C)c2cc1O	terpenoid=20	Dewick 2009, ch. 5, diterpenes
+squalene	CC(C)=CCCC(C)=CCCC(C)=CCCC=C(C)CCC=C(C)CCC=C(C)C	terpenoid=30	Dewick 2009, ch. 5, triterpenes
+cholesterol	CC(C)CCCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C	terpenoid=27	Dewick 2009, ch. 5, steroids
+estradiol	CC12CCC3c4ccc(O)cc4CCC3C1CCC2O	terpenoid=18	Dewick 2009, ch. 5, steroids
+beta-carotene	CC1=C(C(C)(C)CCC1)C=CC(C)=CC=CC(C)=CC=CC=C(C)C=CC=C(C)C=CC1=C(C)CCCC1(C)C	terpenoid=40	Dewick 2009, ch. 5, tetraterpenes
+cinnamic acid	OC(=O)C=Cc1ccccc1	shikimate=9	Dewick 2009, ch. 4, phenylpropanoids
+eugenol	COc1cc(CC=C)ccc1O	shikimate=9;one-carbon=1	Dewick 2009, ch. 4, phenylpropenes
+gallic acid	OC(=O)c1cc(O)c(O)c(O)c1	shikimate=7	Dewick 2009, ch. 4, simple benzoic acids
+vanillin	COc1cc(C=O)ccc1O	shikimate=7;one-carbon=1	Dewick 2009, ch. 4, benzoic acids from C6C3 compounds
+umbelliferone	O=c1ccc2ccc(O)cc2o1	shikimate=9	Dewick 2009, ch. 4, coumarins
+pinoresinol	COc1cc(ccc1O)C1OCC2C1COC2c1ccc(O)c(OC)c1	shikimate=18;one-carbon=2	Dewick 2009, ch. 4, lignans
+curcumin	COc1cc(C=CC(=O)CC(=O)C=Cc2ccc(O)c(OC)c2)ccc1O	shikimate=18;acetate=1;one-carbon=2	Dewick 2009, ch. 4, diarylheptanoids
+naringenin	O=C1CC(c2ccc(O)cc2)Oc2cc(O)cc(O)c12	shikimate=9;acetate=6	Dewick 2009, ch. 4, flavonoids
+quercetin	O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12	shikimate=9;acetate=6	Dewick 2009, ch. 4, flavonoids
+quercitrin	CC1OC(Oc2c(-c3ccc(O)c(O)c3)oc3cc(O)cc(O)c3c2=O)C(O)C(O)C1O	shikimate=9;acetate=6;carbohydrate=6	Dewick 2009, ch. 4, flavonoids
+genistein	Oc1ccc(cc1)-c1coc2cc(O)cc(O)c2c1=O	shikimate=9;acetate=6	Dewick 2009, ch. 4, isoflavonoids
+resveratrol	Oc1ccc(C=Cc2cc(O)cc(O)c2)cc1	shikimate=9;acetate=5	Dewick 2009, ch. 4, stilbenes
+xanthohumol	COc1cc(O)c(CC=C(C)C)c(O)c1C(=O)C=Cc1ccc(O)cc1	shikimate=9;acetate=6;terpenoid=5;one-carbon=1	Dewick 2009, ch. 4, flavonoids
+tetrahydrocannabinol	CCCCCc1cc(O)c2c(c1)OC(C)(C)C1CCC(C)=CC21	terpenoid=10;acetate=11	Dewick 2009, ch. 3, cannabinoids
+serotonin	NCCc1c[nH]c2ccc(O)cc12	shikimate=10	Dewick 2009, ch. 6, alkaloids derived from tryptophan
+tryptophan	NC(Cc1c[nH]c2ccccc12)C(=O)O	shikimate=11	Dewick 2009, ch. 4, aromatic amino acids
+lysergic acid	CN1CC(C=C2C1Cc1c[nH]c3cccc2c13)C(=O)O	shikimate=10;terpenoid=5;one-carbon=1	Dewick 2009, ch. 6, ergot alkaloids
+ajmalicine	COC(=O)C1=COC(C)C2CN3CCc4c([nH]c5ccccc45)C3CC12	shikimate=10;terpenoid=10;one-carbon=1	Dewick 2009, ch. 6, terpenoid indole alkaloids
+strychnine	O=C1CC2OCC=C3CN4CCC56C4CC3C2C5N1c1ccccc16	shikimate=10;terpenoid=9;acetate=2	Dewick 2009, ch. 6, terpenoid indole alkaloids
+mescaline	COc1cc(CCN)cc(OC)c1OC	shikimate=8;one-carbon=3	Dewick 2009, ch. 6, alkaloids derived from tyrosine
+papaverine	COc1ccc(Cc2nccc3cc(OC)c(OC)cc23)cc1OC	shikimate=16;one-carbon=4	Dewick 2009, ch. 6, benzyltetrahydroisoquinoline alkaloids
+morphine	CN1CCC23c4c5ccc(O)c4OC2C(O)C=CC3C1C5	shikimate=16;one-carbon=1	Dewick 2009, ch. 6, opium alkaloids
+nicotine	CN1CCCC1c1cccnc1	amino acid=9;one-carbon=1	Dewick 2009, ch. 6, alkaloids derived from nicotinic acid
+hygrine	CN1CCCC1CC(C)=O	amino acid=4;acetate=3;one-carbon=1	Dewick 2009, ch. 6, alkaloids derived from ornithine
+hyoscyamine	CN1C2CCC1CC(C2)OC(=O)C(CO)c1ccccc1	amino acid=4;acetate=3;shikimate=9;one-carbon=1	Dewick 2009, ch. 6, tropane alkaloids
+cocaine	COC(=O)C1C(OC(=O)c2ccccc2)CC2CCC1N2C	amino acid=4;acetate=4;shikimate=7;one-carbon=2	Dewick 2009, ch. 6, tropane alkaloids
+piperine	O=C(C=CC=Cc1ccc2OCOc2c1)N1CCCCC1	shikimate=9;acetate=2;amino acid=5;one-carbon=1	Dewick 2009, ch. 6, alkaloids derived from lysine
+lupinine	OCC1CCCN2CCCCC12	amino acid=10	Dewick 2009, ch. 6, quinolizidine alkaloids
+coniine	CCCC1CCCCN1	acetate=8	Dewick 2009, ch. 6, alkaloids formed by amination reactions
+caffeine	Cn1cnc2c1c(=O)n(C)c(=O)n2C	nucleotide=5;one-carbon=3	Dewick 2009, ch. 6, purine alkaloids
+penicillin G	CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O	amino acid=8;shikimate=8	Dewick 2009, ch. 7, beta-lactam antibiotics
+cyclo(Leu-Pro)	CC(C)CC1NC(=O)C2CCCN2C1=O	amino acid=11	Dewick 2009, ch. 7, peptides
+glucose	OCC1OC(O)C(O)C(O)C1O	carbohydrate=6	Dewick 2009, ch. 8, monosaccharides
+sucrose	OCC1OC(OC2(CO)OC(CO)C(O)C2O)C(O)C(O)C1O	carbohydrate=12	Dewick 2009, ch. 8, oligosaccharides
+p-cymene	Cc1ccc(C(C)C)cc1	terpenoid=10	Dewick 2009, ch. 5, monoterpenes
+cuminaldehyde	CC(C)c1ccc(C=O)cc1	terpenoid=10	Dewick 2009, ch. 5, monoterpenes
+furanoeremophilane	Cc1coc2c1CC1(C)C(C)CCCC1C2	terpenoid=15	Dewick 2009, ch. 5, sesquiterpenes
+aucubin	OCC1=CC(O)C2C=COC(OC3OC(CO)C(O)C(O)C3O)C12	terpenoid=9;carbohydrate=6	Dewick 2009, ch. 5, iridoids
+secologanin	C=CC1C(OC2OC(CO)C(O)C(O)C2O)OC=C(C(=O)OC)C1CC=O	terpenoid=10;carbohydrate=6;one-carbon=1	Dewick 2009, ch. 5, iridoids
+chlorogenic acid	OC(=O)C1(O)CC(O)C(O)C(OC(=O)C=Cc2ccc(O)c(O)c2)C1	shikimate=16	Dewick 2009, ch. 4, phenylpropanoids
+gentisein	O=c1c2cc(O)ccc2oc2cc(O)cc(O)c12	shikimate=7;acetate=6	Dewick 2009, ch. 4, xanthones
+moracin M	Oc1cc(O)cc(c1)-c1cc2ccc(O)cc2o1	shikimate=9;acetate=5	Dewick 2009, ch. 4, stilbenes
+retronecine	OCC1=CCN2CCC(O)C12	amino acid=8	Dewick 2009, ch. 6, pyrrolizidine alkaloids
+glyceraldehyde	OCC(O)C=O	carbohydrate=3	Dewick 2009, ch. 8, monosaccharides
+5'-methylthioadenosine	CSCC1OC(n2cnc3c(N)ncnc32)C(O)C1O	carbohydrate=5;nucleotide=5;one-carbon=1	Dewick 2009, ch. 8, monosaccharides

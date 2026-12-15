@@ -1,0 +1,85 @@
+//! Inputs at the boundary of what an attribution accepts.
+
+use biosynthesizer::{Attributor, Error, Pathway};
+
+#[test]
+fn blank_input_is_refused_as_empty() {
+    let attributor = Attributor::new();
+    assert!(matches!(attributor.attribute(""), Err(Error::EmptySmiles)));
+    assert!(matches!(
+        attributor.attribute("  \t"),
+        Err(Error::EmptySmiles)
+    ));
+}
+
+#[test]
+fn malformed_input_is_refused_as_invalid() {
+    let attributor = Attributor::new();
+    assert!(matches!(
+        attributor.attribute("C1CC"),
+        Err(Error::InvalidSmiles(_))
+    ));
+    assert!(matches!(
+        attributor.attribute("not a smiles"),
+        Err(Error::InvalidSmiles(_))
+    ));
+}
+
+#[test]
+fn a_structure_without_carbon_has_no_pathway() {
+    let attribution = Attributor::new().attribute("O").expect("water parses");
+    assert_eq!(attribution.carbon_count(), 0);
+    assert_eq!(attribution.pathways(), Vec::new());
+    assert!(attribution.coverage().abs() < f64::EPSILON);
+}
+
+#[test]
+fn a_counter_ion_leaves_the_organic_part_attributed() {
+    let attribution = Attributor::new()
+        .attribute("CCCCCCCC(=O)[O-].[Na+]")
+        .expect("salt parses");
+    assert_eq!(attribution.carbons(Pathway::Acetate), 8);
+}
+
+#[test]
+fn each_component_of_a_mixture_is_attributed() {
+    let attribution = Attributor::new()
+        .attribute("CCCCCC(=O)O.OCC1OC(O)C(O)C(O)C1O")
+        .expect("mixture parses");
+    assert_eq!(attribution.carbons(Pathway::Acetate), 6);
+    assert_eq!(attribution.carbons(Pathway::Carbohydrate), 6);
+}
+
+#[test]
+fn charged_atoms_do_not_hide_a_unit() {
+    let attribution = Attributor::new()
+        .attribute("C[N+](C)(C)CC(=O)[O-]")
+        .expect("glycine betaine parses");
+    assert_eq!(attribution.carbons(Pathway::OneCarbon), 3);
+    assert_eq!(attribution.carbons(Pathway::AminoAcid), 2);
+}
+
+#[test]
+fn explicit_hydrogens_and_isotopes_do_not_change_the_answer() {
+    let attributor = Attributor::new();
+    for smiles in ["[H]C([H])([H])CCCCC(=O)O", "[13CH3]CCCCC(=O)O"] {
+        let attribution = attributor.attribute(smiles).expect("labelled acid parses");
+        assert_eq!(attribution.carbons(Pathway::Acetate), 6, "{smiles}");
+    }
+}
+
+#[test]
+fn a_macrocycle_is_attributed_whole() {
+    let attribution = Attributor::new()
+        .attribute("O=C1CCCCCCCCCCCCCCCO1")
+        .expect("macrolide parses");
+    assert_eq!(attribution.carbons(Pathway::Acetate), 16);
+    assert_eq!(attribution.unassigned_carbons(), Vec::<usize>::new());
+}
+
+#[test]
+fn unassigned_carbons_are_reported_by_index() {
+    let attribution = Attributor::new().attribute("C").expect("methane parses");
+    assert_eq!(attribution.unassigned_carbons(), vec![0]);
+    assert!(attribution.coverage().abs() < f64::EPSILON);
+}

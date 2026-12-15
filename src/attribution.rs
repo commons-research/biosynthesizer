@@ -1,0 +1,552 @@
+use core::str::FromStr;
+
+use elements_rs::Element;
+use smarts_rs::{AtomExpr, CompiledQuery, PreparedTarget, QueryMol};
+use smiles_rs::Smiles;
+
+use crate::{
+    BuildingBlock, Error, Pathway,
+    packing::largest_disjoint_subset,
+    rules::{AnchorBonds, RULES, Rule, RuleKind},
+};
+
+/// Largest number of free carbons that may separate two packed units of one chain.
+const MAXIMUM_GAP: usize = 1;
+
+/// One building block located in a structure.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unit {
+    block: BuildingBlock,
+    atoms: Vec<usize>,
+    carbons: usize,
+    rule: &'static str,
+    reference: &'static str,
+}
+
+impl Unit {
+    /// Building block this unit is an instance of.
+    #[must_use]
+    pub const fn block(&self) -> BuildingBlock {
+        self.block
+    }
+
+    /// Indices of the unit's atoms, counted in the order the SMILES string writes them.
+    #[must_use]
+    pub fn atoms(&self) -> &[usize] {
+        &self.atoms
+    }
+
+    /// Number of carbon atoms in the unit.
+    #[must_use]
+    pub const fn carbons(&self) -> usize {
+        self.carbons
+    }
+
+    /// Name of the rule that located the unit.
+    #[must_use]
+    pub const fn rule(&self) -> &'static str {
+        self.rule
+    }
+
+    /// Chapter and section of Dewick (2009) behind the rule.
+    #[must_use]
+    pub const fn reference(&self) -> &'static str {
+        self.reference
+    }
+}
+
+/// Carbon atoms one pathway supplies to a structure.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PathwayShare {
+    /// The supplying pathway.
+    pub pathway: Pathway,
+    /// Number of carbon atoms assigned to the pathway.
+    pub carbons: usize,
+    /// `carbons` divided by the number of carbon atoms in the structure.
+    pub fraction: f64,
+}
+
+/// Building blocks found in one structure.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Attribution {
+    units: Vec<Unit>,
+    carbon_atoms: Vec<usize>,
+    unit_of_atom: Vec<Option<usize>>,
+}
+
+impl Attribution {
+    /// Units in the order the rules located them.
+    #[must_use]
+    pub fn units(&self) -> &[Unit] {
+        &self.units
+    }
+
+    /// Number of carbon atoms in the structure.
+    #[must_use]
+    pub const fn carbon_count(&self) -> usize {
+        self.carbon_atoms.len()
+    }
+
+    /// Number of carbon atoms assigned to `pathway`.
+    #[must_use]
+    pub fn carbons(&self, pathway: Pathway) -> usize {
+        self.units
+            .iter()
+            .filter(|unit| unit.block.pathway() == pathway)
+            .map(Unit::carbons)
+            .sum()
+    }
+
+    /// Pathways that supply at least one carbon atom, largest share first.
+    ///
+    /// More than one entry marks a hybrid origin, such as shikimate and acetate in a flavonoid.
+    #[must_use]
+    pub fn pathways(&self) -> Vec<PathwayShare> {
+        let total = self.carbon_count();
+        let mut shares: Vec<PathwayShare> = Pathway::ALL
+            .into_iter()
+            .filter_map(|pathway| {
+                let carbons = self.carbons(pathway);
+                (carbons > 0).then(|| PathwayShare {
+                    pathway,
+                    carbons,
+                    fraction: ratio(carbons, total),
+                })
+            })
+            .collect();
+        shares.sort_by_key(|share| core::cmp::Reverse(share.carbons));
+        shares
+    }
+
+    /// Indices of the carbon atoms no rule assigned.
+    #[must_use]
+    pub fn unassigned_carbons(&self) -> Vec<usize> {
+        self.carbon_atoms
+            .iter()
+            .copied()
+            .filter(|&atom| self.unit_of_atom[atom].is_none())
+            .collect()
+    }
+
+    /// Fraction of the carbon atoms assigned to a unit, or zero for a structure without carbon.
+    #[must_use]
+    pub fn coverage(&self) -> f64 {
+        let total = self.carbon_count();
+        ratio(total - self.unassigned_carbons().len(), total)
+    }
+}
+
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "atom counts are far below the 2^52 limit of exact f64 integers"
+)]
+fn ratio(part: usize, whole: usize) -> f64 {
+    if whole == 0 {
+        0.0
+    } else {
+        part as f64 / whole as f64
+    }
+}
+
+/// Assigns the atoms of a structure to biosynthetic building blocks.
+///
+/// Building an `Attributor` compiles the rule table, so one instance should serve many structures.
+pub struct Attributor {
+    rules: Vec<CompiledRule>,
+}
+
+struct CompiledRule {
+    rule: &'static Rule,
+    matcher: Matcher,
+}
+
+enum Matcher {
+    Template {
+        query: CompiledQuery,
+        /// Block and query atom positions of each unit a match yields.
+        groups: Vec<(BuildingBlock, Vec<usize>)>,
+    },
+    Packing {
+        query: CompiledQuery,
+        positions: Vec<usize>,
+        block: BuildingBlock,
+        minimum_linked_units: usize,
+    },
+    Fragment,
+}
+
+impl Default for Attributor {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Attributor {
+    /// Compiles the built-in rule table.
+    ///
+    /// # Panics
+    ///
+    /// Panics when a built-in rule holds an invalid SMARTS pattern or an unlisted map number,
+    /// which the crate's tests exclude.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            rules: RULES
+                .iter()
+                .map(|rule| CompiledRule {
+                    rule,
+                    matcher: compile(rule),
+                })
+                .collect(),
+        }
+    }
+
+    /// Locates the building blocks of the structure written as `smiles`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::EmptySmiles`] for blank input and [`Error::InvalidSmiles`] when the text does not parse.
+    pub fn attribute(&self, smiles: &str) -> Result<Attribution, Error> {
+        let smiles = smiles.trim();
+        if smiles.is_empty() {
+            return Err(Error::EmptySmiles);
+        }
+        let target = PreparedTarget::new(Smiles::from_str(smiles)?);
+        let mut workspace = Workspace::new(&target);
+        for compiled in &self.rules {
+            workspace.apply(compiled);
+        }
+        Ok(workspace.finish())
+    }
+}
+
+fn compile(rule: &'static Rule) -> Matcher {
+    match rule.kind {
+        RuleKind::Template { smarts, blocks, .. } => {
+            let (query, maps) = parse(rule.name, smarts);
+            let mut groups: Vec<(u32, BuildingBlock, Vec<usize>)> = Vec::new();
+            for (position, map) in maps.into_iter().enumerate() {
+                let Some(map) = map else { continue };
+                if let Some(group) = groups.iter_mut().find(|group| group.0 == map) {
+                    group.2.push(position);
+                } else {
+                    let block = blocks
+                        .iter()
+                        .find(|entry| entry.0 == map)
+                        .unwrap_or_else(|| {
+                            panic!("rule `{}` lists no block for map {map}", rule.name)
+                        })
+                        .1;
+                    groups.push((map, block, vec![position]));
+                }
+            }
+            Matcher::Template {
+                query,
+                groups: groups
+                    .into_iter()
+                    .map(|(_, block, positions)| (block, positions))
+                    .collect(),
+            }
+        }
+        RuleKind::Packing {
+            smarts,
+            block,
+            minimum_linked_units,
+            ..
+        } => {
+            let (query, maps) = parse(rule.name, smarts);
+            let positions = maps
+                .iter()
+                .enumerate()
+                .filter_map(|(position, map)| map.map(|_| position))
+                .collect();
+            Matcher::Packing {
+                query,
+                positions,
+                block,
+                minimum_linked_units,
+            }
+        }
+        RuleKind::Fragment { .. } => Matcher::Fragment,
+    }
+}
+
+/// Compiles `smarts` and returns it with the map number of each query atom.
+fn parse(rule_name: &str, smarts: &str) -> (CompiledQuery, Vec<Option<u32>>) {
+    let query = QueryMol::from_str(smarts)
+        .unwrap_or_else(|error| panic!("rule `{rule_name}` holds an invalid SMARTS, {error}"));
+    let maps = query
+        .atoms()
+        .iter()
+        .map(|atom| match &atom.expr {
+            AtomExpr::Bracket(bracket) => bracket.atom_map,
+            AtomExpr::Wildcard | AtomExpr::Bare { .. } => None,
+        })
+        .collect();
+    let compiled = CompiledQuery::new(query)
+        .unwrap_or_else(|error| panic!("rule `{rule_name}` holds an unsupported SMARTS, {error}"));
+    (compiled, maps)
+}
+
+struct Workspace<'a> {
+    target: &'a PreparedTarget,
+    neighbors: Vec<Vec<usize>>,
+    is_carbon: Vec<bool>,
+    unit_of_atom: Vec<Option<usize>>,
+    units: Vec<Unit>,
+}
+
+impl<'a> Workspace<'a> {
+    fn new(target: &'a PreparedTarget) -> Self {
+        let atom_count = target.atom_count();
+        let molecule = target.target();
+        let neighbors = (0..atom_count)
+            .map(|atom| {
+                molecule
+                    .edges_for_node(atom)
+                    .map(|edge| {
+                        if edge.source() == atom {
+                            edge.target()
+                        } else {
+                            edge.source()
+                        }
+                    })
+                    .collect()
+            })
+            .collect();
+        let is_carbon = (0..atom_count)
+            .map(|atom| {
+                target
+                    .atom(atom)
+                    .and_then(smiles_rs::atom::Atom::element)
+                    .is_some_and(|element| element == Element::C)
+            })
+            .collect();
+        Self {
+            target,
+            neighbors,
+            is_carbon,
+            unit_of_atom: vec![None; atom_count],
+            units: Vec::new(),
+        }
+    }
+
+    fn finish(self) -> Attribution {
+        Attribution {
+            units: self.units,
+            carbon_atoms: self
+                .is_carbon
+                .iter()
+                .enumerate()
+                .filter_map(|(atom, &is_carbon)| is_carbon.then_some(atom))
+                .collect(),
+            unit_of_atom: self.unit_of_atom,
+        }
+    }
+
+    fn apply(&mut self, compiled: &CompiledRule) {
+        match (&compiled.matcher, &compiled.rule.kind) {
+            (Matcher::Template { query, groups }, _) => {
+                for found in query.substructure_matches(self.target) {
+                    let units: Vec<(BuildingBlock, Vec<usize>)> = groups
+                        .iter()
+                        .map(|(block, positions)| {
+                            (
+                                *block,
+                                positions.iter().map(|&position| found[position]).collect(),
+                            )
+                        })
+                        .collect();
+                    if units.iter().all(|(_, atoms)| self.all_free(atoms)) {
+                        for (block, atoms) in units {
+                            self.claim(compiled.rule, block, atoms);
+                        }
+                    }
+                }
+            }
+            (
+                Matcher::Packing {
+                    query,
+                    positions,
+                    block,
+                    minimum_linked_units,
+                },
+                _,
+            ) => {
+                let mut candidates: Vec<Vec<usize>> = query
+                    .substructure_matches(self.target)
+                    .iter()
+                    .map(|found| {
+                        let mut atoms: Vec<usize> =
+                            positions.iter().map(|&position| found[position]).collect();
+                        atoms.sort_unstable();
+                        atoms
+                    })
+                    .filter(|atoms| self.all_free(atoms))
+                    .collect();
+                candidates.sort_unstable();
+                candidates.dedup();
+                let mut packed: Vec<Vec<usize>> =
+                    largest_disjoint_subset(&candidates, self.unit_of_atom.len())
+                        .into_iter()
+                        .map(|index| core::mem::take(&mut candidates[index]))
+                        .collect();
+                for cluster in self.linked_clusters(&packed) {
+                    if cluster.len() >= *minimum_linked_units {
+                        for index in cluster {
+                            self.claim(compiled.rule, *block, core::mem::take(&mut packed[index]));
+                        }
+                    }
+                }
+            }
+            (
+                Matcher::Fragment,
+                RuleKind::Fragment {
+                    anchors,
+                    block,
+                    minimum_carbons,
+                    maximum_carbons,
+                    minimum_bonds,
+                    anchor_bonds,
+                },
+            ) => {
+                for fragment in self.free_carbon_fragments() {
+                    if fragment.len() < *minimum_carbons || fragment.len() > *maximum_carbons {
+                        continue;
+                    }
+                    let bonds = fragment
+                        .iter()
+                        .flat_map(|&atom| {
+                            self.neighbors[atom]
+                                .iter()
+                                .map(move |&neighbor| (atom, neighbor))
+                        })
+                        .filter(|&(atom, neighbor)| match anchor_bonds {
+                            AnchorBonds::Any => true,
+                            AnchorBonds::Carbon => self.is_carbon[neighbor],
+                            AnchorBonds::CarbonInRing => {
+                                self.is_carbon[neighbor] && self.target.is_ring_bond(atom, neighbor)
+                            }
+                        })
+                        .filter(|&(_, neighbor)| {
+                            self.unit_of_atom[neighbor]
+                                .is_some_and(|unit| anchors.contains(&self.units[unit].block))
+                        })
+                        .count();
+                    if bonds >= *minimum_bonds {
+                        self.claim(compiled.rule, *block, fragment);
+                    }
+                }
+            }
+            (Matcher::Fragment, _) => {}
+        }
+    }
+
+    fn all_free(&self, atoms: &[usize]) -> bool {
+        atoms.iter().all(|&atom| self.unit_of_atom[atom].is_none())
+    }
+
+    fn claim(&mut self, rule: &'static Rule, block: BuildingBlock, atoms: Vec<usize>) {
+        let index = self.units.len();
+        for &atom in &atoms {
+            self.unit_of_atom[atom] = Some(index);
+        }
+        self.units.push(Unit {
+            block,
+            carbons: atoms.iter().filter(|&&atom| self.is_carbon[atom]).count(),
+            atoms,
+            rule: rule.name,
+            reference: rule.reference,
+        });
+    }
+
+    /// Groups the packed units joined by a bond or by at most `MAXIMUM_GAP` free carbons, as indices into `packed`.
+    fn linked_clusters(&self, packed: &[Vec<usize>]) -> Vec<Vec<usize>> {
+        let mut unit_of_packed_atom = vec![None; self.unit_of_atom.len()];
+        for (index, atoms) in packed.iter().enumerate() {
+            for &atom in atoms {
+                unit_of_packed_atom[atom] = Some(index);
+            }
+        }
+        let mut is_clustered = vec![false; packed.len()];
+        let mut clusters: Vec<Vec<usize>> = Vec::new();
+        for start in 0..packed.len() {
+            if is_clustered[start] {
+                continue;
+            }
+            is_clustered[start] = true;
+            let mut members = vec![start];
+            let mut pending = vec![start];
+            while let Some(unit) = pending.pop() {
+                for other in self.units_near(&packed[unit], &unit_of_packed_atom) {
+                    if !is_clustered[other] {
+                        is_clustered[other] = true;
+                        members.push(other);
+                        pending.push(other);
+                    }
+                }
+            }
+            clusters.push(members);
+        }
+        clusters
+    }
+
+    /// Returns the packed units reached from `atoms` across at most `MAXIMUM_GAP` free carbons.
+    fn units_near(&self, atoms: &[usize], unit_of_packed_atom: &[Option<usize>]) -> Vec<usize> {
+        let mut visited = vec![false; self.unit_of_atom.len()];
+        for &atom in atoms {
+            visited[atom] = true;
+        }
+        let mut reached = Vec::new();
+        let mut frontier = atoms.to_vec();
+        for gap in 0..=MAXIMUM_GAP {
+            let mut next = Vec::new();
+            for &atom in &frontier {
+                for &neighbor in &self.neighbors[atom] {
+                    if visited[neighbor] {
+                        continue;
+                    }
+                    visited[neighbor] = true;
+                    if let Some(unit) = unit_of_packed_atom[neighbor] {
+                        reached.push(unit);
+                    } else if gap < MAXIMUM_GAP
+                        && self.is_carbon[neighbor]
+                        && self.unit_of_atom[neighbor].is_none()
+                    {
+                        next.push(neighbor);
+                    }
+                }
+            }
+            frontier = next;
+        }
+        reached
+    }
+
+    /// Returns the free carbon atoms grouped by carbon to carbon connectivity.
+    fn free_carbon_fragments(&self) -> Vec<Vec<usize>> {
+        let is_free_carbon =
+            |atom: usize| self.is_carbon[atom] && self.unit_of_atom[atom].is_none();
+        let mut visited = vec![false; self.is_carbon.len()];
+        let mut fragments = Vec::new();
+        for start in 0..self.is_carbon.len() {
+            if visited[start] || !is_free_carbon(start) {
+                continue;
+            }
+            visited[start] = true;
+            let mut fragment = vec![start];
+            let mut pending = vec![start];
+            while let Some(atom) = pending.pop() {
+                for &neighbor in &self.neighbors[atom] {
+                    if !visited[neighbor] && is_free_carbon(neighbor) {
+                        visited[neighbor] = true;
+                        fragment.push(neighbor);
+                        pending.push(neighbor);
+                    }
+                }
+            }
+            fragment.sort_unstable();
+            fragments.push(fragment);
+        }
+        fragments
+    }
+}
