@@ -27,4 +27,6 @@ cargo run --release --features cli -- attribute 'CN1CCC[C@H]1c1cccnc1'
 cargo run --release --features cli -- table --input structures.tsv --smiles-column smiles --output attributed.tsv
 ```
 
+`apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`.
+
 An aromatic ring that no template recognises is attributed to acetate, and reduced polyketides with methyl branches can lose carbons to the terpenoid rule.

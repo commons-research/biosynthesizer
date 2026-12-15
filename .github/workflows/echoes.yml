@@ -6,6 +6,8 @@ name: echoes
 
 permissions:
   contents: read
+  # A private repository hides its pull requests from a token without this scope.
+  pull-requests: read
 
 concurrency:
   group: echoes-${{ github.event.pull_request.number }}

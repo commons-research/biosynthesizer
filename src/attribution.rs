@@ -118,6 +118,34 @@ impl Attribution {
         shares
     }
 
+    /// Carbon count of each pathway as text, largest share first, such as `shikimate:9;acetate:6`.
+    #[must_use]
+    pub fn pathway_summary(&self) -> String {
+        let entries: Vec<String> = self
+            .pathways()
+            .iter()
+            .map(|share| format!("{}:{}", share.pathway, share.carbons))
+            .collect();
+        entries.join(";")
+    }
+
+    /// Number of units of each block as text, in order of first appearance, such as `C6C3:1;C2:3`.
+    #[must_use]
+    pub fn block_summary(&self) -> String {
+        let mut counts: Vec<(BuildingBlock, usize)> = Vec::new();
+        for unit in &self.units {
+            match counts.iter_mut().find(|entry| entry.0 == unit.block) {
+                Some(entry) => entry.1 += 1,
+                None => counts.push((unit.block, 1)),
+            }
+        }
+        let entries: Vec<String> = counts
+            .iter()
+            .map(|(block, count)| format!("{block}:{count}"))
+            .collect();
+        entries.join(";")
+    }
+
     /// Indices of the carbon atoms no rule assigned.
     #[must_use]
     pub fn unassigned_carbons(&self) -> Vec<usize> {

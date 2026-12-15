@@ -1,0 +1,62 @@
+name: Pages
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DIOXUS_CLI_VERSION: 0.7.10
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - id: dioxus-cli
+        uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/dx
+          key: dioxus-cli-${{ runner.os }}-${{ env.DIOXUS_CLI_VERSION }}
+      - if: steps.dioxus-cli.outputs.cache-hit != 'true'
+        run: cargo install dioxus-cli --locked --version "$DIOXUS_CLI_VERSION"
+      # A project site is served under the repository name.
+      - run: dx build --platform web --release --package biosynthesizer-web --base-path "$REPOSITORY_NAME"
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/dx/biosynthesizer-web/release/web/public
+
+  deploy:
+    name: Deploy the site
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

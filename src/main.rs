@@ -8,7 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use biosynthesizer::{Attribution, Attributor, BuildingBlock};
+use biosynthesizer::{Attribution, Attributor};
 use clap::{Parser, Subcommand};
 use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
@@ -122,32 +122,6 @@ fn print_attribution(attribution: &Attribution) -> Result<(), CliError> {
     Ok(())
 }
 
-/// Renders the pathway carbon counts as `shikimate:9;acetate:6`.
-fn pathway_field(attribution: &Attribution) -> String {
-    let entries: Vec<String> = attribution
-        .pathways()
-        .iter()
-        .map(|share| format!("{}:{}", share.pathway, share.carbons))
-        .collect();
-    entries.join(";")
-}
-
-/// Renders the number of units of each block as `C6C3:1;C2:3`, in order of first appearance.
-fn block_field(attribution: &Attribution) -> String {
-    let mut counts: Vec<(BuildingBlock, usize)> = Vec::new();
-    for unit in attribution.units() {
-        match counts.iter_mut().find(|entry| entry.0 == unit.block()) {
-            Some(entry) => entry.1 += 1,
-            None => counts.push((unit.block(), 1)),
-        }
-    }
-    let entries: Vec<String> = counts
-        .iter()
-        .map(|(block, count)| format!("{block}:{count}"))
-        .collect();
-    entries.join(";")
-}
-
 fn delimiter(path: &Path) -> u8 {
     let uncompressed = if is_gzip(path) {
         path.with_extension("")
@@ -176,8 +150,8 @@ fn attribute_row(attributor: &Attributor, smiles: &str) -> RowResult {
     let (fields, failed) = match attributor.attribute(smiles) {
         Ok(attribution) => (
             [
-                pathway_field(&attribution),
-                block_field(&attribution),
+                attribution.pathway_summary(),
+                attribution.block_summary(),
                 format!("{:.3}", attribution.coverage()),
                 String::new(),
             ],
