@@ -29,4 +29,11 @@ cargo run --release --features cli -- table --input structures.tsv --smiles-colu
 
 `apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`.
 
+Its second tab explores LOTUS as two linked trees, biosynthetic origin and taxonomy. `crates/atlas` builds the files it reads from the [LOTUS frozen metadata](https://doi.org/10.5281/zenodo.5794106) (CC BY 4.0).
+
+```sh
+cargo run --release -p biosynthesizer-atlas --features build -- --input 260413_frozen_metadata.csv.gz \
+  --output atlas --title "LOTUS frozen metadata of 2026-04-13" --doi 10.5281/zenodo.19360665 --licence "CC BY 4.0"
+```
+
 An aromatic ring that no template recognises is attributed to acetate, and reduced polyketides with methyl branches can lose carbons to the terpenoid rule.

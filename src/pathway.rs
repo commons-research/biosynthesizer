@@ -22,7 +22,8 @@ pub enum Pathway {
 }
 
 impl Pathway {
-    pub(crate) const ALL: [Self; 7] = [
+    /// Order in which per-pathway values are stored and reported.
+    pub const ALL: [Self; 7] = [
         Self::Acetate,
         Self::Shikimate,
         Self::Terpenoid,

@@ -2,11 +2,12 @@
 
 use std::rc::Rc;
 
-use biosynthesizer::{Attributor, Pathway, PathwayShare};
+use biosynthesizer::{Attributor, PathwayShare};
 use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 
 use crate::{
+    bar::{Legend, Segment, ShareBar, pathway_class},
     batch::{Row, attribute_entry, parse_entries, results_table},
     download::save_table,
 };
@@ -24,25 +25,25 @@ const EXAMPLES: [(&str, &str); 4] = [
     ("hyoscyamine", "CN1C2CCC1CC(C2)OC(=O)C(CO)c1ccccc1"),
 ];
 
-const LEGEND: [Pathway; 7] = [
-    Pathway::Acetate,
-    Pathway::Shikimate,
-    Pathway::Terpenoid,
-    Pathway::AminoAcid,
-    Pathway::Carbohydrate,
-    Pathway::Nucleotide,
-    Pathway::OneCarbon,
-];
+/// Turns pathway shares into bar segments and the number of carbons no pathway covers.
+fn bar_parts(shares: &[PathwayShare], carbon_count: usize) -> (Vec<Segment>, usize) {
+    let segments = shares
+        .iter()
+        .map(|share| Segment {
+            pathway: share.pathway.name().to_owned(),
+            weight: share.carbons,
+        })
+        .collect();
+    let assigned: usize = shares.iter().map(|share| share.carbons).sum();
+    (segments, carbon_count.saturating_sub(assigned))
+}
 
-pub(crate) const fn pathway_class(pathway: Pathway) -> &'static str {
-    match pathway {
-        Pathway::Acetate => "acetate",
-        Pathway::Shikimate => "shikimate",
-        Pathway::Terpenoid => "terpenoid",
-        Pathway::AminoAcid => "amino-acid",
-        Pathway::Carbohydrate => "carbohydrate",
-        Pathway::Nucleotide => "nucleotide",
-        Pathway::OneCarbon => "one-carbon",
+/// A bar of the carbons each pathway supplies, with the unassigned carbons last.
+#[component]
+fn PathwayBar(shares: Vec<PathwayShare>, carbon_count: usize) -> Element {
+    let (segments, remainder) = bar_parts(&shares, carbon_count);
+    rsx! {
+        ShareBar { segments, remainder }
     }
 }
 
@@ -220,40 +221,6 @@ pub(crate) fn Classifier() -> Element {
     }
 }
 
-#[component]
-fn Legend() -> Element {
-    rsx! {
-        ul { class: "legend",
-            for pathway in LEGEND {
-                li {
-                    span { class: "swatch {pathway_class(pathway)}" }
-                    "{pathway}"
-                }
-            }
-            li {
-                span { class: "swatch unassigned" }
-                "unassigned"
-            }
-        }
-    }
-}
-
-/// A bar whose segments are the carbons each pathway supplies, with the unassigned carbons last.
-#[component]
-pub(crate) fn PathwayBar(shares: Vec<PathwayShare>, carbon_count: usize) -> Element {
-    rsx! {
-        div { class: "bar",
-            for share in shares {
-                span {
-                    class: "segment {pathway_class(share.pathway)}",
-                    style: "flex-grow: {share.carbons}",
-                    title: "{share.pathway} {share.carbons} of {carbon_count} carbons",
-                }
-            }
-        }
-    }
-}
-
 /// Pathways and units of one structure.
 #[component]
 fn Detail(smiles: String) -> Element {
@@ -291,7 +258,7 @@ fn Detail(smiles: String) -> Element {
                     for share in shares {
                         tr {
                             td {
-                                span { class: "swatch {pathway_class(share.pathway)}" }
+                                span { class: "swatch {pathway_class(share.pathway.name())}" }
                                 "{share.pathway}"
                             }
                             td { "{share.carbons}" }
@@ -327,7 +294,7 @@ fn Detail(smiles: String) -> Element {
                         tr {
                             td { "{unit.block()}" }
                             td {
-                                span { class: "swatch {pathway_class(unit.block().pathway())}" }
+                                span { class: "swatch {pathway_class(unit.block().pathway().name())}" }
                                 "{unit.block().pathway()}"
                             }
                             td { "{unit.carbons()}" }
