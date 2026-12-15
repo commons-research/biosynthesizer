@@ -1,0 +1,5 @@
+[application]
+name = "biosynthesizer-web"
+
+[web.app]
+title = "biosynthesizer"

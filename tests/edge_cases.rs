@@ -78,6 +78,15 @@ fn a_macrocycle_is_attributed_whole() {
 }
 
 #[test]
+fn summaries_list_pathways_by_share_and_blocks_by_appearance() {
+    let attribution = Attributor::new()
+        .attribute("O=C1CC(c2ccc(O)cc2)Oc2cc(O)cc(O)c12")
+        .expect("naringenin parses");
+    assert_eq!(attribution.pathway_summary(), "shikimate:9;acetate:6");
+    assert_eq!(attribution.block_summary(), "C6C3:1;C2:3");
+}
+
+#[test]
 fn unassigned_carbons_are_reported_by_index() {
     let attribution = Attributor::new().attribute("C").expect("methane parses");
     assert_eq!(attribution.unassigned_carbons(), vec![0]);

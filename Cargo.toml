@@ -1,11 +1,32 @@
-[package]
-name = "biosynthesizer"
+[workspace]
+members = [".", "apps/web"]
+resolver = "3"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.92"
-description = "Attributes the carbon atoms of a natural product to Dewick biosynthetic building blocks and pathways"
 license = "MIT"
 repository = "https://github.com/commons-research/biosynthesizer"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+[package]
+name = "biosynthesizer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Attributes the carbon atoms of a natural product to Dewick biosynthetic building blocks and pathways"
 readme = "README.md"
 keywords = ["biosynthesis", "natural-products", "smarts", "cheminformatics", "chemistry"]
 categories = ["science"]
@@ -27,12 +48,5 @@ thiserror = "2.0.21"
 name = "biosynthesizer"
 required-features = ["cli"]
 
-[lints.rust]
-missing_docs = "warn"
-unsafe_code = "forbid"
-
-[lints.clippy]
-all = { level = "deny", priority = -1 }
-pedantic = { level = "warn", priority = -1 }
-allow_attributes = "deny"
-allow_attributes_without_reason = "deny"
+[lints]
+workspace = true
