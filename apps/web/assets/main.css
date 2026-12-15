@@ -161,6 +161,32 @@ table.results tr.selected {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
+table.compact {
+  table-layout: fixed;
+}
+
+table.compact td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+table.compact th:nth-child(1) {
+  width: 24%;
+}
+
+table.compact th:nth-child(2) {
+  width: 30%;
+}
+
+table.compact th:nth-child(3) {
+  width: 12%;
+}
+
+table.compact th:nth-child(4) {
+  width: 20%;
+}
+
 .smiles,
 .atoms {
   font: 12px/1.4 ui-monospace, monospace;
@@ -202,6 +228,119 @@ td.smiles {
   border-radius: 2px;
   margin-right: 0.35rem;
   vertical-align: baseline;
+}
+
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.atlas .card {
+  margin: 0;
+  max-height: 34rem;
+  overflow-y: auto;
+}
+
+@media (max-width: 800px) {
+  .atlas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tree .row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.12rem 0.3rem;
+  border-radius: 4px;
+}
+
+.tree .row:hover,
+.tree .row.selected {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.tree .row.nested {
+  padding-left: 2.2rem;
+}
+
+.tree .name {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree .count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.tree .bar,
+.tree .meter {
+  flex: 0 0 8rem;
+  min-width: 0;
+}
+
+.toggle {
+  width: 1.4rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  flex: none;
+}
+
+.rank {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+
+.meter {
+  display: flex;
+  height: 0.5rem;
+}
+
+.meter span {
+  flex-basis: 0;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.meter span.rest {
+  background: none;
+}
+
+button.chip {
+  border-radius: 999px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button.link.nested {
+  margin-left: 2.2rem;
+}
+
+input[type="search"] {
+  width: 100%;
+  font: inherit;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  margin-bottom: 0.5rem;
+}
+
+.matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  margin-bottom: 0.5rem;
 }
 
 .acetate {
