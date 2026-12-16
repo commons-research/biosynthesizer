@@ -1,7 +1,6 @@
 name: Pages
 
 "on":
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -60,14 +59,12 @@ jobs:
             --input "lotus/$LOTUS_FILE" --output "$SITE/atlas" \
             --title "LOTUS frozen metadata of 2026-04-13" \
             --doi "10.5281/zenodo.$LOTUS_RECORD" --licence "CC BY 4.0" --threads 4
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ env.SITE }}
 
   deploy:
     name: Deploy the site
-    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-26.04
     timeout-minutes: 10
