@@ -37,3 +37,5 @@ cargo run --release -p biosynthesizer-atlas --features build -- --input 260413_f
 ```
 
 An aromatic ring that no template recognises is attributed to acetate, and reduced polyketides with methyl branches can lose carbons to the terpenoid rule.
+
+The LOTUS freeze of 2026-04-13 writes `\\` where SMILES has `\`, a fault it inherits from the PubChem RDF dump. Its 29 604 affected structures (13 %) do not parse and are listed under `unreadable structure` in the atlas. This is open and to be revisited.

@@ -1,0 +1,2 @@
+# Database names that `doc_markdown` would take for code.
+doc-valid-idents = ["PubChem", ".."]
