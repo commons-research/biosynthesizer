@@ -94,6 +94,7 @@ fn run(command: Command) -> Result<(), CliError> {
 
 fn print_attribution(attribution: &Attribution) -> Result<(), CliError> {
     let mut out = io::stdout().lock();
+    writeln!(out, "class\t{}\n", attribution.class_summary())?;
     writeln!(out, "pathway\tcarbons\tfraction")?;
     for share in attribution.pathways() {
         writeln!(
@@ -140,7 +141,7 @@ fn is_gzip(path: &Path) -> bool {
 }
 
 struct RowResult {
-    fields: [String; 4],
+    fields: [String; 5],
     failed: bool,
     elapsed: Duration,
 }
@@ -150,6 +151,7 @@ fn attribute_row(attributor: &Attributor, smiles: &str) -> RowResult {
     let (fields, failed) = match attributor.attribute(smiles) {
         Ok(attribution) => (
             [
+                attribution.class_summary(),
                 attribution.pathway_summary(),
                 attribution.block_summary(),
                 format!("{:.3}", attribution.coverage()),
@@ -159,6 +161,7 @@ fn attribute_row(attributor: &Attributor, smiles: &str) -> RowResult {
         ),
         Err(error) => (
             [
+                String::new(),
                 String::new(),
                 String::new(),
                 String::new(),
@@ -213,6 +216,7 @@ fn attribute_table(
         .position(|name| name == smiles_column)
         .ok_or_else(|| CliError::MissingColumn(smiles_column.to_owned()))?;
     for name in [
+        "biosynthesizer_class",
         "biosynthesizer_pathways",
         "biosynthesizer_blocks",
         "biosynthesizer_coverage",

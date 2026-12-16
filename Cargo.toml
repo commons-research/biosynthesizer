@@ -19,6 +19,12 @@ pedantic = { level = "warn", priority = -1 }
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
 
+[profile.dev.package.smarts-rs]
+opt-level = 3
+
+[profile.dev.package.smiles-rs]
+opt-level = 3
+
 [package]
 name = "biosynthesizer"
 version.workspace = true

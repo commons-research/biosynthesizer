@@ -1,8 +1,8 @@
 //! The ordered rule table that assigns atoms to building blocks.
 
 use crate::BuildingBlock::{
-    self, AminoAcid, Anthranilate, C1, C2, C4N, C5, C5N, C6C1, C6C2, C6C2N, C6C3, IndoleC2N,
-    NicotinicAcid, Purine, Secologanin, Sugar,
+    self, AminoAcid, Anthranilate, C1, C2, C4N, C5, C5N, C6C1, C6C2, C6C2N, C6C3, Histidine,
+    IndoleC2N, NicotinicAcid, Purine, Secologanin, Sugar,
 };
 
 /// One step of the attribution, applied to the atoms earlier steps left free.
@@ -80,10 +80,13 @@ const NICOTINIC_ACID: &str = "Dewick 2009, ch. 6, alkaloids derived from nicotin
 const TYROSINE: &str = "Dewick 2009, ch. 6, alkaloids derived from tyrosine";
 const TRYPTOPHAN: &str = "Dewick 2009, ch. 6, alkaloids derived from tryptophan";
 const ANTHRANILIC_ACID: &str = "Dewick 2009, ch. 6, alkaloids derived from anthranilic acid";
+const HISTIDINE: &str = "Dewick 2009, ch. 6, alkaloids derived from histidine";
 const AMINATION: &str = "Dewick 2009, ch. 6, alkaloids formed by amination reactions";
 const PURINE_ALKALOIDS: &str = "Dewick 2009, ch. 6, purine alkaloids";
 const PEPTIDES: &str = "Dewick 2009, ch. 7, peptides, proteins and other amino acid derivatives";
 const CARBOHYDRATES: &str = "Dewick 2009, ch. 8, carbohydrates";
+const HYBRID_SYNTHETASES: &str =
+    "Boettger and Hertweck 2013, ChemBioChem 14, 28, tetramic acids of fungal PKS-NRPS hybrids";
 
 pub(crate) const RULES: &[Rule] = &[
     template(
@@ -108,11 +111,39 @@ pub(crate) const RULES: &[Rule] = &[
         "OC1C(O)C(O)C(O)C(O)C1O",
     ),
     template(
+        "aminocyclitol",
+        CARBOHYDRATES,
+        "[CX4;R1:1]1([#8,#7])[CX4;R1:1]([#8,#7])[CX4;R1:1]([#8,#7])[CX4;R1:1]([#8,#7])[CX4;R1:1]([#8,#7])[CH2;R1:1]1",
+        &[(1, Sugar)],
+        "NC1CC(N)C(O)C(O)C1O",
+    ),
+    template(
+        "unsaturated-aminocyclitol",
+        CARBOHYDRATES,
+        "[#6;R1:1]1=[#6;R1:1]([CH2:1][#8])[CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]1[#7]",
+        &[(1, Sugar)],
+        "NC1C=C(CO)C(O)C(O)C1O",
+    ),
+    template(
+        "iminosugar",
+        CARBOHYDRATES,
+        "[N;R1]1[CX4;R1:1][CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]1[CH2:1][#8]",
+        &[(1, Sugar)],
+        "OCC1NCC(O)C(O)C1O",
+    ),
+    template(
         "hexopyranose",
         CARBOHYDRATES,
         "[CX4;R;$(C([OX2;R])[#8,#7,c]):1]1[CX4;R:1][CX4;R:1]([#8,#7])[CX4;R:1][CX4;R:1]([CH3,$([CH2][#8,#7,#16]),$([CX3](=O)[#8,#7]):1])[OX2;R]1",
         &[(1, Sugar)],
         "OCC1OC(O)C(O)C(O)C1O",
+    ),
+    template(
+        "deoxyhexopyranose",
+        CARBOHYDRATES,
+        "[CX4;R;$(C([OX2;R])[#8,#7,c]):1]1[CX4;R;$(C[#8,#7]),$(C[CX4;R][CX4;R][#8,#7]):1][CX4;R:1][CX4;R:1][CX4;R:1]([CH3,$([CH2][#8,#7,#16]),$([CX3](=O)[#8,#7]),$([CX4]([CH3])[#8,#7]):1])[OX2;R]1",
+        &[(1, Sugar)],
+        "CC(N)C1CCC(N)C(O)O1",
     ),
     template(
         "pentopyranose",
@@ -134,6 +165,20 @@ pub(crate) const RULES: &[Rule] = &[
         "[CX4;R;$(C([OX2;R])[#8,#7,c]):1]1[CX4;R:1][CX4;R:1]([#8,#7])[CX4;R:1]([CH3,$([CH2][#8,#7,#16]),$([CX3](=O)[#8,#7]):1])[OX2;R]1",
         &[(1, Sugar)],
         "OCC1OC(O)C(O)C1O",
+    ),
+    template(
+        "hexose-chain",
+        CARBOHYDRATES,
+        "[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])[CX4;!R:1]([#8,#7])[CX4;!R:1]([#8])[CX4;!R:1]([#8])[CX4;!R:1]([#8])[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1]~[#8]",
+        &[(1, Sugar)],
+        "OCC(O)C(O)C(O)C(O)CO",
+    ),
+    template(
+        "pentose-chain",
+        CARBOHYDRATES,
+        "[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])[CX4;!R:1]([#8,#7])[CX4;!R:1]([#8])[CX4;!R:1]([#8])[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1]~[#8]",
+        &[(1, Sugar)],
+        "OCC(O)C(O)C(O)CO",
     ),
     template(
         "alditol-chain",
@@ -178,11 +223,53 @@ pub(crate) const RULES: &[Rule] = &[
         "c1ccc2[nH]ccc2c1",
     ),
     template(
+        "cinchona-quinoline",
+        TRYPTOPHAN,
+        "[c:1]1[c:1][c:1][c:1]2[n:1][c:1][c:1][c:1]([#6;!a:1][#6;!a][#7:1])[c:1]2[c:1]1",
+        &[(1, IndoleC2N)],
+        "COc1ccc2nccc(C(O)C3CC4CCN3CC4C=C)c2c1",
+    ),
+    template(
+        "camptothecin-quinoline",
+        TRYPTOPHAN,
+        "[c:1]1[c:1][c:1][c:1]2[n:1][c:1]3[#6][#7:1][#6:1][c:1]3[c:1][c:1]2[c:1]1",
+        &[(1, IndoleC2N)],
+        "CCC1(O)C(=O)OCc2c1cc1-c3nc4ccccc4cc3Cn1c2=O",
+    ),
+    template(
+        "histidine",
+        HISTIDINE,
+        "[#7;R1:1]1~[#6;R1:1]~[#7;R1:1]~[#6;R1:1]~[#6;R1:1]~1[#6;!a:1][#6;!a:1]",
+        &[(1, Histidine)],
+        "NCCc1c[nH]cn1",
+    ),
+    template(
         "phenylalanine",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[CX4:1][CX4:1]([#7:1])[CX3:1]=[OX1]",
         &[(1, C6C3)],
         "NC(Cc1ccccc1)C(=O)O",
+    ),
+    template(
+        "thiazole-residue",
+        PEPTIDES,
+        "[#16;R1:1]1~[#6]~[#7;R1:1]~[#6;R1:1]([#6:1])~[#6;R1:1]~1",
+        &[(1, AminoAcid)],
+        "Cc1nc(cs1)C(O)=O",
+    ),
+    template(
+        "oxazole-residue",
+        PEPTIDES,
+        "[#8;R1:1]1~[#6]~[#7;R1:1]~[#6;R1:1]([#6;$([#6]=[#8]):1])~[#6;R1:1]~1",
+        &[(1, AminoAcid)],
+        "Cc1nc(co1)C(O)=O",
+    ),
+    template(
+        "tetramic-acid",
+        HYBRID_SYNTHETASES,
+        "[#7;R1:1]1[#6;R1:2](=[OX1])[#6;R1:2]~[#6;R1:1](~[#8])[#6;R1:1]1",
+        &[(1, AminoAcid), (2, C2)],
+        "CCC(C)C1NC(=O)C(C(C)=O)=C1O",
     ),
     template(
         "amino-acid",
@@ -227,16 +314,30 @@ pub(crate) const RULES: &[Rule] = &[
     template(
         "propylpiperidine",
         AMINATION,
-        "[CH3:1][CH2,CH:1][CH2,CH:2][C:2]1~[C:3]~[C:3]~[C:4]~[C:4]~[N]~1",
+        "[CH3:1][CH2,CH:1][CH2,CH:2][C;R1:2]1~[C;R1:3]~[C;R1:3]~[C;R1:4]~[C;R1:4]~[N;R1]~1",
         &[(1, C2), (2, C2), (3, C2), (4, C2)],
         "CCCC1CCCCN1",
     ),
     template(
+        "polyketide-piperidine",
+        AMINATION,
+        "[CH3:1][C;R1:1]1~[C;R1:2]~[C;R1:2]~[C;R1:3]~[C;R1:3]([#6;!R;!$([#6]=[#8]);!$([#6]c)])~[N;R1]~1",
+        &[(1, C2), (2, C2), (3, C2)],
+        "CC=CC1CCCC(C)N1",
+    ),
+    template(
         "c6c2n",
         TYROSINE,
-        "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6:1][#6;!$([#6]=[#8]):1][#7:1]",
+        "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6:1][#6;!$([#6]=[#8]):1][#7;a,!$([#7]c):1]",
         &[(1, C6C2N)],
         "NCCc1ccc(O)c(O)c1",
+    ),
+    template(
+        "ipecac-monoterpenoid-unit",
+        TYROSINE,
+        "[#6;!a:1]1(c)[#6;!a:1][#6;!a:1]([#6;!a:1][#6:1](c)~[#7])[#6;!a:1]([#6;!a:1]~[#6;!a:1])[#6;!a:1][#7]1",
+        &[(1, Secologanin)],
+        "CCC1CN2CCc3ccccc3C2CC1CC1NCCc2ccccc12",
     ),
     template(
         "anthranilate",
@@ -329,6 +430,13 @@ pub(crate) const RULES: &[Rule] = &[
         },
     },
     template(
+        "styrylpyrone",
+        SHIKIMATE,
+        "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6;!R:1]~[#6;!R:1][#6;R:1]1~[#6:2]~[#6:2](~[#8])~[#6:3]~[#6:3](=[OX1])[#8]1",
+        &[(1, C6C3), (2, C2), (3, C2)],
+        "COC1=CC(=O)OC(C=Cc2ccccc2)C1",
+    ),
+    template(
         "flavonoid",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1~[#6:1]~[#6;!$([#6](~[#6])(~[#6])~[#6]):1]~[#6:1]~[c:2]1[c:3]([#8])[c:3][c:4][c:4][c:2]1",
@@ -405,6 +513,16 @@ pub(crate) const RULES: &[Rule] = &[
         &[(1, C2), (2, C2), (3, C2)],
         "Oc1cc(O)cc(O)c1",
     ),
+    Rule {
+        name: "polypropionate-chain",
+        reference: ACETATE,
+        kind: RuleKind::Packing {
+            smarts: "[#6;!a;!r3;!r4;!r5;!r6;!r7:1]~[#6;!a;!r3;!r4;!r5;!r6;!r7:1]-[CH3:1]",
+            block: C2,
+            minimum_linked_units: 3,
+            example: "CCC(C)CC(C)CC(C)C(=O)O",
+        },
+    },
     Rule {
         name: "isoprene-chain",
         reference: TERPENOID,
@@ -545,7 +663,7 @@ pub(crate) const RULES: &[Rule] = &[
         name: "amino-acid-remnant",
         reference: PEPTIDES,
         kind: RuleKind::Fragment {
-            anchors: &[AminoAcid, C4N, C5N, NicotinicAcid],
+            anchors: &[AminoAcid, C4N, C5N, NicotinicAcid, Histidine],
             block: AminoAcid,
             minimum_carbons: 1,
             maximum_carbons: 2,

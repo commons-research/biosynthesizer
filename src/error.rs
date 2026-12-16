@@ -15,6 +15,9 @@ pub enum Error {
     /// The text names no building block.
     #[error("unknown building block name `{0}`")]
     UnknownBuildingBlock(String),
+    /// The text names no class.
+    #[error("unknown class name `{0}`")]
+    UnknownClass(String),
 }
 
 impl From<SmilesErrorWithSpan> for Error {

@@ -1,0 +1,795 @@
+name	smiles	class	status	reference	pubchem_cid
+palmitic acid	CCCCCCCCCCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 42	985
+stearic acid	CCCCCCCCCCCCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 42	5281
+oleic acid	CCCCCCCC/C=C\CCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 49	445639
+linoleic acid	CCCCC/C=C\C/C=C\CCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 49	5280450
+arachidonic acid	CCCCC/C=C\C/C=C\C/C=C\C/C=C\CCCC(=O)O	fatty acids	ok	Dewick 2009, p. 49	444899
+ricinoleic acid	CCCCCC[C@H](C/C=C\CCCCCCCC(=O)O)O	fatty acids	ok	Dewick 2009, p. 54	643684
+erucic acid	CCCCCCCC/C=C\CCCCCCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 49	5281116
+sterculic acid	CCCCCCCCC1=C(C1)CCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 54	12921
+chaulmoogric acid	C1C[C@@H](C=C1)CCCCCCCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 56	441446
+hydnocarpic acid	C1C[C@H](C=C1)CCCCCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 56	164601
+eicosapentaenoic acid	CC/C=C/C/C=C/C/C=C/C/C=C/C/C=C/CCCC(=O)O	fatty acids	ok	Dewick 2009, p. 49	5282847
+crepenynic acid	CCCCCC#CC/C=C\CCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 51	5281024
+malvalic acid	CCCCCCCCC1=C(C1)CCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 54	10416
+tuberculostearic acid	CCCCCCCCC(C)CCCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 54	65037
+undecenoic acid	C=CCCCCCCCCC(=O)O	fatty acids	ok	Dewick 2009, p. 54	5634
+prostaglandin E2	CCCCC[C@@H](/C=C/[C@H]1[C@@H](CC(=O)[C@@H]1C/C=C\CCCC(=O)O)O)O	prostaglandins, thromboxanes and leukotrienes	ok	Dewick 2009, p. 59	5280360
+prostaglandin D2	CCCCC[C@@H](/C=C/[C@@H]1[C@H]([C@H](CC1=O)O)C/C=C\CCCC(=O)O)O	prostaglandins, thromboxanes and leukotrienes	ok	Dewick 2009, p. 59	448457
+prostaglandin H2	CCCCC[C@@H](/C=C/[C@H]1[C@H]2C[C@@H]([C@@H]1C/C=C\CCCC(=O)O)OO2)O	prostaglandins, thromboxanes and leukotrienes	ok	Dewick 2009, p. 59	445049
+thromboxane A2	CCCCC[C@@H](/C=C/[C@@H]1[C@H]([C@@H]2C[C@@H](O2)O1)C/C=C\CCCC(=O)O)O	prostaglandins, thromboxanes and leukotrienes	ok	Dewick 2009, p. 65	5280497
+thromboxane B2	CCCCC[C@@H](/C=C/[C@@H]1[C@H]([C@H](CC(O1)O)O)C/C=C\CCCC(=O)O)O	prostaglandins, thromboxanes and leukotrienes	ok	Dewick 2009, p. 64	5283137
+leukotriene C4	CCCCC/C=C\C/C=C\C=C\C=C\[C@H]([C@H](CCCC(=O)O)O)SC[C@@H](C(=O)NCC(=O)O)NC(=O)CC[C@@H](C(=O)O)N	prostaglandins, thromboxanes and leukotrienes	ok	Dewick 2009, p. 66	5280493
+prostacyclin	CCCCC[C@@H](/C=C/[C@H]1[C@@H](C[C@H]2[C@@H]1C/C(=C/CCCC(=O)O)/O2)O)O	prostaglandins, thromboxanes and leukotrienes	ok	Dewick 2009, p. 59	5282411
+erythromycin	CC[C@@H]1[C@@]([C@@H]([C@H](C(=O)[C@@H](C[C@@]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O[C@H]2C[C@@]([C@H]([C@@H](O2)C)O)(C)OC)C)O[C@H]3[C@@H]([C@H](C[C@H](O3)C)N(C)C)O)(C)O)C)C)O)(C)O	macrolides	ok	Dewick 2009, p. 68	12560
+6-deoxyerythronolide B	CC[C@@H]1[C@@H]([C@@H]([C@H](C(=O)[C@@H](C[C@@H]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O)C)O)C)C)C)O)C	macrolides	ok	Dewick 2009, p. 68	121904
+oleandomycin	C[C@@H]1C[C@@H]([C@H]([C@@H](O1)O[C@H]2[C@H](C[C@@]3(CO3)C(=O)[C@@H]([C@H]([C@H]([C@H](OC(=O)[C@@H]([C@H]([C@@H]2C)O[C@H]4C[C@@H]([C@H]([C@@H](O4)C)O)OC)C)C)C)O)C)C)O)N(C)C	macrolides	ok	Dewick 2009, p. 74	72493
+tylosin	CC[C@@H]1[C@H](/C=C(/C=C/C(=O)[C@@H](C[C@@H]([C@@H]([C@H]([C@@H](CC(=O)O1)O)C)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)C)O[C@H]3C[C@@]([C@H]([C@@H](O3)C)O)(C)O)N(C)C)O)CC=O)C)\C)CO[C@H]4[C@@H]([C@@H]([C@@H]([C@H](O4)C)O)OC)OC	macrolides	ok	Dewick 2009, p. 76	5280440
+avermectin B1a	CC[C@H](C)[C@@H]1[C@H](C=C[C@@]2(O1)C[C@@H]3C[C@H](O2)C/C=C(/[C@H]([C@H](/C=C/C=C/4\CO[C@H]5[C@@]4([C@@H](C=C([C@H]5O)C)C(=O)O3)O)C)O[C@H]6C[C@@H]([C@H]([C@@H](O6)C)O[C@H]7C[C@@H]([C@H]([C@@H](O7)C)O)OC)OC)\C)C	macrolides	ok	Dewick 2009, p. 79	6434889
+sirolimus	C[C@@H]1CC[C@H]2C[C@@H](/C(=C/C=C/C=C/[C@H](C[C@H](C(=O)[C@@H]([C@@H](/C(=C/[C@H](C(=O)C[C@H](OC(=O)[C@@H]3CCCCN3C(=O)C(=O)[C@@]1(O2)O)[C@H](C)C[C@@H]4CC[C@H]([C@@H](C4)OC)O)C)/C)O)OC)C)C)/C)OC	macrolides	ok	Dewick 2009, p. 84	5284616
+tacrolimus	C[C@@H]1C[C@@H]([C@@H]2[C@H](C[C@H]([C@@](O2)(C(=O)C(=O)N3CCCC[C@H]3C(=O)O[C@@H]([C@@H]([C@H](CC(=O)[C@@H](/C=C(/C1)\C)CC=C)O)C)/C(=C/[C@@H]4CC[C@H]([C@@H](C4)OC)O)/C)O)C)OC)OC	macrolides	ok	Dewick 2009, p. 83	445643
+amphotericin B	C[C@H]1/C=C/C=C/C=C/C=C/C=C/C=C/C=C/[C@@H](C[C@H]2[C@@H]([C@H](C[C@](O2)(C[C@H](C[C@H]([C@@H](CC[C@H](C[C@H](CC(=O)O[C@H]([C@@H]([C@@H]1O)C)C)O)O)O)O)O)O)O)C(=O)O)O[C@H]3[C@H]([C@H]([C@@H]([C@H](O3)C)O)N)O	macrolides	ok	Dewick 2009, p. 81	5280965
+nystatin	C[C@H]1/C=C/C=C/CC/C=C/C=C/C=C/C=C/C(CC2C(C(C[C@](O2)(CC(C(CCC(CC(CC(CC(=O)O[C@H]([C@@H]([C@@H]1O)C)C)O)O)O)O)O)O)O)C(=O)O)O[C@@H]3[C@H]([C@H]([C@@H]([C@H](O3)C)O)N)O	macrolides	ok	Dewick 2009, p. 81	6433272
+zearalenone	C[C@H]1CCCC(=O)CCC/C=C/C2=C(C(=CC(=C2)O)O)C(=O)O1	macrolides	ok	Dewick 2009, p. 89	5281576
+epothilone A	C[C@H]1CCC[C@@H]2[C@@H](O2)C[C@H](OC(=O)C[C@@H](C(C(=O)[C@@H]([C@H]1O)C)(C)C)O)/C(=C/C3=CSC(=N3)C)/C	macrolides	ok	Dewick 2009, p. 86	448799
+epothilone B	C[C@H]1CCC[C@@]2([C@@H](O2)C[C@H](OC(=O)C[C@@H](C(C(=O)[C@@H]([C@H]1O)C)(C)C)O)/C(=C/C3=CSC(=N3)C)/C)C	macrolides	ok	Dewick 2009, p. 86	448013
+rifamycin B	C[C@H]1/C=C/C=C(\C(=O)NC2=CC(=C3C(=C2O)C(=C(C4=C3C(=O)[C@](O4)(O/C=C/[C@@H]([C@H]([C@H]([C@@H]([C@@H]([C@@H]([C@H]1O)C)O)C)OC(=O)C)C)OC)C)C)O)OCC(=O)O)/C	macrolides	ok	Dewick 2009, p. 87	5459948
+ascomycin	CC[C@@H]1/C=C(/C[C@@H](C[C@@H]([C@@H]2[C@H](C[C@H]([C@@](O2)(C(=O)C(=O)N3CCCC[C@H]3C(=O)O[C@@H]([C@@H]([C@H](CC1=O)O)C)/C(=C/[C@@H]4CC[C@H]([C@@H](C4)OC)O)/C)O)C)OC)OC)C)\C	macrolides	ok	Dewick 2009, p. 83	5282071
+monensin A	CC[C@]1(CC[C@@H](O1)[C@@]2(CC[C@@]3(O2)C[C@@H]([C@H]([C@H](O3)[C@@H](C)[C@H]([C@H](C)C(=O)O)OC)C)O)C)[C@H]4[C@H](C[C@@H](O4)[C@@H]5[C@H](C[C@H]([C@@](O5)(CO)O)C)C)C	linear polyketides and polyethers	ok	Dewick 2009, p. 92	441145
+lasalocid A	CC[C@H]([C@@H]1[C@H](C[C@@](O1)(CC)[C@H]2CC[C@@]([C@@H](O2)C)(CC)O)C)C(=O)[C@@H](C)[C@H]([C@H](C)CCC3=C(C(=C(C=C3)C)O)C(=O)O)O	linear polyketides and polyethers	miss	Dewick 2009, p. 92	5360807
+okadaic acid	C[C@@H]1CC[C@]2(CCCCO2)O[C@@H]1[C@@H](C)C[C@@H]([C@@H]3C(=C)[C@H]([C@H]4[C@H](O3)CC[C@]5(O4)CC[C@@H](O5)/C=C/[C@@H](C)[C@@H]6CC(=C[C@@]7(O6)[C@@H](CC[C@H](O7)C[C@](C)(C(=O)O)O)O)C)O)O	linear polyketides and polyethers	ok	Dewick 2009, p. 93	446512
+brevetoxin A	C[C@@H]1C[C@H]2[C@@H](CC(=O)O2)O[C@H]3C[C@@H]4[C@H](C[C@@H]([C@@H]5[C@@H](O4)C/C=C\C[C@@H]6[C@@H](O5)C/C=C\[C@@H]7[C@@H](O6)CCC[C@@H]8[C@@](O7)(C[C@@H]9[C@@H](O8)C[C@@H]2[C@@H](O9)[C@H](C[C@H](O2)CC(=C)C=O)O)C)C)O[C@@]3(C1)C	linear polyketides and polyethers	ok	Dewick 2009, p. 93	10865808
+mupirocin	C[C@H]([C@H]1[C@@H](O1)C[C@H]2CO[C@H]([C@@H]([C@@H]2O)O)C/C(=C/C(=O)OCCCCCCCCC(=O)O)/C)[C@H](C)O	linear polyketides and polyethers	miss	Dewick 2009, p. 91	446596
+discodermolide	C[C@H]1[C@@H](OC(=O)[C@@H]([C@H]1O)C)C[C@@H](/C=C\[C@H](C)[C@@H]([C@@H](C)/C=C(/C)\C[C@H](C)[C@H]([C@H](C)[C@H]([C@@H](C)/C=C\C=C)OC(=O)N)O)O)O	linear polyketides and polyethers	miss	Dewick 2009, p. 90	643668
+zaragozic acid A	CC[C@H](C)C[C@H](C)/C=C/C(=O)O[C@@H]1[C@H]([C@]2(O[C@@H]([C@]([C@@]1(O2)C(=O)O)(C(=O)O)O)C(=O)O)CCC(=C)[C@H]([C@H](C)CC3=CC=CC=C3)OC(=O)C)O	linear polyketides and polyethers	miss	Dewick 2009, p. 95	6438355
+orsellinic acid	CC1=CC(=CC(=C1C(=O)O)O)O	aromatic polyketides	ok	Dewick 2009, p. 100	68072
+6-methylsalicylic acid	CC1=C(C(=CC=C1)O)C(=O)O	aromatic polyketides	ok	Dewick 2009, p. 101	11279
+emodin	CC1=CC2=C(C(=C1)O)C(=O)C3=C(C2=O)C=C(C=C3O)O	aromatic polyketides	ok	Dewick 2009, p. 103	3220
+griseofulvin	C[C@@H]1CC(=O)C=C([C@]12C(=O)C3=C(O2)C(=C(C=C3OC)OC)Cl)OC	aromatic polyketides	ok	Dewick 2009, p. 115	441140
+usnic acid	CC1=C(C(=C2C(=C1O)C3(C(=CC(=O)C(C3=O)C(=O)C)O2)C)C(=O)C)O	aromatic polyketides	miss	Dewick 2009, p. 114	5646
+khellin	CC1=CC(=O)C2=C(C3=C(C(=C2O1)OC)OC=C3)OC	aromatic polyketides	ok	Dewick 2009, p. 111	3828
+visnagin	CC1=CC(=O)C2=C(O1)C=C3C(=C2OC)C=CO3	aromatic polyketides	ok	Dewick 2009, p. 111	6716
+mycophenolic acid	CC1=C2COC(=O)C2=C(C(=C1OC)C/C=C(\C)/CCC(=O)O)O	aromatic polyketides	ok	Dewick 2009, p. 110	446541
+tetracycline	C[C@@]1([C@H]2C[C@H]3[C@@H](C(=O)C(=C([C@]3(C(=O)C2=C(C4=C1C=CC=C4O)O)O)O)C(=O)N)N(C)C)O	aromatic polyketides	ok	Dewick 2009, p. 125	54675776
+oxytetracycline	C[C@@]1([C@H]2[C@@H]([C@H]3[C@@H](C(=O)C(=C([C@]3(C(=O)C2=C(C4=C1C=CC=C4O)O)O)O)C(=O)N)N(C)C)O)O	aromatic polyketides	ok	Dewick 2009, p. 126	54675779
+chlortetracycline	C[C@@]1([C@H]2C[C@H]3[C@@H](C(=O)C(=C([C@]3(C(=O)C2=C(C4=C(C=CC(=C41)Cl)O)O)O)O)C(=O)N)N(C)C)O	aromatic polyketides	ok	Dewick 2009, p. 126	54675777
+doxorubicin	C[C@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2C[C@@](CC3=C2C(=C4C(=C3O)C(=O)C5=C(C4=O)C(=CC=C5)OC)O)(C(=O)CO)O)N)O	aromatic polyketides	ok	Dewick 2009, p. 129	31703
+daunorubicin	C[C@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2C[C@@](CC3=C2C(=C4C(=C3O)C(=O)C5=C(C4=O)C(=CC=C5)OC)O)(C(=O)C)O)N)O	aromatic polyketides	ok	Dewick 2009, p. 129	30323
+aflatoxin B1	COC1=C2C3=C(C(=O)CC3)C(=O)OC2=C4[C@@H]5C=CO[C@@H]5OC4=C1	aromatic polyketides	ok	Dewick 2009, p. 123	186907
+sterigmatocystin	COC1=C2C(=C3[C@@H]4C=CO[C@@H]4OC3=C1)OC5=CC=CC(=C5C2=O)O	aromatic polyketides	ok	Dewick 2009, p. 123	5280389
+tetrahydrocannabinol	CCCCCC1=CC(=C2[C@@H]3C=C(CC[C@H]3C(OC2=C1)(C)C)C)O	aromatic polyketides	ok	Dewick 2009, p. 119	16078
+cannabidiol	CCCCCC1=CC(=C(C(=C1)O)[C@@H]2C=C(CC[C@H]2C(=C)C)C)O	aromatic polyketides	ok	Dewick 2009, p. 119	644019
+cannabinol	CCCCCC1=CC(=C2C(=C1)OC(C3=C2C=C(C=C3)C)(C)C)O	aromatic polyketides	ok	Dewick 2009, p. 119	2543
+cannabigerolic acid	CCCCCC1=CC(=C(C(=C1C(=O)O)O)C/C=C(\C)/CCC=C(C)C)O	aromatic polyketides	ok	Dewick 2009, p. 119	6449999
+alternariol	CC1=CC(=CC2=C1C3=C(C(=CC(=C3)O)O)C(=O)O2)O	aromatic polyketides	ok	Dewick 2009, p. 102	5359485
+hypericin	CC1=CC(=O)C2=C(C3=C(C=C(C4=C3C5=C2C1=C6C(=CC(=O)C7=C(C8=C(C=C(C4=C8C5=C67)O)O)O)C)O)O)O	aromatic polyketides	ok	Dewick 2009, p. 107	3663
+aloe-emodin	C1=CC2=C(C(=C1)O)C(=O)C3=C(C2=O)C=C(C=C3O)CO	aromatic polyketides	ok	Dewick 2009, p. 103	10207
+rhein	C1=CC2=C(C(=C1)O)C(=O)C3=C(C2=O)C=C(C=C3O)C(=O)O	aromatic polyketides	ok	Dewick 2009, p. 103	10168
+chrysophanol	CC1=CC2=C(C(=C1)O)C(=O)C3=C(C2=O)C=CC=C3O	aromatic polyketides	ok	Dewick 2009, p. 103	10208
+physcion	CC1=CC2=C(C(=C1)O)C(=O)C3=C(C2=O)C=C(C=C3O)OC	aromatic polyketides	ok	Dewick 2009, p. 103	10639
+sennoside A	C1=CC2=C(C(=C1)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O)C(=O)C4=C([C@@H]2[C@@H]5C6=C(C(=CC=C6)O[C@H]7[C@@H]([C@H]([C@@H]([C@H](O7)CO)O)O)O)C(=O)C8=C5C=C(C=C8O)C(=O)O)C=C(C=C4O)C(=O)O	aromatic polyketides	ok	Dewick 2009, p. 106	73111
+urushiol	CCCCCCCCCCCCCCCC1=C(C(=CC=C1)O)O.CCCCCC/C=C/CCCCCCCC1=C(C(=CC=C1)O)O.CCC/C=C/C/C=C/CCCCCCCC1=C(C(=CC=C1)O)O.C/C=C/C=C/C/C=C/CCCCCCCC1=C(C(=CC=C1)O)O.C=CC/C=C/C/C=C/CCCCCCCC1=C(C(=CC=C1)O)O	aromatic polyketides	ok	Dewick 2009, p. 118	44144477
+anacardic acid	CCCCCCCCCCCCCCCC1=C(C(=CC=C1)O)C(=O)O	aromatic polyketides	ok	Dewick 2009, p. 118	167551
+phloroacetophenone	CC(=O)C1=C(C=C(C=C1O)O)O	aromatic polyketides	ok	Dewick 2009, p. 113	68073
+endocrocin	CC1=CC2=C(C(=C1C(=O)O)O)C(=O)C3=C(C2=O)C=C(C=C3O)O	aromatic polyketides	ok	Dewick 2009, p. 103	160483
+islandicin	CC1=CC(=C2C(=C1O)C(=O)C3=C(C2=O)C(=CC=C3)O)O	aromatic polyketides	ok	Dewick 2009, p. 103	10151
+norsolorinic acid	CCCCCC(=O)C1=C(C=C2C(=C1O)C(=O)C3=C(C2=O)C=C(C=C3O)O)O	aromatic polyketides	ok	Dewick 2009, p. 123	25102
+versicolorin A	C1=CO[C@H]2[C@@H]1C3=C(O2)C=C4C(=C3O)C(=O)C5=C(C4=O)C=C(C=C5O)O	aromatic polyketides	ok	Dewick 2009, p. 123	638297
+hyperforin	CC(C)C(=O)[C@]12C(=O)C(=C([C@](C1=O)(C[C@@H]([C@@]2(C)CCC=C(C)C)CC=C(C)C)CC=C(C)C)O)CC=C(C)C	aromatic polyketides	miss	Dewick 2009, p. 108	441298
+humulone	CC(C)CC(=O)C1=C(C(=C([C@@](C1=O)(CC=C(C)C)O)O)CC=C(C)C)O	aromatic polyketides	miss	Dewick 2009, p. 114	442911
+khellol	COC1=C2C=COC2=CC3=C1C(=O)C=C(O3)CO	aromatic polyketides	ok	Dewick 2009, p. 112	164613
+aklavinone	CC[C@]1(C[C@@H](C2=C(C3=C(C=C2[C@H]1C(=O)OC)C(=O)C4=C(C3=O)C(=CC=C4)O)O)O)O	aromatic polyketides	ok	Dewick 2009, p. 129	159776
+shikimic acid	C1[C@H]([C@@H]([C@@H](C=C1C(=O)O)O)O)O	benzoic acids	ok	Dewick 2009, p. 138	8742
+gallic acid	C1=C(C=C(C(=C1O)O)O)C(=O)O	benzoic acids	ok	Dewick 2009, p. 138	370
+phenylalanine	C1=CC=C(C=C1)C[C@@H](C(=O)O)N	aromatic amino acids	ok	Dewick 2009, p. 145	6140
+tyrosine	C1=CC(=CC=C1C[C@@H](C(=O)O)N)O	aromatic amino acids	ok	Dewick 2009, p. 145	6057
+tryptophan	C1=CC=C2C(=C1)C(=CN2)C[C@@H](C(=O)O)N	aromatic amino acids	ok	Dewick 2009, p. 145	6305
+chorismic acid	C=C(C(=O)O)O[C@@H]1C=C(C=C[C@H]1O)C(=O)O	benzoic acids	miss	Dewick 2009, p. 139	12039
+prephenic acid	C1=CC(C=CC1O)(CC(=O)C(=O)O)C(=O)O	benzoic acids	miss	Dewick 2009, p. 145	1028
+anthranilic acid	C1=CC=C(C(=C1)C(=O)O)N	aromatic amino acids	miss	Dewick 2009, p. 141	227
+quinic acid	C1[C@H](C([C@@H](CC1(C(=O)O)O)O)O)O	benzoic acids	ok	Dewick 2009, p. 138	6508
+2,3-dihydroxybenzoic acid	C1=CC(=C(C(=C1)O)O)C(=O)O	benzoic acids	ok	Dewick 2009, p. 140	19
+isochorismic acid	C=C(C(=O)O)O[C@H]1C=CC=C([C@@H]1O)C(=O)O	benzoic acids	miss	Dewick 2009, p. 140	189062
+arogenic acid	C1=CC(C=CC1O)(CC(C(=O)O)N)C(=O)O	aromatic amino acids	miss	Dewick 2009, p. 146	193887
+cinnamic acid	C1=CC=C(C=C1)/C=C/C(=O)O	cinnamic acids and esters	ok	Dewick 2009, p. 148	444539
+4-coumaric acid	C1=CC(=CC=C1C=CC(=O)O)O	cinnamic acids and esters	ok	Dewick 2009, p. 148	322
+p-coumaric acid	C1=CC(=CC=C1/C=C/C(=O)O)O	cinnamic acids and esters	ok	Dewick 2009, p. 148	637542
+caffeic acid	C1=CC(=C(C=C1/C=C/C(=O)O)O)O	cinnamic acids and esters	ok	Dewick 2009, p. 149	689043
+ferulic acid	COC1=C(C=CC(=C1)/C=C/C(=O)O)O	cinnamic acids and esters	ok	Dewick 2009, p. 149	445858
+sinapic acid	COC1=CC(=CC(=C1O)OC)C=CC(=O)O	cinnamic acids and esters	ok	Dewick 2009, p. 149	10743
+chlorogenic acid	C1[C@H]([C@H]([C@@H](C[C@@]1(C(=O)O)O)OC(=O)/C=C/C2=CC(=C(C=C2)O)O)O)O	cinnamic acids and esters	ok	Dewick 2009, p. 150	1794427
+rosmarinic acid	C1=CC(=C(C=C1C[C@H](C(=O)O)OC(=O)/C=C/C2=CC(=C(C=C2)O)O)O)O	cinnamic acids and esters	ok	Dewick 2009, p. 150	5281792
+coniferyl alcohol	COC1=C(C=CC(=C1)/C=C/CO)O	cinnamic acids and esters	ok	Dewick 2009, p. 149	1549095
+sinapyl alcohol	COC1=CC(=CC(=C1O)OC)/C=C/CO	cinnamic acids and esters	ok	Dewick 2009, p. 149	5280507
+p-coumaryl alcohol	C1=CC(=CC=C1/C=C/CO)O	cinnamic acids and esters	ok	Dewick 2009, p. 149	5280535
+pinoresinol	COC1=C(C=CC(=C1)[C@@H]2[C@H]3CO[C@@H]([C@H]3CO2)C4=CC(=C(C=C4)O)OC)O	lignans	ok	Dewick 2009, p. 152	73399
+podophyllotoxin	COC1=CC(=CC(=C1OC)OC)[C@H]2[C@@H]3[C@H](COC3=O)[C@H](C4=CC5=C(C=C24)OCO5)O	lignans	ok	Dewick 2009, p. 153	10607
+matairesinol	COC1=C(C=CC(=C1)C[C@H]2COC(=O)[C@@H]2CC3=CC(=C(C=C3)O)OC)O	lignans	ok	Dewick 2009, p. 152	119205
+secoisolariciresinol	COC1=C(C=CC(=C1)C[C@@H](CO)[C@@H](CC2=CC(=C(C=C2)O)OC)CO)O	lignans	ok	Dewick 2009, p. 152	65373
+enterolactone	C1[C@H]([C@@H](C(=O)O1)CC2=CC(=CC=C2)O)CC3=CC(=CC=C3)O	lignans	ok	Dewick 2009, p. 152	114739
+enterodiol	C1=CC(=CC(=C1)O)C[C@@H](CO)[C@@H](CC2=CC(=CC=C2)O)CO	lignans	ok	Dewick 2009, p. 154	115089
+yatein	COC1=CC(=CC(=C1OC)OC)C[C@@H]2[C@H](COC2=O)CC3=CC4=C(C=C3)OCO4	lignans	ok	Dewick 2009, p. 153	442835
+deoxypodophyllotoxin	COC1=CC(=CC(=C1OC)OC)[C@H]2[C@@H]3[C@@H](CC4=CC5=C(C=C24)OCO5)COC3=O	lignans	ok	Dewick 2009, p. 153	345501
+lariciresinol	COC1=C(C=CC(=C1)C[C@H]2CO[C@@H]([C@H]2CO)C3=CC(=C(C=C3)O)OC)O	lignans	ok	Dewick 2009, p. 153	332427
+eugenol	COC1=C(C=CC(=C1)CC=C)O	phenylpropenes	ok	Dewick 2009, p. 156	3314
+anethole	C/C=C/C1=CC=C(C=C1)OC	phenylpropenes	ok	Dewick 2009, p. 156	637563
+myristicin	COC1=CC(=CC2=C1OCO2)CC=C	phenylpropenes	ok	Dewick 2009, p. 156	4276
+safrole	C=CCC1=CC2=C(C=C1)OCO2	phenylpropenes	ok	Dewick 2009, p. 156	5144
+estragole	COC1=CC=C(C=C1)CC=C	phenylpropenes	ok	Dewick 2009, p. 156	8815
+cinnamaldehyde	C1=CC=C(C=C1)/C=C/C=O	phenylpropenes	ok	Dewick 2009, p. 156	637511
+elemicin	COC1=CC(=CC(=C1OC)OC)CC=C	phenylpropenes	ok	Dewick 2009, p. 156	10248
+isoeugenol	C/C=C/C1=CC(=C(C=C1)O)OC	phenylpropenes	ok	Dewick 2009, p. 156	853433
+cinnamyl acetate	CC(=O)OC/C=C/C1=CC=CC=C1	phenylpropenes	miss	Dewick 2009, p. 156	5282110
+vanillin	COC1=C(C=CC(=C1)C=O)O	benzoic acids	ok	Dewick 2009, p. 157	1183
+salicylic acid	C1=CC=C(C(=C1)C(=O)O)O	benzoic acids	ok	Dewick 2009, p. 160	338
+4-hydroxybenzoic acid	C1=CC(=CC=C1C(=O)O)O	benzoic acids	ok	Dewick 2009, p. 157	135
+salicin	C1=CC=C(C(=C1)CO)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O	benzoic acids	ok	Dewick 2009, p. 160	439503
+methyl salicylate	COC(=O)C1=CC=CC=C1O	benzoic acids	ok	Dewick 2009, p. 160	4133
+benzoic acid	C1=CC=C(C=C1)C(=O)O	benzoic acids	ok	Dewick 2009, p. 157	243
+salicyl alcohol	C1=CC=C(C(=C1)CO)O	benzoic acids	ok	Dewick 2009, p. 161	5146
+vanillic acid	COC1=C(C=CC(=C1)C(=O)O)O	benzoic acids	ok	Dewick 2009, p. 157	8468
+benzaldehyde	C1=CC=C(C=C1)C=O	benzoic acids	ok	Dewick 2009, p. 160	240
+umbelliferone	C1=CC(=CC2=C1C=CC(=O)O2)O	coumarins	ok	Dewick 2009, p. 161	5281426
+scopoletin	COC1=C(C=C2C(=C1)C=CC(=O)O2)O	coumarins	ok	Dewick 2009, p. 161	5280460
+aesculetin	C1=CC(=O)OC2=CC(=C(C=C21)O)O	coumarins	ok	Dewick 2009, p. 161	5281416
+psoralen	C1=CC(=O)OC2=CC3=C(C=CO3)C=C21	coumarins	ok	Dewick 2009, p. 163	6199
+bergapten	COC1=C2C=CC(=O)OC2=CC3=C1C=CO3	coumarins	ok	Dewick 2009, p. 163	2355
+xanthotoxin	COC1=C2C(=CC3=C1OC=C3)C=CC(=O)O2	coumarins	ok	Dewick 2009, p. 163	4114
+dicoumarol	C1=CC=C2C(=C1)C(=C(C(=O)O2)CC3=C(C4=CC=CC=C4OC3=O)O)O	coumarins	ok	Dewick 2009, p. 162	54676038
+coumarin	C1=CC=C2C(=C1)C=CC(=O)O2	coumarins	ok	Dewick 2009, p. 161	323
+marmesin	CC(C)([C@@H]1CC2=C(O1)C=C3C(=C2)C=CC(=O)O3)O	coumarins	ok	Dewick 2009, p. 162	334704
+angelicin	C1=CC2=C(C=CO2)C3=C1C=CC(=O)O3	coumarins	ok	Dewick 2009, p. 164	10658
+isopimpinellin	COC1=C2C=COC2=C(C3=C1C=CC(=O)O3)OC	coumarins	ok	Dewick 2009, p. 163	68079
+scopolin	COC1=C(C=C2C(=C1)C=CC(=O)O2)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O	coumarins	ok	Dewick 2009, p. 161	439514
+demethylsuberosin	CC(=CCC1=C(C=C2C(=C1)C=CC(=O)O2)O)C	coumarins	ok	Dewick 2009, p. 162	5316525
+kawain	COC1=CC(=O)O[C@H](C1)/C=C/C2=CC=CC=C2	styrylpyrones and diarylheptanoids	ok	Dewick 2009, p. 166	5281565
+yangonin	COC1=CC=C(C=C1)/C=C/C2=CC(=CC(=O)O2)OC	styrylpyrones and diarylheptanoids	ok	Dewick 2009, p. 166	5281575
+methysticin	COC1=CC(=O)O[C@H](C1)/C=C/C2=CC3=C(C=C2)OCO3	styrylpyrones and diarylheptanoids	ok	Dewick 2009, p. 166	5281567
+curcumin	COC1=C(C=CC(=C1)/C=C/C(=O)CC(=O)/C=C/C2=CC(=C(C=C2)O)OC)O	styrylpyrones and diarylheptanoids	ok	Dewick 2009, p. 167	969516
+dihydrokawain	COC1=CC(=O)O[C@H](C1)CCC2=CC=CC=C2	styrylpyrones and diarylheptanoids	ok	Dewick 2009, p. 167	10220256
+dihydromethysticin	COC1=CC(=O)O[C@H](C1)CCC2=CC3=C(C=C2)OCO3	styrylpyrones and diarylheptanoids	ok	Dewick 2009, p. 167	88308
+naringenin	C1[C@H](OC2=CC(=CC(=C2C1=O)O)O)C3=CC=C(C=C3)O	flavonoids and stilbenes	ok	Dewick 2009, p. 168	439246
+quercetin	C1=CC(=C(C=C1C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	5280343
+kaempferol	C1=CC(=CC=C1C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	5280863
+apigenin	C1=CC(=CC=C1C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	5280443
+luteolin	C1=CC(=C(C=C1C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	5280445
+cyanidin	C1=CC(=C(C=C1C2=[O+]C3=CC(=CC(=C3C=C2O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	128861
+pelargonidin	C1=CC(=CC=C1C2=[O+]C3=CC(=CC(=C3C=C2O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	440832
+catechin	C1[C@@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC(=C(C=C3)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	9064
+epicatechin	C1[C@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC(=C(C=C3)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	72276
+resveratrol	C1=CC(=CC=C1/C=C/C2=CC(=CC(=C2)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 168	445154
+rutin	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)OC[C@@H]2[C@H]([C@@H]([C@H]([C@@H](O2)OC3=C(OC4=CC(=CC(=C4C3=O)O)O)C5=CC(=C(C=C5)O)O)O)O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	5280805
+hesperidin	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)OC[C@@H]2[C@H]([C@@H]([C@H]([C@@H](O2)OC3=CC(=C4C(=O)C[C@H](OC4=C3)C5=CC(=C(C=C5)OC)O)O)O)O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 172	10621
+naringin	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=CC(=C4C(=O)C[C@H](OC4=C3)C5=CC=C(C=C5)O)O)CO)O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 172	442428
+isoliquiritigenin	C1=CC(=CC=C1/C=C/C(=O)C2=C(C=C(C=C2)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 169	638278
+liquiritigenin	C1[C@H](OC2=C(C1=O)C=CC(=C2)O)C3=CC=C(C=C3)O	flavonoids and stilbenes	ok	Dewick 2009, p. 169	114829
+combretastatin A-4	COC1=C(C=C(C=C1)/C=C\C2=CC(=C(C(=C2)OC)OC)OC)O	flavonoids and stilbenes	ok	Dewick 2009, p. 170	5351344
+dihydroquercetin	C1=CC(=C(C=C1[C@@H]2[C@H](C(=O)C3=C(C=C(C=C3O2)O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	439533
+dihydrokaempferol	C1=CC(=CC=C1[C@@H]2[C@H](C(=O)C3=C(C=C(C=C3O2)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	122850
+leucocyanidin	C1=CC(=C(C=C1C2C(C(C3=C(C=C(C=C3O2)O)O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	71629
+neohesperidin	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=CC(=C4C(=O)C[C@H](OC4=C3)C5=CC(=C(C=C5)OC)O)O)CO)O)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 172	442439
+hesperetin	COC1=C(C=C(C=C1)[C@@H]2CC(=O)C3=C(C=C(C=C3O2)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 172	72281
+epigallocatechin gallate	C1[C@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC(=C(C(=C3)O)O)O)OC(=O)C4=CC(=C(C(=C4)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	65064
+epigallocatechin	C1[C@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC(=C(C(=C3)O)O)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	72277
+theaflavin	C1[C@H]([C@H](OC2=CC(=CC(=C21)O)O)C3=CC4=C(C(=C(C=C4[C@@H]5[C@@H](CC6=C(C=C(C=C6O5)O)O)O)O)O)C(=O)C(=C3)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 172	135403798
+eriodictyol	C1[C@H](OC2=CC(=CC(=C2C1=O)O)O)C3=CC(=C(C=C3)O)O	flavonoids and stilbenes	ok	Dewick 2009, p. 171	440735
+silybin	COC1=C(C=CC(=C1)[C@@H]2[C@H](OC3=C(O2)C=C(C=C3)[C@@H]4[C@H](C(=O)C5=C(C=C(C=C5O4)O)O)O)CO)O	flavonolignans	ok	Dewick 2009, p. 173	31553
+silychristin	COC1=C(C=CC(=C1)[C@H]2[C@@H](C3=C(O2)C(=CC(=C3)[C@@H]4[C@H](C(=O)C5=C(C=C(C=C5O4)O)O)O)O)CO)O	flavonolignans	ok	Dewick 2009, p. 174	441764
+isosilybin	COC1=C(C=CC(=C1)C2C(OC3=C(O2)C=CC(=C3)[C@@H]4[C@H](C(=O)C5=C(C=C(C=C5O4)O)O)O)CO)O	flavonolignans	ok	Dewick 2009, p. 173	21723007
+silybin B	COC1=C(C=CC(=C1)[C@H]2[C@@H](OC3=C(O2)C=C(C=C3)[C@@H]4[C@H](C(=O)C5=C(C=C(C=C5O4)O)O)O)CO)O	flavonolignans	ok	Dewick 2009, p. 173	1548994
+genistein	C1=CC(=CC=C1C2=COC3=CC(=CC(=C3C2=O)O)O)O	isoflavonoids	ok	Dewick 2009, p. 175	5280961
+daidzein	C1=CC(=CC=C1C2=COC3=C(C2=O)C=CC(=C3)O)O	isoflavonoids	ok	Dewick 2009, p. 175	5281708
+formononetin	COC1=CC=C(C=C1)C2=COC3=C(C2=O)C=CC(=C3)O	isoflavonoids	ok	Dewick 2009, p. 175	5280378
+biochanin A	COC1=CC=C(C=C1)C2=COC3=CC(=CC(=C3C2=O)O)O	isoflavonoids	ok	Dewick 2009, p. 175	5280373
+rotenone	CC(=C)[C@H]1CC2=C(O1)C=CC3=C2O[C@@H]4COC5=CC(=C(C=C5[C@@H]4C3=O)OC)OC	isoflavonoids	ok	Dewick 2009, p. 175	6758
+medicarpin	COC1=CC2=C(C=C1)[C@@H]3COC4=C([C@@H]3O2)C=CC(=C4)O	isoflavonoids	ok	Dewick 2009, p. 175	336327
+pisatin	COC1=CC2=C(C=C1)[C@@H]3[C@](CO2)(C4=CC5=C(C=C4O3)OCO5)O	isoflavonoids	ok	Dewick 2009, p. 175	101689
+coumestrol	C1=CC2=C(C=C1O)OC3=C2C(=O)OC4=C3C=CC(=C4)O	isoflavonoids	ok	Dewick 2009, p. 175	5281707
+deguelin	CC1(C=CC2=C(O1)C=CC3=C2O[C@@H]4COC5=CC(=C(C=C5[C@@H]4C3=O)OC)OC)C	isoflavonoids	ok	Dewick 2009, p. 175	107935
+plastoquinone	CC1=C(C(=O)C(=CC1=O)C/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CCC=C(C)C)C	terpenoid quinones	ok	Dewick 2009, p. 179	5375177
+phylloquinone	CC1=C(C(=O)C2=CC=CC=C2C1=O)C/C=C(\C)/CCC[C@H](C)CCC[C@H](C)CCCC(C)C	terpenoid quinones	ok	Dewick 2009, p. 179	5284607
+menaquinone	CC1=C(C(=O)C2=CC=CC=C2C1=O)C/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CC/C=C(\C)/CCC=C(C)C	terpenoid quinones	ok	Dewick 2009, p. 179	14009404
+isoprene	CC(=C)C=C	hemiterpenes	miss	Dewick 2009, p. 192	6557
+geraniol	CC(=CCC/C(=C/CO)/C)C	monoterpenes	ok	Dewick 2009, p. 194	637566
+limonene	CC1=CCC(CC1)C(=C)C	monoterpenes	ok	Dewick 2009, p. 195	22311
+menthol	CC1CCC(C(C1)O)C(C)C	monoterpenes	ok	Dewick 2009, p. 198	1254
+camphor	CC1(C2CCC1(C(=O)C2)C)C	monoterpenes	ok	Dewick 2009, p. 196	2537
+thymol	CC1=CC(=C(C=C1)C(C)C)O	monoterpenes	ok	Dewick 2009, p. 204	6989
+carvacrol	CC1=C(C=C(C=C1)C(C)C)O	monoterpenes	ok	Dewick 2009, p. 204	10364
+carvone	CC1=CCC(CC1=O)C(=C)C	monoterpenes	ok	Dewick 2009, p. 197	7439
+linalool	CC(=CCCC(C)(C=C)O)C	monoterpenes	ok	Dewick 2009, p. 194	6549
+1,8-cineole	CC1(C2CCC(O1)(CC2)C)C	monoterpenes	ok	Dewick 2009, p. 196	2758
+thujone	C[C@@H]1[C@H]2C[C@]2(CC1=O)C(C)C	monoterpenes	ok	Dewick 2009, p. 197	261491
+citronellal	CC(CCC=C(C)C)CC=O	monoterpenes	ok	Dewick 2009, p. 194	7794
+citronellol	CC(CCC=C(C)C)CCO	monoterpenes	ok	Dewick 2009, p. 194	8842
+borneol	CC1(C2CCC1(C(C2)O)C)C	monoterpenes	ok	Dewick 2009, p. 196	64685
+nerol	CC(=CCC/C(=C\CO)/C)C	monoterpenes	ok	Dewick 2009, p. 194	643820
+citral	CC(=CCC/C(=C/C=O)/C)C	monoterpenes	ok	Dewick 2009, p. 194	638011
+neral	CC(=CCC/C(=C\C=O)/C)C	monoterpenes	ok	Dewick 2009, p. 194	643779
+myrcene	CC(=CCCC(=C)C=C)C	monoterpenes	ok	Dewick 2009, p. 194	31253
+terpinen-4-ol	CC1=CCC(CC1)(C(C)C)O	monoterpenes	ok	Dewick 2009, p. 197	11230
+menthone	C[C@@H]1CC[C@H](C(=O)C1)C(C)C	monoterpenes	ok	Dewick 2009, p. 199	26447
+pulegone	C[C@@H]1CCC(=C(C)C)C(=O)C1	monoterpenes	ok	Dewick 2009, p. 199	442495
+fenchone	CC1(C2CCC(C2)(C1=O)C)C	monoterpenes	ok	Dewick 2009, p. 196	14525
+sabinene	CC(C)C12CCC(=C)C1C2	monoterpenes	ok	Dewick 2009, p. 197	18818
+3-carene	CC1=CCC2C(C1)C2(C)C	monoterpenes	ok	Dewick 2009, p. 196	26049
+p-cymene	CC1=CC=C(C=C1)C(C)C	monoterpenes	ok	Dewick 2009, p. 204	7463
+piperitone	CC1=CC(=O)C(CC1)C(C)C	monoterpenes	ok	Dewick 2009, p. 199	6987
+menthofuran	CC1CCC2=C(C1)OC=C2C	monoterpenes	ok	Dewick 2009, p. 199	329983
+linalyl acetate	CC(=CCCC(C)(C=C)OC(=O)C)C	monoterpenes	ok	Dewick 2009, p. 194	8294
+camphene	CC1(C2CCC(C2)C1=C)C	monoterpenes	ok	Dewick 2009, p. 196	6616
+isomenthone	C[C@H]1CC[C@H](C(=O)C1)C(C)C	monoterpenes	ok	Dewick 2009, p. 199	6432469
+neomenthol	C[C@@H]1CC[C@@H](C(C1)O)C(C)C	monoterpenes	ok	Dewick 2009, p. 198	19243
+chrysanthemic acid	CC(=CC1C(C1(C)C)C(=O)O)C	irregular monoterpenes	ok	Dewick 2009, p. 204	2743
+pyrethrin I	CC1=C(C(=O)C[C@@H]1OC(=O)[C@@H]2[C@H](C2(C)C)C=C(C)C)C/C=C\C=C	irregular monoterpenes	ok	Dewick 2009, p. 205	5281045
+pyrethrin II	CC1=C(C(=O)C[C@@H]1OC(=O)[C@@H]2[C@H](C2(C)C)/C=C(\C)/C(=O)OC)C/C=C\C=C	irregular monoterpenes	ok	Dewick 2009, p. 205	5281555
+cinerin I	C/C=C\CC1=C([C@H](CC1=O)OC(=O)[C@@H]2[C@H](C2(C)C)C=C(C)C)C	irregular monoterpenes	ok	Dewick 2009, p. 205	5281547
+cinerin II	C/C=C\CC1=C([C@H](CC1=O)OC(=O)[C@@H]2[C@H](C2(C)C)/C=C(\C)/C(=O)OC)C	irregular monoterpenes	ok	Dewick 2009, p. 205	5281548
+jasmolin I	CC/C=C\CC1=C([C@H](CC1=O)OC(=O)[C@@H]2[C@H](C2(C)C)C=C(C)C)C	irregular monoterpenes	ok	Dewick 2009, p. 205	12304687
+jasmolin II	CC/C=C\CC1=C([C@H](CC1=O)OC(=O)[C@@H]2[C@H](C2(C)C)/C=C(\C)/C(=O)OC)C	irregular monoterpenes	ok	Dewick 2009, p. 205	12304690
+pyrethric acid	C/C(=C\[C@@H]1[C@H](C1(C)C)C(=O)O)/C(=O)OC	irregular monoterpenes	ok	Dewick 2009, p. 204	12314791
+loganin	C[C@H]1[C@H](C[C@H]2[C@@H]1[C@@H](OC=C2C(=O)OC)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O)O	iridoids	ok	Dewick 2009, p. 207	87691
+secologanin	COC(=O)C1=CO[C@H]([C@@H]([C@@H]1CC=O)C=C)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O	iridoids	ok	Dewick 2009, p. 207	161276
+nepetalactone	CC1CCC2C1C(=O)OC=C2C	iridoids	ok	Dewick 2009, p. 208	92770
+valtrate	CC(C)CC(=O)O[C@H]1C=C2[C@@H]([C@@]13CO3)[C@@H](OC=C2COC(=O)C)OC(=O)CC(C)C	iridoids	ok	Dewick 2009, p. 209	442436
+harpagoside	C[C@@]1(C[C@H]([C@]2([C@@H]1[C@@H](OC=C2)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O)O)O)OC(=O)/C=C/C4=CC=CC=C4	iridoids	ok	Dewick 2009, p. 208	5281542
+loganic acid	C[C@H]1[C@H](C[C@H]2[C@@H]1[C@@H](OC=C2C(=O)O)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O)O	iridoids	ok	Dewick 2009, p. 207	89640
+iridodial	C[C@H]1CC[C@@H]([C@H]1C=O)[C@H](C)C=O	iridoids	ok	Dewick 2009, p. 206	53297343
+didrovaltrate	CC(C)CC(=O)OCC1=CO[C@H]([C@H]2[C@@H]1C[C@@H]([C@]23CO3)OC(=O)C)OC(=O)CC(C)C	iridoids	ok	Dewick 2009, p. 209	65689
+harpagide	C[C@@]1(C[C@H]([C@]2([C@@H]1[C@@H](OC=C2)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O)O)O)O	iridoids	ok	Dewick 2009, p. 208	93045
+procumbide	C[C@@]12[C@H]3[C@@H](OC=C[C@]3([C@H]([C@@H]1O2)O)O)O[C@H]4[C@@H]([C@H]([C@@H]([C@H](O4)CO)O)O)O	iridoids	ok	Dewick 2009, p. 209	21604824
+deoxyloganin	C[C@H]1CC[C@H]2[C@@H]1[C@@H](OC=C2C(=O)OC)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O	iridoids	ok	Dewick 2009, p. 207	440906
+iridotrial	C[C@H]1CC[C@@H]([C@@H]1C=O)/C(=C/O)/C=O	iridoids	ok	Dewick 2009, p. 206	53297344
+acevaltrate	CC(C)CC(=O)O[C@H]1[C@H]2C(=C[C@@H]([C@]23CO3)OC(=O)CC(C)(C)OC(=O)C)C(=CO1)COC(=O)C	iridoids	ok	Dewick 2009, p. 209	65717
+bisabolol	CC1=CC[C@@H](CC1)[C@@](C)(CCC=C(C)C)O	sesquiterpenes	ok	Dewick 2009, p. 211	1549992
+artemisinin	C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C	sesquiterpenes	ok	Dewick 2009, p. 217	68827
+parthenolide	C/C/1=C\CC[C@@]2([C@@H](O2)[C@@H]3[C@@H](CC1)C(=C)C(=O)O3)C	sesquiterpenes	ok	Dewick 2009, p. 211	6473881
+zingiberene	CC1=CC[C@@H](C=C1)[C@@H](C)CCC=C(C)C	sesquiterpenes	ok	Dewick 2009, p. 211	92776
+caryophyllene	C/C/1=C\CCC(=C)[C@H]2CC([C@@H]2CC1)(C)C	sesquiterpenes	ok	Dewick 2009, p. 212	5281515
+humulene	C/C/1=C\CC(/C=C/C/C(=C/CC1)/C)(C)C	sesquiterpenes	ok	Dewick 2009, p. 212	5281520
+gossypol	CC1=CC2=C(C(=C(C(=C2C(C)C)O)O)C=O)C(=C1C3=C(C4=C(C=C3C)C(=C(C(=C4C=O)O)O)C(C)C)O)O	sesquiterpenes	miss	Dewick 2009, p. 217	3503
+matricin	C[C@H]1[C@@H]2[C@H](CC(=C3C=C[C@@]([C@@H]3[C@H]2OC1=O)(C)O)C)OC(=O)C	sesquiterpenes	ok	Dewick 2009, p. 212	92265
+chamazulene	CCC1=CC2=C(C=CC2=C(C=C1)C)C	sesquiterpenes	miss	Dewick 2009, p. 215	10719
+trichodiene	CC1=CC[C@@](CC1)(C)[C@]2(CCCC2=C)C	sesquiterpenes	ok	Dewick 2009, p. 221	114857
+deoxynivalenol	CC1=C[C@@H]2[C@]([C@@H](C1=O)O)([C@]3(C[C@H]([C@H]([C@@]34CO4)O2)O)C)CO	sesquiterpenes	ok	Dewick 2009, p. 222	40024
+santonin	C[C@H]1[C@@H]2CC[C@]3(C=CC(=O)C(=C3[C@H]2OC1=O)C)C	sesquiterpenes	ok	Dewick 2009, p. 212	221071
+thapsigargin	CCCCCCCC(=O)O[C@H]1[C@H]2C(=C([C@@H]1OC(=O)/C(=C\C)/C)C)[C@H]3[C@]([C@H](C[C@]2(C)OC(=O)C)OC(=O)CCC)([C@](C(=O)O3)(C)O)O	sesquiterpenes	ok	Dewick 2009, p. 212	446378
+artemisinic acid	C[C@@H]1CC[C@H]([C@@H]2[C@H]1CCC(=C2)C)C(=C)C(=O)O	sesquiterpenes	ok	Dewick 2009, p. 212	10922465
+dihydroartemisinic acid	C[C@@H]1CC[C@H]([C@@H]2[C@H]1CCC(=C2)C)[C@@H](C)C(=O)O	sesquiterpenes	ok	Dewick 2009, p. 217	11020893
+germacrene A	C/C/1=C\CC/C(=C/CC(CC1)C(=C)C)/C	sesquiterpenes	ok	Dewick 2009, p. 214	5835162
+valerenic acid	C[C@@H]1CC[C@H](C2=C(CC[C@H]12)C)/C=C(\C)/C(=O)O	sesquiterpenes	ok	Dewick 2009, p. 210	6440940
+T-2 toxin	CC1=C[C@@H]2[C@](C[C@@H]1OC(=O)CC(C)C)([C@]3([C@@H]([C@H]([C@H]([C@@]34CO4)O2)O)OC(=O)C)C)COC(=O)C	sesquiterpenes	ok	Dewick 2009, p. 222	5284461
+diacetoxyscirpenol	CC1=C[C@@H]2[C@](CC1)([C@]3([C@@H]([C@H]([C@H]([C@@]34CO4)O2)O)OC(=O)C)C)COC(=O)C	sesquiterpenes	ok	Dewick 2009, p. 222	15571694
+amorpha-4,11-diene	C[C@@H]1CC[C@H]([C@@H]2[C@H]1CCC(=C2)C)C(=C)C	sesquiterpenes	ok	Dewick 2009, p. 217	11052747
+costunolide	C/C/1=C\CC/C(=C/[C@@H]2[C@@H](CC1)C(=C)C(=O)O2)/C	sesquiterpenes	ok	Dewick 2009, p. 211	5281437
+chamazulene carboxylic acid	CC1=C2C=CC(=C2C=C(C=C1)[C@H](C)C(=O)O)C	sesquiterpenes	miss	Dewick 2009, p. 215	3083593
+arteannuin B	C[C@@H]1CC[C@H]2C(=C)C(=O)O[C@]23[C@H]1CC[C@@]4([C@H]3O4)C	sesquiterpenes	ok	Dewick 2009, p. 218	6543478
+bisabolol oxide A	CC1=CC[C@H](CC1)[C@@]2(CC[C@@H](C(O2)(C)C)O)C	sesquiterpenes	ok	Dewick 2009, p. 213	13092559
+valeranone	CC(C)[C@H]1CC[C@]2(CCCC(=O)[C@]2(C1)C)C	sesquiterpenes	ok	Dewick 2009, p. 210	171455
+phytol	C[C@@H](CCC[C@@H](C)CCC/C(=C/CO)/C)CCCC(C)C	diterpenes	ok	Dewick 2009, p. 224	5280435
+paclitaxel	CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C	diterpenes	ok	Dewick 2009, p. 224	36314
+forskolin	CC(=O)O[C@H]1[C@H]([C@@H]2[C@]([C@H](CCC2(C)C)O)([C@@]3([C@@]1(O[C@@](CC3=O)(C)C=C)C)O)C)O	diterpenes	ok	Dewick 2009, p. 232	47936
+ginkgolide B	C[C@@H]1C(=O)O[C@@H]2[C@]1([C@@]34C(=O)O[C@H]5[C@]3([C@@H]2O)[C@@]6([C@@H](C5)C(C)(C)C)[C@H](C(=O)O[C@H]6O4)O)O	diterpenes	ok	Dewick 2009, p. 232	11973122
+ginkgolide A	C[C@@H]1C(=O)O[C@@H]2[C@]1([C@@]34C(=O)O[C@H]5[C@]3(C2)[C@@]6([C@@H](C5)C(C)(C)C)[C@H](C(=O)O[C@H]6O4)O)O	diterpenes	ok	Dewick 2009, p. 231	9909368
+abietic acid	CC(C)C1=CC2=CC[C@@H]3[C@@]([C@H]2CC1)(CCC[C@@]3(C)C(=O)O)C	diterpenes	ok	Dewick 2009, p. 230	10569
+stevioside	C[C@@]12CCC[C@@]([C@H]1CC[C@]34[C@H]2CC[C@](C3)(C(=C)C4)O[C@H]5[C@@H]([C@H]([C@@H]([C@H](O5)CO)O)O)O[C@H]6[C@@H]([C@H]([C@@H]([C@H](O6)CO)O)O)O)(C)C(=O)O[C@H]7[C@@H]([C@H]([C@@H]([C@H](O7)CO)O)O)O	diterpenes	ok	Dewick 2009, p. 229	442089
+steviol	C[C@@]12CCC[C@@]([C@H]1CC[C@]34[C@H]2CC[C@](C3)(C(=C)C4)O)(C)C(=O)O	diterpenes	ok	Dewick 2009, p. 229	452967
+salvinorin A	CC(=O)O[C@H]1C[C@H]([C@@]2(CC[C@H]3C(=O)O[C@@H](C[C@@]3([C@H]2C1=O)C)C4=COC=C4)C)C(=O)OC	diterpenes	ok	Dewick 2009, p. 233	128563
+phorbol	C[C@@H]1[C@H]([C@@]2([C@@H](C2(C)C)[C@H]3[C@]1([C@@H]4C=C(C(=O)[C@]4(CC(=C3)CO)O)C)O)O)O	diterpenes	ok	Dewick 2009, p. 227	442070
+casbene	C/C/1=C\CC/C(=C/C2C(C2(C)C)CC/C(=C/CC1)/C)/C	diterpenes	ok	Dewick 2009, p. 227	5280437
+ent-kaurene	C[C@@]12CCCC([C@H]1CC[C@]34[C@H]2CC[C@H](C3)C(=C)C4)(C)C	diterpenes	ok	Dewick 2009, p. 228	11966109
+kaurene	C[C@H]1CC23CC[C@H]4[C@]([C@@H]2CC[C@H]1C3)(C=CCC4(C)C)C	diterpenes	ok	Dewick 2009, p. 228	3033942
+baccatin III	CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1O)O)OC(=O)C5=CC=CC=C5)(CO4)OC(=O)C)O)C)OC(=O)C	diterpenes	ok	Dewick 2009, p. 225	65366
+10-deacetylbaccatin III	CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1O)O)OC(=O)C5=CC=CC=C5)(CO4)OC(=O)C)O)C)O	diterpenes	ok	Dewick 2009, p. 226	154272
+taxadiene	CC1=C2CC[C@@]3(CCC=C([C@H]3C[C@@H](C2(C)C)CC1)C)C	diterpenes	ok	Dewick 2009, p. 224	443484
+cephalomannine	C/C=C(\C)/C(=O)N[C@@H](C1=CC=CC=C1)[C@H](C(=O)O[C@H]2C[C@]3([C@H]([C@H]4[C@@]([C@H](C[C@@H]5[C@]4(CO5)OC(=O)C)O)(C(=O)[C@@H](C(=C2C)C3(C)C)OC(=O)C)C)OC(=O)C6=CC=CC=C6)O)O	diterpenes	ok	Dewick 2009, p. 226	6436208
+ent-kaurenoic acid	C[C@@]12CCC[C@@]([C@H]1CC[C@]34[C@H]2CC[C@H](C3)C(=C)C4)(C)C(=O)O	diterpenes	ok	Dewick 2009, p. 229	73062
+geranylgeraniol	CC(=CCC/C(=C/CC/C(=C/CC/C(=C/CO)/C)/C)/C)C	diterpenes	ok	Dewick 2009, p. 224	5281365
+copalyl diphosphate	C/C(=C\COP(=O)(O)OP(=O)(O)O)/CC[C@H]1C(=C)CC[C@@H]2[C@@]1(CCCC2(C)C)C	diterpenes	ok	Dewick 2009, p. 228	5281990
+abietadiene	CC(C)C1=CC2=CC[C@@H]3[C@@]([C@H]2CC1)(CCCC3(C)C)C	diterpenes	ok	Dewick 2009, p. 228	443470
+ophiobolin A	C[C@H]1C[C@@H](O[C@@]12CC[C@]3([C@H]2C/C=C(\[C@@H]4[C@H](C3)[C@](CC4=O)(C)O)/C=O)C)C=C(C)C	sesterterpenes	ok	Dewick 2009, p. 234	5281387
+ophiobolin F	C/C/1=C/C[C@H]2[C@H](CC[C@@]2(C[C@H]3[C@@H]1CC[C@@]3(C)O)C)[C@@H](C)CCC=C(C)C	sesterterpenes	ok	Dewick 2009, p. 234	46173837
+squalene	CC(=CCC/C(=C/CC/C(=C/CC/C=C(/CC/C=C(/CCC=C(C)C)\C)\C)/C)/C)C	triterpenes	ok	Dewick 2009, p. 234	638072
+lanosterol	C[C@H](CCC=C(C)C)[C@H]1CC[C@@]2([C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C	triterpenes	ok	Dewick 2009, p. 236	246983
+cycloartenol	C[C@H](CCC=C(C)C)[C@H]1CC[C@@]2([C@@]1(CC[C@]34[C@H]2CC[C@@H]5[C@]3(C4)CC[C@@H](C5(C)C)O)C)C	triterpenes	ok	Dewick 2009, p. 236	92110
+lupeol	CC(=C)[C@@H]1CC[C@]2([C@H]1[C@H]3CC[C@@H]4[C@]5(CC[C@@H](C([C@@H]5CC[C@]4([C@@]3(CC2)C)C)(C)C)O)C)C	triterpenes	ok	Dewick 2009, p. 238	259846
+oleanolic acid	C[C@]12CC[C@@H](C([C@@H]1CC[C@@]3([C@@H]2CC=C4[C@]3(CC[C@@]5([C@H]4CC(CC5)(C)C)C(=O)O)C)C)(C)C)O	triterpenes	ok	Dewick 2009, p. 241	10494
+ursolic acid	C[C@@H]1CC[C@@]2(CC[C@@]3(C(=CC[C@H]4[C@]3(CC[C@@H]5[C@@]4(CC[C@@H](C5(C)C)O)C)C)[C@@H]2[C@H]1C)C)C(=O)O	triterpenes	ok	Dewick 2009, p. 241	64945
+betulinic acid	CC(=C)[C@@H]1CC[C@]2([C@H]1[C@H]3CC[C@@H]4[C@]5(CC[C@@H](C([C@@H]5CC[C@]4([C@@]3(CC2)C)C)(C)C)O)C)C(=O)O	triterpenes	ok	Dewick 2009, p. 241	64971
+betulin	CC(=C)[C@@H]1CC[C@]2([C@H]1[C@H]3CC[C@@H]4[C@]5(CC[C@@H](C([C@@H]5CC[C@]4([C@@]3(CC2)C)C)(C)C)O)C)CO	triterpenes	ok	Dewick 2009, p. 241	72326
+glycyrrhizic acid	C[C@]12CC[C@](C[C@H]1C3=CC(=O)[C@@H]4[C@]5(CC[C@@H](C([C@@H]5CC[C@]4([C@@]3(CC2)C)C)(C)C)O[C@@H]6[C@@H]([C@H]([C@@H]([C@H](O6)C(=O)O)O)O)O[C@H]7[C@@H]([C@H]([C@@H]([C@H](O7)C(=O)O)O)O)O)C)(C)C(=O)O	triterpenes	ok	Dewick 2009, p. 243	14982
+glycyrrhetic acid	C[C@]12CC[C@](C[C@H]1C3=CC(=O)[C@@H]4[C@]5(CC[C@@H](C([C@@H]5CC[C@]4([C@@]3(CC2)C)C)(C)C)O)C)(C)C(=O)O	triterpenes	ok	Dewick 2009, p. 241	10114
+ginsenoside Rb1	CC(=CCC[C@@](C)([C@H]1CC[C@@]2([C@@H]1[C@@H](C[C@H]3[C@]2(CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O[C@H]5[C@@H]([C@H]([C@@H]([C@H](O5)CO)O)O)O[C@H]6[C@@H]([C@H]([C@@H]([C@H](O6)CO)O)O)O)C)C)O)C)O[C@H]7[C@@H]([C@H]([C@@H]([C@H](O7)CO[C@H]8[C@@H]([C@H]([C@@H]([C@H](O8)CO)O)O)O)O)O)O)C	triterpenes	ok	Dewick 2009, p. 245	9898279
+ginsenoside Rg1	CC(=CCC[C@@](C)([C@H]1CC[C@@]2([C@@H]1[C@@H](C[C@H]3[C@]2(C[C@@H]([C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)O[C@H]5[C@@H]([C@H]([C@@H]([C@H](O5)CO)O)O)O)C)O)C)O[C@H]6[C@@H]([C@H]([C@@H]([C@H](O6)CO)O)O)O)C	triterpenes	ok	Dewick 2009, p. 245	441923
+cucurbitacin E	CC(=O)OC(C)(C)/C=C/C(=O)[C@@](C)([C@H]1[C@@H](C[C@@]2([C@@]1(CC(=O)[C@@]3([C@H]2CC=C4[C@H]3C=C(C(=O)C4(C)C)O)C)C)C)O)O	triterpenes	ok	Dewick 2009, p. 239	5281319
+hopene	CC(CCCO)[C@H]1CC[C@]2([C@H]1CC[C@@]3([C@@H]2CC[C@H]4[C@]3(C=C[C@@H]5[C@@]4(CCCC5(C)C)C)C)C)C	triterpenes	ok	Dewick 2009, p. 241	101012596
+dammarenediol	CC(=CCC[C@@](C)(C1CC[C@@]2(C1CC[C@H]3[C@]2(CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C)O)C	triterpenes	ok	Dewick 2009, p. 240	122880
+dammarenediol-II	CC(=CCC[C@@](C)([C@H]1CC[C@@]2([C@@H]1CC[C@H]3[C@]2(CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C)O)C	triterpenes	ok	Dewick 2009, p. 240	10895555
+protopanaxadiol	CC(=CCC[C@](C)([C@H]1CC[C@@]2([C@@H]1[C@@H](C[C@H]3[C@]2(CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)O)C)O)C	triterpenes	ok	Dewick 2009, p. 245	9920281
+protopanaxatriol	CC(=CCC[C@@](C)([C@H]1CC[C@@]2([C@@H]1[C@@H](C[C@H]3[C@]2(C[C@@H]([C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)O)C)O)C)O)C	triterpenes	ok	Dewick 2009, p. 245	11468733
+quillaic acid	C[C@]12CC[C@@H]([C@@]([C@@H]1CC[C@@]3([C@@H]2CC=C4[C@]3(C[C@H]([C@@]5([C@H]4CC(CC5)(C)C)C(=O)O)O)C)C)(C)C=O)O	triterpenes	ok	Dewick 2009, p. 241	101810
+taraxasterol	C[C@H]1[C@@H]2[C@H]3CC[C@@H]4[C@]5(CC[C@@H](C([C@@H]5CC[C@]4([C@@]3(CC[C@]2(CCC1=C)C)C)C)(C)C)O)C	triterpenes	ok	Dewick 2009, p. 238	115250
+euphol	C[C@H](CCC=C(C)C)[C@@H]1CC[C@]2([C@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4(C)C)O)C)C)C	triterpenes	ok	Dewick 2009, p. 237	441678
+tetrahymanol	C[C@]12CCCC([C@@H]1CC[C@@]3([C@@H]2CC[C@H]4[C@]3(CC[C@@H]5[C@@]4(CC[C@@H](C5(C)C)O)C)C)C)(C)C	triterpenes	ok	Dewick 2009, p. 242	168951
+2,3-oxidosqualene	CC(=CCC/C(=C/CC/C(=C/CC/C=C(\C)/CC/C=C(\C)/CCC1C(O1)(C)C)/C)/C)C	triterpenes	ok	Dewick 2009, p. 236	5366020
+cholesterol	C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 247	5997
+ergosterol	C[C@H](/C=C/[C@H](C)C(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3C2=CC=C4[C@@]3(CC[C@@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 252	444679
+stigmasterol	CC[C@H](/C=C/[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C)C(C)C	steroids	ok	Dewick 2009, p. 252	5280794
+sitosterol	CC[C@H](CC[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C)C(C)C	steroids	ok	Dewick 2009, p. 252	222284
+campesterol	C[C@H](CC[C@@H](C)C(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 252	173183
+cholecalciferol	C[C@H](CCCC(C)C)[C@H]1CC[C@@H]\2[C@@]1(CCC/C2=C\C=C/3\C[C@H](CCC3=C)O)C	steroids	ok	Dewick 2009, p. 256	5280795
+ergocalciferol	C[C@H](/C=C/[C@H](C)C(C)C)[C@H]1CC[C@@H]\2[C@@]1(CCC/C2=C\C=C/3\C[C@H](CCC3=C)O)C	steroids	ok	Dewick 2009, p. 257	5280793
+calcitriol	C[C@H](CCCC(C)(C)O)[C@H]1CC[C@@H]\2[C@@]1(CCC/C2=C\C=C/3\C[C@H](C[C@@H](C3=C)O)O)C	steroids	ok	Dewick 2009, p. 257	5280453
+diosgenin	C[C@@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC=C6[C@@]5(CC[C@@H](C6)O)C)C)C)OC1	steroids	ok	Dewick 2009, p. 260	99474
+digitoxin	C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@@H]2[C@H](O[C@H](C[C@@H]2O)O[C@@H]3[C@H](O[C@H](C[C@@H]3O)O[C@H]4CC[C@]5([C@@H](C4)CC[C@@H]6[C@@H]5CC[C@]7([C@@]6(CC[C@@H]7C8=CC(=O)OC8)O)C)C)C)C)O)O	steroids	ok	Dewick 2009, p. 269	441207
+digoxin	C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@@H]2[C@H](O[C@H](C[C@@H]2O)O[C@@H]3[C@H](O[C@H](C[C@@H]3O)O[C@H]4CC[C@]5([C@@H](C4)CC[C@@H]6[C@@H]5C[C@H]([C@]7([C@@]6(CC[C@@H]7C8=CC(=O)OC8)O)C)O)C)C)C)O)O	steroids	ok	Dewick 2009, p. 269	2724385
+ouabain	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@H]2C[C@H]([C@@]3([C@@H]4[C@@H](CC[C@@]3(C2)O)[C@]5(CC[C@@H]([C@]5(C[C@H]4O)C)C6=CC(=O)OC6)O)CO)O)O)O)O	steroids	ok	Dewick 2009, p. 266	439501
+cholic acid	C[C@H](CCC(=O)O)[C@H]1CC[C@@H]2[C@@]1([C@H](C[C@H]3[C@H]2[C@@H](C[C@H]4[C@@]3(CC[C@H](C4)O)C)O)O)C	steroids	ok	Dewick 2009, p. 275	221493
+chenodeoxycholic acid	C[C@H](CCC(=O)O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@@H](C[C@H]4[C@@]3(CC[C@H](C4)O)C)O)C	steroids	ok	Dewick 2009, p. 275	10133
+deoxycholic acid	C[C@H](CCC(=O)O)[C@H]1CC[C@@H]2[C@@]1([C@H](C[C@H]3[C@H]2CC[C@H]4[C@@]3(CC[C@H](C4)O)C)O)C	steroids	ok	Dewick 2009, p. 275	222528
+hydrocortisone	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2[C@H](C[C@]4([C@H]3CC[C@@]4(C(=O)CO)O)C)O	steroids	ok	Dewick 2009, p. 277	5754
+cortisone	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2C(=O)C[C@]4([C@H]3CC[C@@]4(C(=O)CO)O)C	steroids	ok	Dewick 2009, p. 277	222786
+corticosterone	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2[C@H](C[C@]4([C@H]3CC[C@@H]4C(=O)CO)C)O	steroids	ok	Dewick 2009, p. 277	5753
+aldosterone	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2[C@H](C[C@]4([C@H]3CC[C@@H]4C(=O)CO)C=O)O	steroids	ok	Dewick 2009, p. 277	5839
+progesterone	CC(=O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=CC(=O)CC[C@]34C)C	steroids	ok	Dewick 2009, p. 262	5994
+estradiol	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=C3C=CC(=C4)O	steroids	ok	Dewick 2009, p. 290	5757
+estrone	C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CCC4=C3C=CC(=C4)O	steroids	ok	Dewick 2009, p. 288	5870
+estriol	C[C@]12CC[C@H]3[C@H]([C@@H]1C[C@H]([C@@H]2O)O)CCC4=C3C=CC(=C4)O	steroids	ok	Dewick 2009, p. 290	5756
+testosterone	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C	steroids	ok	Dewick 2009, p. 289	6013
+androstenedione	C[C@]12CCC(=O)C=C1CC[C@@H]3[C@@H]2CC[C@]4([C@H]3CCC4=O)C	steroids	ok	Dewick 2009, p. 291	6128
+hecogenin	C[C@@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(C(=O)C[C@H]5[C@H]4CC[C@@H]6[C@@]5(CC[C@@H](C6)O)C)C)C)OC1	steroids	ok	Dewick 2009, p. 260	91453
+smilagenin	C[C@@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC[C@H]6[C@@]5(CC[C@@H](C6)O)C)C)C)OC1	steroids	ok	Dewick 2009, p. 263	91439
+sarsasapogenin	C[C@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC[C@H]6[C@@]5(CC[C@@H](C6)O)C)C)C)OC1	steroids	ok	Dewick 2009, p. 263	92095
+scillaren A	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@H]2CC[C@@]3([C@H]4CC[C@@]5([C@H](CC[C@@]5([C@@H]4CCC3=C2)O)C6=COC(=O)C=C6)C)C)O)O)O[C@H]7[C@@H]([C@H]([C@@H]([C@H](O7)CO)O)O)O	steroids	ok	Dewick 2009, p. 274	441870
+bufalin	C[C@]12CC[C@@H](C[C@H]1CC[C@@H]3[C@@H]2CC[C@]4([C@@]3(CC[C@@H]4C5=COC(=O)C=C5)O)C)O	steroids	ok	Dewick 2009, p. 266	9547215
+fucosterol	C/C=C(\CC[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C)/C(C)C	steroids	ok	Dewick 2009, p. 252	5281328
+digitoxigenin	C[C@]12CC[C@@H](C[C@H]1CC[C@@H]3[C@@H]2CC[C@]4([C@@]3(CC[C@@H]4C5=CC(=O)OC5)O)C)O	steroids	ok	Dewick 2009, p. 265	4369270
+digoxigenin	C[C@]12CC[C@@H](C[C@H]1CC[C@@H]3[C@@H]2C[C@H]([C@]4([C@@]3(CC[C@@H]4C5=CC(=O)OC5)O)C)O)O	steroids	ok	Dewick 2009, p. 266	15478
+gitoxigenin	C[C@]12CC[C@@H](C[C@H]1CC[C@@H]3[C@@H]2CC[C@]4([C@@]3(C[C@@H]([C@@H]4C5=CC(=O)OC5)O)O)C)O	steroids	ok	Dewick 2009, p. 266	348482
+strophanthidin	C[C@]12CC[C@H]3[C@H]([C@]1(CC[C@@H]2C4=CC(=O)OC4)O)CC[C@]5([C@@]3(CC[C@@H](C5)O)C=O)O	steroids	ok	Dewick 2009, p. 273	6185
+k-strophanthoside	C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2CC[C@@]3([C@H]4CC[C@@]5([C@H](CC[C@@]5([C@@H]4CC[C@@]3(C2)O)O)C6=CC(=O)OC6)C)C=O)OC)O[C@H]7[C@@H]([C@H]([C@@H]([C@H](O7)CO[C@H]8[C@@H]([C@H]([C@@H]([C@H](O8)CO)O)O)O)O)O)O	steroids	ok	Dewick 2009, p. 273	20055295
+lanatoside C	C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2CC[C@]3([C@@H](C2)CC[C@@H]4[C@@H]3C[C@H]([C@]5([C@@]4(CC[C@@H]5C6=CC(=O)OC6)O)C)O)C)O)O[C@H]7C[C@@H]([C@@H]([C@H](O7)C)O[C@H]8C[C@@H]([C@@H]([C@H](O8)C)O[C@H]9[C@@H]([C@H]([C@@H]([C@H](O9)CO)O)O)O)OC(=O)C)O	steroids	ok	Dewick 2009, p. 269	656630
+pregnenolone	CC(=O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 265	8955
+dehydroepiandrosterone	C[C@]12CC[C@H]3[C@H]([C@@H]1CCC2=O)CC=C4[C@@]3(CC[C@@H](C4)O)C	steroids	ok	Dewick 2009, p. 291	5881
+7-dehydrocholesterol	C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3C2=CC=C4[C@@]3(CC[C@@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 250	439423
+lathosterol	C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3C2=CC[C@@H]4[C@@]3(CC[C@@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 250	65728
+zymosterol	C[C@H](CCC=C(C)C)[C@H]1CC[C@@H]2[C@@]1(CCC3=C2CC[C@@H]4[C@@]3(CC[C@@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 254	92746
+prednisolone	C[C@]12C[C@@H]([C@H]3[C@H]([C@@H]1CC[C@@]2(C(=O)CO)O)CCC4=CC(=O)C=C[C@]34C)O	steroids	ok	Dewick 2009, p. 283	5755
+prednisone	C[C@]12CC(=O)[C@H]3[C@H]([C@@H]1CC[C@@]2(C(=O)CO)O)CCC4=CC(=O)C=C[C@]34C	steroids	ok	Dewick 2009, p. 283	5865
+dexamethasone	C[C@@H]1C[C@H]2[C@@H]3CCC4=CC(=O)C=C[C@@]4([C@]3([C@H](C[C@@]2([C@]1(C(=O)CO)O)C)O)F)C	steroids	ok	Dewick 2009, p. 285	5743
+betamethasone	C[C@H]1C[C@H]2[C@@H]3CCC4=CC(=O)C=C[C@@]4([C@]3([C@H](C[C@@]2([C@]1(C(=O)CO)O)C)O)F)C	steroids	ok	Dewick 2009, p. 285	9782
+ethinylestradiol	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@]2(C#C)O)CCC4=C3C=CC(=C4)O	steroids	ok	Dewick 2009, p. 289	5991
+norethisterone	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@]2(C#C)O)CCC4=CC(=O)CC[C@H]34	steroids	ok	Dewick 2009, p. 288	6230
+levonorgestrel	CC[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@]2(C#C)O)CCC4=CC(=O)CC[C@H]34	steroids	ok	Dewick 2009, p. 289	13109
+mestranol	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@]2(C#C)O)CCC4=C3C=CC(=C4)OC	steroids	ok	Dewick 2009, p. 294	6291
+tigogenin	C[C@@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC[C@@H]6[C@@]5(CC[C@@H](C6)O)C)C)C)OC1	steroids	ok	Dewick 2009, p. 262	99516
+yamogenin	C[C@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC=C6[C@@]5(CC[C@@H](C6)O)C)C)C)OC1	steroids	ok	Dewick 2009, p. 259	441900
+dioscin	C[C@@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC=C6[C@@]5(CC[C@@H](C6)O[C@H]7[C@@H]([C@H]([C@@H]([C@H](O7)CO)O[C@H]8[C@@H]([C@@H]([C@H]([C@@H](O8)C)O)O)O)O)O[C@H]9[C@@H]([C@@H]([C@H]([C@@H](O9)C)O)O)O)C)C)C)OC1	steroids	ok	Dewick 2009, p. 259	119245
+ursodeoxycholic acid	C[C@H](CCC(=O)O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@H](C[C@H]4[C@@]3(CC[C@H](C4)O)C)O)C	steroids	ok	Dewick 2009, p. 276	31401
+lithocholic acid	C[C@H](CCC(=O)O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@H]4[C@@]3(CC[C@H](C4)O)C)C	steroids	ok	Dewick 2009, p. 275	9903
+convallatoxin	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@H]2CC[C@@]3([C@H]4CC[C@@]5([C@H](CC[C@@]5([C@@H]4CC[C@@]3(C2)O)O)C6=CC(=O)OC6)C)C=O)O)O)O	steroids	ok	Dewick 2009, p. 273	441852
+proscillaridin A	C[C@H]1[C@@H]([C@H]([C@H]([C@@H](O1)O[C@H]2CC[C@@]3([C@H]4CC[C@@]5([C@H](CC[C@@]5([C@@H]4CCC3=C2)O)C6=COC(=O)C=C6)C)C)O)O)O	steroids	ok	Dewick 2009, p. 274	5284613
+cymarin	C[C@@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2CC[C@@]3([C@H]4CC[C@@]5([C@H](CC[C@@]5([C@@H]4CC[C@@]3(C2)O)O)C6=CC(=O)OC6)C)C=O)OC)O	steroids	ok	Dewick 2009, p. 273	441853
+spironolactone	CC(=O)S[C@@H]1CC2=CC(=O)CC[C@@]2([C@@H]3[C@@H]1[C@@H]4CC[C@]5([C@]4(CC3)C)CCC(=O)O5)C	steroids	ok	Dewick 2009, p. 287	5833
+tibolone	C[C@@H]1CC2=C(CCC(=O)C2)[C@@H]3[C@@H]1[C@@H]4CC[C@]([C@]4(CC3)C)(C#C)O	steroids	ok	Dewick 2009, p. 295	444008
+equilin	C[C@]12CC[C@H]3C(=CCC4=C3C=CC(=C4)O)[C@@H]1CCC2=O	steroids	ok	Dewick 2009, p. 295	223368
+stigmastanol	CC[C@H](CC[C@@H](C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC[C@@H]4[C@@]3(CC[C@@H](C4)O)C)C)C(C)C	steroids	ok	Dewick 2009, p. 255	241572
+calcipotriol	C[C@H](/C=C/[C@H](C1CC1)O)[C@H]2CC[C@@H]\3[C@@]2(CCC/C3=C\C=C/4\C[C@H](C[C@@H](C4=C)O)O)C	steroids	ok	Dewick 2009, p. 259	5288783
+medroxyprogesterone acetate	C[C@H]1C[C@@H]2[C@H](CC[C@]3([C@H]2CC[C@@]3(C(=O)C)OC(=O)C)C)[C@@]4(C1=CC(=O)CC4)C	steroids	ok	Dewick 2009, p. 289	6279
+megestrol acetate	CC1=C[C@@H]2[C@H](CC[C@]3([C@H]2CC[C@@]3(C(=O)C)OC(=O)C)C)[C@@]4(C1=CC(=O)CC4)C	steroids	ok	Dewick 2009, p. 289	11683
+cyproterone acetate	CC(=O)[C@]1(CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2C=C(C4=CC(=O)[C@@H]5C[C@@H]5[C@]34C)Cl)C)OC(=O)C	steroids	ok	Dewick 2009, p. 297	9880
+drospirenone	C[C@]12CCC(=O)C=C1[C@@H]3C[C@@H]3[C@@H]4[C@@H]2CC[C@]5([C@H]4[C@@H]6C[C@@H]6[C@@]57CCC(=O)O7)C	steroids	ok	Dewick 2009, p. 289	68873
+nandrolone	C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@H]34	steroids	ok	Dewick 2009, p. 297	9904
+dydrogesterone	CC(=O)[C@H]1CC[C@@H]2[C@@]1(CC[C@@H]3[C@H]2C=CC4=CC(=O)CC[C@@]34C)C	steroids	ok	Dewick 2009, p. 290	9051
+estradiol valerate	CCCCC(=O)O[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CCC4=C3C=CC(=C4)O)C	steroids	ok	Dewick 2009, p. 294	13791
+lycopene	CC(=CCC/C(=C/C=C/C(=C/C=C/C(=C/C=C/C=C(/C=C/C=C(/C=C/C=C(/CCC=C(C)C)\C)\C)\C)/C)/C)/C)C	tetraterpenes	ok	Dewick 2009, p. 299	446925
+lutein	CC1=C(C(C[C@@H](C1)O)(C)C)/C=C/C(=C/C=C/C(=C/C=C/C=C(\C)/C=C/C=C(\C)/C=C/[C@H]2C(=C[C@@H](CC2(C)C)O)C)/C)/C	tetraterpenes	ok	Dewick 2009, p. 299	5281243
+zeaxanthin	CC1=C(C(C[C@@H](C1)O)(C)C)/C=C/C(=C/C=C/C(=C/C=C/C=C(/C=C/C=C(/C=C/C2=C(C[C@H](CC2(C)C)O)C)\C)\C)/C)/C	tetraterpenes	ok	Dewick 2009, p. 299	5280899
+astaxanthin	CC1=C(C(C[C@@H](C1=O)O)(C)C)/C=C/C(=C/C=C/C(=C/C=C/C=C(/C=C/C=C(/C=C/C2=C(C(=O)[C@H](CC2(C)C)O)C)\C)\C)/C)/C	tetraterpenes	ok	Dewick 2009, p. 300	5281224
+phytoene	CC(=CCC/C(=C/CC/C(=C/CC/C(=C/C=C/C=C(/CC/C=C(/CC/C=C(/CCC=C(C)C)\C)\C)\C)/C)/C)/C)C	tetraterpenes	ok	Dewick 2009, p. 298	5280784
+retinol	CC1=C(C(CCC1)(C)C)/C=C/C(=C/C=C/C(=C/CO)/C)/C	tetraterpenes	ok	Dewick 2009, p. 302	445354
+capsanthin	CC1=C(C(C[C@@H](C1)O)(C)C)/C=C/C(=C/C=C/C(=C/C=C/C=C(\C)/C=C/C=C(\C)/C=C/C(=O)[C@@]2(C[C@H](CC2(C)C)O)C)/C)/C	tetraterpenes	ok	Dewick 2009, p. 301	5281228
+bixin	C/C(=C\C=C\C=C(/C)\C=C\C=C(\C)/C=C/C(=O)OC)/C=C/C=C(\C)/C=C/C(=O)O	tetraterpenes	ok	Dewick 2009, p. 303	5281226
+crocetin	C/C(=C\C=C\C=C(\C=C\C=C(\C(=O)O)/C)/C)/C=C/C=C(/C(=O)O)\C	tetraterpenes	ok	Dewick 2009, p. 303	5281232
+violaxanthin	C/C(=C\C=C\C=C(\C=C\C=C(\C=C\[C@@]12O[C@@]1(C[C@H](CC2(C)C)O)C)/C)/C)/C=C/C=C(/C=C/[C@@]34O[C@@]3(C[C@H](CC4(C)C)O)C)\C	tetraterpenes	ok	Dewick 2009, p. 299	448438
+fucoxanthin	C/C(=C\C=C\C=C(/C)\C=C\C=C(/C)\C(=O)C[C@]12[C@](O1)(C[C@H](CC2(C)C)O)C)/C=C/C=C(\C)/C=C=C3[C@](C[C@H](CC3(C)C)OC(=O)C)(C)O	tetraterpenes	ok	Dewick 2009, p. 300	5281239
+retinal	CC1=C(C(CCC1)(C)C)/C=C/C(=C/C=C/C(=C/C=O)/C)/C	tetraterpenes	ok	Dewick 2009, p. 303	638015
+retinoic acid	CC1=C(C(CCC1)(C)C)/C=C/C(=C/C=C/C(=C/C(=O)O)/C)/C	tetraterpenes	ok	Dewick 2009, p. 304	444795
+isotretinoin	CC1=C(C(CCC1)(C)C)/C=C/C(=C/C=C/C(=C\C(=O)O)/C)/C	tetraterpenes	ok	Dewick 2009, p. 304	5282379
+capsorubin	C/C(=C\C=C\C=C(\C=C\C=C(\C=C\C(=O)[C@]1(C(C[C@@H](C1)O)(C)C)C)/C)/C)/C=C/C=C(/C=C/C(=O)[C@]2(C(C[C@@H](C2)O)(C)C)C)\C	tetraterpenes	ok	Dewick 2009, p. 302	5281229
+neoxanthin	C/C(=C\C=C\C=C(/C)\C=C\C=C(/C)\C=C=C1[C@](C[C@H](CC1(C)C)O)(C)O)/C=C/C=C(/C)\C=C\[C@]23[C@](O2)(C[C@H](CC3(C)C)O)C	tetraterpenes	ok	Dewick 2009, p. 302	5282217
+norbixin	C/C(=C\C=C\C=C(\C=C\C=C(\C=C\C(=O)O)/C)/C)/C=C/C=C(/C=C/C(=O)O)\C	tetraterpenes	ok	Dewick 2009, p. 304	5281249
+putrescine	C(CCN)CN	polyamines	ok	Dewick 2009, p. 312	1045
+spermidine	C(CCNCCCN)CN	polyamines	ok	Dewick 2009, p. 312	1102
+spermine	C(CCNCCCN)CNCCCN	polyamines	ok	Dewick 2009, p. 312	1103
+hygrine	CC(=O)C[C@H]1CCCN1C	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	440933
+cuscohygrine	CN1CCC[C@@H]1CC(=O)C[C@@H]2CCCN2C	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	1201543
+hyoscyamine	CN1[C@@H]2CC[C@H]1CC(C2)OC(=O)[C@H](CO)C3=CC=CC=C3	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	154417
+hyoscine	CN1[C@@H]2CC(C[C@H]1[C@H]3[C@@H]2O3)OC(=O)[C@H](CO)C4=CC=CC=C4	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 315	3000322
+atropine	CN1[C@@H]2CC[C@H]1CC(C2)OC(=O)C(CO)C3=CC=CC=C3	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 318	174174
+cocaine	CN1[C@H]2CC[C@@H]1[C@H]([C@H](C2)OC(=O)C3=CC=CC=C3)C(=O)OC	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	446220
+tropine	CN1[C@@H]2CC[C@H]1CC(C2)O	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	449293
+ecgonine	CN1[C@H]2CC[C@@H]1[C@H]([C@H](C2)O)C(=O)O	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	91460
+cinnamoylcocaine	CN1[C@H]2CC[C@@H]1[C@H]([C@H](C2)OC(=O)/C=C/C3=CC=CC=C3)C(=O)OC	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 321	6440936
+anatoxin-a	CC(=O)C1=CCC[C@@H]2CC[C@H]1N2	pyrrolidine and tropane alkaloids	miss	Dewick 2009, p. 324	3034748
+tropinone	CN1[C@@H]2CC[C@H]1CC(=O)C2	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	446337
+littorine	CN1[C@@H]2CC[C@H]1CC(C2)OC(=O)[C@@H](CC3=CC=CC=C3)O	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 315	12311316
+methylecgonine	CN1[C@H]2CC[C@@H]1[C@H]([C@H](C2)O)C(=O)OC	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 312	104904
+calystegine B2	C1C[C@]2([C@H]([C@@H]([C@H]([C@@H]1N2)O)O)O)O	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 321	124434
+calystegine A3	C1C[C@]2([C@H]([C@@H](C[C@@H]1N2)O)O)O	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 321	183073
+benzoylecgonine	CN1[C@H]2CC[C@@H]1[C@H]([C@H](C2)OC(=O)C3=CC=CC=C3)C(=O)O	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 322	448223
+tropacocaine	CN1[C@@H]2CC[C@H]1CC(C2)OC(=O)C3=CC=CC=C3	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 321	637578
+meteloidine	C/C=C(\C)/C(=O)OC1C[C@@H]2[C@H]([C@H]([C@H](C1)N2C)O)O	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 316	12312780
+noratropine	C1C[C@H]2CC(C[C@@H]1N2)OC(=O)C(CO)C3=CC=CC=C3	pyrrolidine and tropane alkaloids	ok	Dewick 2009, p. 320	12442859
+retronecine	C1CN2CC=C([C@@H]2[C@@H]1O)CO	pyrrolizidine alkaloids	ok	Dewick 2009, p. 324	10198
+senecionine	C/C=C\1/C[C@H]([C@@](C(=O)OCC2=CCN3[C@H]2[C@@H](CC3)OC1=O)(C)O)C	pyrrolizidine alkaloids	ok	Dewick 2009, p. 324	5280906
+lycopsamine	C[C@@H]([C@@](C(C)C)(C(=O)OCC1=CCN2[C@H]1[C@@H](CC2)O)O)O	pyrrolizidine alkaloids	ok	Dewick 2009, p. 326	107938
+intermedine	C[C@H]([C@@](C(C)C)(C(=O)OCC1=CCN2[C@H]1[C@@H](CC2)O)O)O	pyrrolizidine alkaloids	ok	Dewick 2009, p. 326	114843
+piperine	C1CCN(CC1)C(=O)/C=C/C=C/C2=CC3=C(C=C2)OCO3	piperidine alkaloids	ok	Dewick 2009, p. 328	638024
+pelletierine	CC(=O)C[C@H]1CCCCN1	piperidine alkaloids	ok	Dewick 2009, p. 326	3034881
+lobeline	CN1[C@@H](CCC[C@@H]1CC(=O)C2=CC=CC=C2)C[C@@H](C3=CC=CC=C3)O	piperidine alkaloids	ok	Dewick 2009, p. 326	101616
+anaferine	C1CCN[C@H](C1)CC(=O)C[C@H]2CCCCN2	piperidine alkaloids	ok	Dewick 2009, p. 326	443143
+lobelanine	CN1[C@H](CCC[C@H]1CC(=O)C2=CC=CC=C2)CC(=O)C3=CC=CC=C3	piperidine alkaloids	ok	Dewick 2009, p. 326	442647
+N-methylpelletierine	CC(=O)C[C@H]1CCCCN1C	piperidine alkaloids	ok	Dewick 2009, p. 326	1548928
+piperidine	C1CCNCC1	piperidine alkaloids	ok	Dewick 2009, p. 326	8082
+pseudopelletierine	CN1[C@@H]2CCC[C@H]1CC(=O)C2	piperidine alkaloids	miss	Dewick 2009, p. 326	6602484
+sedamine	CN1CCCC[C@H]1C[C@@H](C2=CC=CC=C2)O	piperidine alkaloids	ok	Dewick 2009, p. 326	442657
+lupinine	C1CCN2CCC[C@H]([C@H]2C1)CO	quinolizidine alkaloids	ok	Dewick 2009, p. 328	91461
+sparteine	C1CCN2C[C@@H]3C[C@H]([C@H]2C1)CN4[C@H]3CCCC4	quinolizidine alkaloids	ok	Dewick 2009, p. 328	644020
+cytisine	C1[C@H]2CNC[C@@H]1C3=CC=CC(=O)N3C2	quinolizidine alkaloids	miss	Dewick 2009, p. 328	10235
+lupanine	C1CCN2C[C@@H]3C[C@H]([C@@H]2C1)CN4[C@@H]3CCCC4=O	quinolizidine alkaloids	ok	Dewick 2009, p. 328	91471
+swainsonine	C1C[C@H]([C@@H]2[C@@H]([C@@H](CN2C1)O)O)O	indolizidine alkaloids	ok	Dewick 2009, p. 330	51683
+castanospermine	C1CN2C[C@@H]([C@H]([C@@H]([C@H]2[C@H]1O)O)O)O	indolizidine alkaloids	ok	Dewick 2009, p. 330	54445
+nicotine	CN1CCC[C@H]1C2=CN=CC=C2	pyridine alkaloids	ok	Dewick 2009, p. 331	89594
+anabasine	C1CCN[C@@H](C1)C2=CN=CC=C2	pyridine alkaloids	ok	Dewick 2009, p. 331	205586
+nornicotine	C1C[C@H](NC1)C2=CN=CC=C2	pyridine alkaloids	ok	Dewick 2009, p. 331	91462
+arecoline	CN1CCC=C(C1)C(=O)OC	pyridine alkaloids	ok	Dewick 2009, p. 334	2230
+nicotinic acid	C1=CC(=CN=C1)C(=O)O	pyridine alkaloids	ok	Dewick 2009, p. 331	938
+nicotinamide	C1=CC(=CN=C1)C(=O)N	pyridine alkaloids	ok	Dewick 2009, p. 331	936
+anatabine	C1C=CCN[C@@H]1C2=CN=CC=C2	pyridine alkaloids	ok	Dewick 2009, p. 333	11388
+guvacoline	COC(=O)C1=CCCNC1	pyridine alkaloids	ok	Dewick 2009, p. 335	160492
+guvacine	C1CNCC(=C1)C(=O)O	pyridine alkaloids	ok	Dewick 2009, p. 335	3532
+arecaidine	CN1CCC=C(C1)C(=O)O	pyridine alkaloids	ok	Dewick 2009, p. 335	10355
+quinolinic acid	C1=CC(=C(N=C1)C(=O)O)C(=O)O	pyridine alkaloids	ok	Dewick 2009, p. 331	1066
+NAD+	C1=CC(=C[N+](=C1)[C@H]2[C@@H]([C@@H]([C@H](O2)COP(=O)([O-])OP(=O)(O)OC[C@@H]3[C@H]([C@H]([C@@H](O3)N4C=NC5=C(N=CN=C54)N)O)O)O)O)C(=O)N	pyridine alkaloids	ok	Dewick 2009, p. 331	5892
+dopamine	C1=CC(=C(C=C1CCN)O)O	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 336	681
+noradrenaline	C1=CC(=C(C=C1[C@H](CN)O)O)O	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 336	439260
+adrenaline	CNC[C@@H](C1=CC(=C(C=C1)O)O)O	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 336	5816
+mescaline	COC1=CC(=CC(=C1OC)OC)CCN	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 336	4076
+hordenine	CN(C)CCC1=CC=C(C=C1)O	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 336	68313
+tyramine	C1=CC(=CC=C1CCN)O	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 336	5610
+anhalonidine	C[C@H]1C2=C(C(=C(C=C2CCN1)OC)OC)O	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 339	87201
+anhalamine	COC1=C(C(=C2CNCCC2=C1)O)OC	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 339	69510
+salsolinol	C[C@H]1C2=CC(=C(C=C2CCN1)O)O	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 340	91588
+anhalonine	C[C@H]1C2=C3C(=C(C=C2CCN1)OC)OCO3	phenylethylamines and simple tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 339	16637831
+reticuline	CN1CCC2=CC(=C(C=C2[C@@H]1CC3=CC(=C(C=C3)OC)O)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 347	439653
+papaverine	COC1=C(C=C(C=C1)CC2=NC=CC3=CC(=C(C=C32)OC)OC)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 349	4680
+morphine	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)O)O[C@H]3[C@H](C=C4)O	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 346	5288826
+codeine	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)OC)O[C@H]3[C@H](C=C4)O	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 346	5284371
+thebaine	CN1CC[C@]23[C@@H]4C(=CC=C2[C@H]1CC5=C3C(=C(C=C5)OC)O4)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 347	5324289
+tubocurarine	CN1CCC2=CC(=C3C=C2[C@@H]1CC4=CC=C(C=C4)OC5=C6[C@@H](CC7=CC(=C(C=C7)O)O3)[N+](CCC6=CC(=C5O)OC)(C)C)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 346	6000
+berberine	COC1=C(C2=C[N+]3=C(C=C2C=C1)C4=CC5=C(C=C4CC3)OCO5)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 357	2353
+noscapine	CN1CCC2=CC3=C(C(=C2[C@@H]1[C@@H]4C5=C(C(=C(C=C5)OC)OC)C(=O)O4)OC)OCO3	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 349	275196
+tetrandrine	CN1CCC2=CC(=C3C=C2[C@@H]1CC4=CC=C(C=C4)OC5=C(C=CC(=C5)C[C@H]6C7=C(O3)C(=C(C=C7CCN6C)OC)OC)OC)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 346	73078
+salutaridine	CN1CC[C@]23C=C(C(=O)C=C2[C@H]1CC4=C3C(=C(C=C4)OC)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 347	5408233
+canadine	COC1=C(C2=C(CC3C4=CC5=C(C=C4CCN3C2)OCO5)C=C1)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 358	34458
+protopine	CN1CCC2=CC3=C(C=C2C(=O)CC4=C(C1)C5=C(C=C4)OCO5)OCO3	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 358	4970
+chelidonine	CN1CC2=C(C=CC3=C2OCO3)[C@@H]4[C@H]1C5=CC6=C(C=C5C[C@@H]4O)OCO6	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 358	197810
+stephanine	CN1CCC2=CC3=C(C4=C2[C@H]1CC5=C4C=CC=C5OC)OCO3	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 356	160501
+aristolochic acid	COC1=CC=CC2=C3C(=C(C=C21)[N+](=O)[O-])C(=CC4=C3OCO4)C(=O)O	modified benzyltetrahydroisoquinoline alkaloids	miss	Dewick 2009, p. 356	2236
+hydrastine	CN1CCC2=CC3=C(C=C2[C@@H]1[C@@H]4C5=C(C(=C(C=C5)OC)OC)C(=O)O4)OCO3	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 358	197835
+oripavine	CN1CC[C@]23[C@@H]4C(=CC=C2[C@H]1CC5=C3C(=C(C=C5)O)O4)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 347	5462306
+neopinone	CN1CC[C@]23[C@@H]4C(=O)CC=C2[C@H]1CC5=C3C(=C(C=C5)OC)O4	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 347	12313212
+codeinone	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)OC)O[C@H]3C(=O)C=C4	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 347	5459910
+salutaridinol	CN1CC[C@]23C=C([C@H](C=C2[C@@H]1CC4=C3C(=C(C=C4)OC)O)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 347	440592
+scoulerine	COC1=C(C2=C(CC3C4=CC(=C(C=C4CCN3C2)OC)O)C=C1)O	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 357	22955
+stylopine	C1CN2CC3=C(C[C@H]2C4=CC5=C(C=C41)OCO5)C=CC6=C3OCO6	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 359	440583
+narceine	CN(C)CCC1=CC2=C(C(=C1CC(=O)C3=C(C(=C(C=C3)OC)OC)C(=O)O)OC)OCO2	modified benzyltetrahydroisoquinoline alkaloids	miss	Dewick 2009, p. 349	8564
+isoboldine	CN1CCC2=CC(=C(C3=C2[C@@H]1CC4=CC(=C(C=C43)OC)O)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 355	133323
+corytuberine	CN1CCC2=CC(=C(C3=C2[C@@H]1CC4=C3C(=C(C=C4)OC)O)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 355	160500
+isothebaine	CN1CCC2=CC(=C(C3=C2[C@@H]1CC4=C3C(=CC=C4)OC)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 355	11281
+orientaline	CN1CCC2=CC(=C(C=C2[C@H]1CC3=CC(=C(C=C3)O)OC)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 355	101306759
+orientalinone	CN1CCC2=CC(=C(C3=C2[C@@H]1C[C@@]34C=CC(=O)C(=C4)OC)O)OC	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 355	101967148
+diamorphine	CC(=O)O[C@H]1C=C[C@H]2[C@H]3CC4=C5[C@]2([C@H]1OC5=C(C=C4)OC(=O)C)CCN3C	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 350	5462328
+oxycodone	CN1CC[C@]23[C@@H]4C(=O)CC[C@]2([C@H]1CC5=C3C(=C(C=C5)OC)O4)O	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 352	5284603
+hydromorphone	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)O)O[C@H]3C(=O)CC4	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 350	5284570
+pholcodine	CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)OCCN6CCOCC6)O[C@H]3[C@H](C=C4)O	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 350	5311356
+apomorphine	CN1CCC2=C3[C@H]1CC4=C(C3=CC=C2)C(=C(C=C4)O)O	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 351	6005
+bicuculline	CN1CCC2=CC3=C(C=C2[C@H]1[C@H]4C5=C(C6=C(C=C5)OCO6)C(=O)O4)OCO3	modified benzyltetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 358	10237
+colchicine	CC(=O)N[C@H]1CCC2=CC(=C(C(=C2C3=CC=C(C(=O)C=C13)OC)OC)OC)OC	phenethylisoquinoline alkaloids	ok	Dewick 2009, p. 360	6167
+autumnaline	CN1CCC2=CC(=C(C=C2[C@@H]1CCC3=CC(=C(C(=C3)OC)OC)O)O)OC	phenethylisoquinoline alkaloids	ok	Dewick 2009, p. 359	13878324
+demecolcine	CN[C@H]1CCC2=CC(=C(C(=C2C3=CC=C(C(=O)C=C13)OC)OC)OC)OC	phenethylisoquinoline alkaloids	ok	Dewick 2009, p. 360	220401
+O-methylandrocymbine	CN1CC[C@@]23C=C(C(=O)C=C2[C@@H]1CCC4=CC(=C(C(=C34)OC)OC)OC)OC	phenethylisoquinoline alkaloids	miss	Dewick 2009, p. 360	15286666
+kreysigine	CN1CCC2=CC(=C(C3=C2C1CCC4=CC(=C(C(=C43)OC)OC)OC)O)OC	phenethylisoquinoline alkaloids	ok	Dewick 2009, p. 360	15560400
+floramultine	CN1CCC2=CC(=C(C3=C2C1CCC4=CC(=C(C(=C43)OC)OC)O)O)OC	phenethylisoquinoline alkaloids	ok	Dewick 2009, p. 360	4837166
+N-formyldemecolcine	CN(C=O)[C@H]1CCC2=CC(=C(C(=C2C3=CC=C(C(=O)C=C13)OC)OC)OC)OC	phenethylisoquinoline alkaloids	ok	Dewick 2009, p. 360	26819
+androcymbine	CN1CC[C@@]23C=C(C(=O)C=C2[C@@H]1CCC4=CC(=C(C(=C34)OC)O)OC)OC	phenethylisoquinoline alkaloids	miss	Dewick 2009, p. 360	5462452
+isoandrocymbine	CN1CC[C@@]23C=C(C(=O)C=C2[C@@H]1CCC4=CC(=C(C(=C34)OC)OC)O)OC	phenethylisoquinoline alkaloids	miss	Dewick 2009, p. 360	46173814
+emetine	CC[C@H]1CN2CCC3=CC(=C(C=C3[C@@H]2C[C@@H]1C[C@@H]4C5=CC(=C(C=C5CCN4)OC)OC)OC)OC	terpenoid tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 363	10219
+cephaeline	CC[C@H]1CN2CCC3=CC(=C(C=C3[C@@H]2C[C@@H]1C[C@@H]4C5=CC(=C(C=C5CCN4)O)OC)OC)OC	terpenoid tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 363	442195
+ipecoside	CC(=O)N1CCC2=CC(=C(C=C2[C@H]1C[C@H]3[C@H]([C@@H](OC=C3C(=O)OC)O[C@H]4[C@@H]([C@H]([C@@H]([C@H](O4)CO)O)O)O)C=C)O)O	terpenoid tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 363	442249
+deacetylipecoside	COC(=O)C1=CO[C@H]([C@@H]([C@@H]1C[C@@H]2C3=CC(=C(C=C3CCN2)O)O)C=C)O[C@H]4[C@@H]([C@H]([C@@H]([C@H](O4)CO)O)O)O	terpenoid tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 363	441259
+deacetylisoipecoside	COC(=O)C1=CO[C@H]([C@@H]([C@@H]1C[C@H]2C3=CC(=C(C=C3CCN2)O)O)C=C)O[C@H]4[C@@H]([C@H]([C@@H]([C@H](O4)CO)O)O)O	terpenoid tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 363	441257
+psychotrine	CC[C@H]1CN2CCC3=CC(=C(C=C3[C@@H]2C[C@@H]1CC4=NCCC5=CC(=C(C=C54)OC)O)OC)OC	terpenoid tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 363	65380
+O-methylpsychotrine	CC[C@H]1CN2CCC3=CC(=C(C=C3[C@@H]2C[C@@H]1CC4=NCCC5=CC(=C(C=C54)OC)OC)OC)OC	terpenoid tetrahydroisoquinoline alkaloids	ok	Dewick 2009, p. 363	65033
+galanthamine	CN1CC[C@@]23C=C[C@@H](C[C@@H]2OC4=C(C=CC(=C34)C1)OC)O	Amaryllidaceae alkaloids	ok	Dewick 2009, p. 365	9651
+lycorine	C1CN2CC3=CC4=C(C=C3[C@H]5[C@H]2C1=C[C@@H]([C@H]5O)O)OCO4	Amaryllidaceae alkaloids	ok	Dewick 2009, p. 365	72378
+crinine	C1CN2CC3=CC4=C(C=C3[C@]15[C@H]2C[C@H](C=C5)O)OCO4	Amaryllidaceae alkaloids	ok	Dewick 2009, p. 365	398937
+norbelladine	C1=CC(=CC=C1CCNCC2=CC(=C(C=C2)O)O)O	Amaryllidaceae alkaloids	ok	Dewick 2009, p. 365	416247
+serotonin	C1=CC2=C(C=C1O)C(=CN2)CCN	simple indole alkaloids	ok	Dewick 2009, p. 366	5202
+psilocybin	CN(C)CCC1=CNC2=C1C(=CC=C2)OP(=O)(O)O	simple indole alkaloids	ok	Dewick 2009, p. 366	10624
+psilocin	CN(C)CCC1=CNC2=C1C(=CC=C2)O	simple indole alkaloids	ok	Dewick 2009, p. 366	4980
+gramine	CN(C)CC1=CNC2=CC=CC=C21	simple indole alkaloids	ok	Dewick 2009, p. 368	6890
+tryptamine	C1=CC=C2C(=C1)C(=CN2)CCN	simple indole alkaloids	ok	Dewick 2009, p. 366	1150
+melatonin	CC(=O)NCCC1=CNC2=C1C=C(C=C2)OC	simple indole alkaloids	ok	Dewick 2009, p. 366	896
+N-acetylserotonin	CC(=O)NCCC1=CNC2=C1C=C(C=C2)O	simple indole alkaloids	ok	Dewick 2009, p. 366	903
+harmine	CC1=NC=CC2=C1NC3=C2C=CC(=C3)OC	simple beta-carboline alkaloids	ok	Dewick 2009, p. 369	5280953
+harman	CC1=NC=CC2=C1NC3=CC=CC=C23	simple beta-carboline alkaloids	ok	Dewick 2009, p. 369	5281404
+harmaline	CC1=NCCC2=C1NC3=C2C=CC(=C3)OC	simple beta-carboline alkaloids	ok	Dewick 2009, p. 369	3564
+elaeagnine	C[C@@H]1C2=C(CCN1)C3=CC=CC=C3N2	simple beta-carboline alkaloids	ok	Dewick 2009, p. 369	442025
+tetrahydroharmine	C[C@@H]1C2=C(CCN1)C3=C(N2)C=C(C=C3)OC	simple beta-carboline alkaloids	ok	Dewick 2009, p. 369	442118
+ajmalicine	C[C@H]1[C@H]2CN3CCC4=C([C@@H]3C[C@@H]2C(=CO1)C(=O)OC)NC5=CC=CC=C45	terpenoid indole alkaloids	ok	Dewick 2009, p. 369	441975
+reserpine	CO[C@H]1[C@@H](C[C@@H]2CN3CCC4=C([C@H]3C[C@@H]2[C@@H]1C(=O)OC)NC5=C4C=CC(=C5)OC)OC(=O)C6=CC(=C(C(=C6)OC)OC)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 370	5770
+strychnine	C1CN2CC3=CCO[C@H]4CC(=O)N5[C@H]6[C@H]4[C@H]3C[C@H]2[C@@]61C7=CC=CC=C75	terpenoid indole alkaloids	ok	Dewick 2009, p. 373	441071
+vinblastine	CC[C@@]1(C[C@H]2C[C@@](C3=C(CCN(C2)C1)C4=CC=CC=C4N3)(C5=C(C=C6C(=C5)[C@]78CCN9[C@H]7[C@@](C=CC9)([C@H]([C@@]([C@@H]8N6C)(C(=O)OC)O)OC(=O)C)CC)OC)C(=O)OC)O	terpenoid indole alkaloids	ok	Dewick 2009, p. 374	13342
+vincristine	CC[C@@]1(C[C@@H]2C[C@@](C3=C(CCN(C2)C1)C4=CC=CC=C4N3)(C5=C(C=C6C(=C5)[C@]78CCN9[C@H]7[C@@](C=CC9)([C@H]([C@@]([C@@H]8N6C=O)(C(=O)OC)O)OC(=O)C)CC)OC)C(=O)OC)O	terpenoid indole alkaloids	ok	Dewick 2009, p. 374	5978
+catharanthine	CCC1=C[C@H]2C[C@]3([C@@H]1N(C2)CCC4=C3NC5=CC=CC=C45)C(=O)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 369	5458190
+vindoline	CC[C@@]12C=CCN3[C@@H]1[C@]4(CC3)[C@H]([C@]([C@@H]2OC(=O)C)(C(=O)OC)O)N(C5=C4C=CC(=C5)OC)C	terpenoid indole alkaloids	ok	Dewick 2009, p. 373	260535
+yohimbine	COC(=O)[C@H]1[C@H](CC[C@@H]2[C@@H]1C[C@H]3C4=C(CCN3C2)C5=CC=CC=C5N4)O	terpenoid indole alkaloids	ok	Dewick 2009, p. 370	8969
+ajmaline	CC[C@H]1[C@@H]2C[C@H]3[C@H]4[C@@]5(C[C@@H]([C@H]2[C@H]5O)N3[C@@H]1O)C6=CC=CC=C6N4C	terpenoid indole alkaloids	ok	Dewick 2009, p. 372	6100671
+strictosidine	COC(=O)C1=CO[C@H]([C@@H]([C@@H]1C[C@H]2C3=C(CCN2)C4=CC=CC=C4N3)C=C)O[C@H]5[C@@H]([C@H]([C@@H]([C@H](O5)CO)O)O)O	terpenoid indole alkaloids	ok	Dewick 2009, p. 370	161336
+tabersonine	CC[C@]12CC(=C3[C@@]4([C@H]1N(CC4)CC=C2)C5=CC=CC=C5N3)C(=O)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 369	20485
+ibogaine	CC[C@H]1C[C@@H]2C[C@@H]3[C@H]1N(C2)CCC4=C3NC5=C4C=C(C=C5)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 376	197060
+brucine	COC1=C(C=C2C(=C1)[C@]34CCN5[C@H]3C[C@@H]6[C@@H]7[C@@H]4N2C(=O)C[C@@H]7OCC=C6C5)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 377	442021
+ellipticine	CC1=C2C=CN=CC2=C(C3=C1NC4=CC=CC=C43)C	terpenoid indole alkaloids	miss	Dewick 2009, p. 379	3213
+akuammicine	C/C=C\1/CN2CC[C@@]34[C@@H]2C[C@@H]1C(=C3NC5=CC=CC=C45)C(=O)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 369	10314057
+serpentine	C[C@H]1[C@H]2CN3C=CC4=C5C=CC=CC5=NC4=C3C[C@@H]2C(=CO1)C(=O)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 371	73073
+rescinnamine	CO[C@H]1[C@@H](C[C@@H]2CN3CCC4=C([C@H]3C[C@@H]2[C@@H]1C(=O)OC)NC5=C4C=CC(=C5)OC)OC(=O)/C=C/C6=CC(=C(C(=C6)OC)OC)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 370	5280954
+deserpidine	CO[C@H]1[C@@H](C[C@@H]2CN3CCC4=C([C@H]3C[C@@H]2[C@@H]1C(=O)OC)NC5=CC=CC=C45)OC(=O)C6=CC(=C(C(=C6)OC)OC)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 370	8550
+preakuammicine	C/C=C\1/CN2CC[C@@]34[C@@H]2C[C@H]1[C@](C3=NC5=CC=CC=C45)(CO)C(=O)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 373	165364195
+stemmadenine	C/C=C\1/CN2CC[C@@H]1[C@](C3=C(CC2)C4=CC=CC=C4N3)(CO)C(=O)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 373	57506220
+cathenamine	C[C@H]1C2=CN3CCC4=C([C@@H]3C[C@@H]2C(=CO1)C(=O)OC)NC5=CC=CC=C45	terpenoid indole alkaloids	ok	Dewick 2009, p. 370	443361
+toxiferine	C[N@@+]12[C@@H]3[C@]4(C5=CC=CC=C5N/6[C@H]4/C(=C\N7[C@H]8/C(=C6)/[C@@H]9/C(=C\CO)/C[N@+]4([C@H]([C@]8(C5=CC=CC=C75)CC4)C9)C)/[C@@H](C3)/C(=C\CO)/C1)CC2	terpenoid indole alkaloids	ok	Dewick 2009, p. 378	5281411
+anhydrovinblastine	CCC1=C[C@H]2C[C@@](C3=C(CCN(C2)C1)C4=CC=CC=C4N3)(C5=C(C=C6C(=C5)[C@]78CCN9[C@H]7[C@@](C=CC9)([C@H]([C@@]([C@@H]8N6C)(C(=O)OC)O)OC(=O)C)CC)OC)C(=O)OC	terpenoid indole alkaloids	ok	Dewick 2009, p. 374	11104750
+deacetylvindoline	CC[C@@]12C=CCN3[C@@H]1[C@]4(CC3)[C@H]([C@]([C@@H]2O)(C(=O)OC)O)N(C5=C4C=CC(=C5)OC)C	terpenoid indole alkaloids	ok	Dewick 2009, p. 373	260534
+dehydrosecodine	CCC1=CN(CC=C1)CCC2=C(NC3=CC=CC=C32)C(=C)C(=O)OC	terpenoid indole alkaloids	miss	Dewick 2009, p. 373	71768213
+vincamine	CC[C@@]12CCCN3[C@@H]1C4=C(CC3)C5=CC=CC=C5N4[C@](C2)(C(=O)OC)O	terpenoid indole alkaloids	ok	Dewick 2009, p. 376	15376
+leurosine	CC[C@]12CN3CCC4=C([C@](C[C@@H](C3)[C@H]1O2)(C5=C(C=C6C(=C5)[C@]78CCN9[C@H]7[C@@](C=CC9)([C@H]([C@@]([C@@H]8N6C)(C(=O)OC)O)OC(=O)C)CC)OC)C(=O)OC)NC1=CC=CC=C41	terpenoid indole alkaloids	ok	Dewick 2009, p. 375	259898
+quinine	COC1=CC2=C(C=CN=C2C=C1)[C@H]([C@@H]3C[C@@H]4CCN3C[C@@H]4C=C)O	quinoline alkaloids	ok	Dewick 2009, p. 380	3034034
+quinidine	COC1=CC2=C(C=CN=C2C=C1)[C@@H]([C@H]3C[C@@H]4CCN3C[C@@H]4C=C)O	quinoline alkaloids	ok	Dewick 2009, p. 380	441074
+cinchonine	C=C[C@H]1CN2CC[C@H]1C[C@@H]2[C@H](C3=CC=NC4=CC=CC=C34)O	quinoline alkaloids	ok	Dewick 2009, p. 380	90454
+cinchonidine	C=C[C@H]1CN2CC[C@H]1C[C@H]2[C@@H](C3=CC=NC4=CC=CC=C34)O	quinoline alkaloids	ok	Dewick 2009, p. 380	101744
+camptothecin	CC[C@@]1(C2=C(COC1=O)C(=O)N3CC4=CC5=CC=CC=C5N=C4C3=C2)O	quinoline alkaloids	ok	Dewick 2009, p. 383	24360
+cinchonidinone	C=C[C@H]1CN2CCC1C[C@H]2C(=O)C3=CC=NC4=CC=CC=C34	quinoline alkaloids	ok	Dewick 2009, p. 380	25202541
+topotecan	CC[C@@]1(C2=C(COC1=O)C(=O)N3CC4=CC5=C(C=CC(=C5CN(C)C)O)N=C4C3=C2)O	quinoline alkaloids	ok	Dewick 2009, p. 384	60700
+irinotecan	CCC1=C2CN3C(=CC4=C(C3=O)COC(=O)[C@@]4(CC)O)C2=NC5=C1C=C(C=C5)OC(=O)N6CCC(CC6)N7CCCCC7	quinoline alkaloids	ok	Dewick 2009, p. 384	60838
+10-hydroxycamptothecin	CC[C@@]1(C2=C(COC1=O)C(=O)N3CC4=C(C3=C2)N=C5C=CC(=CC5=C4)O)O	quinoline alkaloids	ok	Dewick 2009, p. 384	97226
+9-aminocamptothecin	CC[C@@]1(C2=C(COC1=O)C(=O)N3CC4=CC5=C(C=CC=C5N=C4C3=C2)N)O	quinoline alkaloids	ok	Dewick 2009, p. 384	72402
+cinchoninone	C=C[C@H]1CN2CCC1C[C@@H]2C(=O)C3=CC=NC4=CC=CC=C34	quinoline alkaloids	ok	Dewick 2009, p. 380	25201712
+belotecan	CC[C@@]1(C2=C(COC1=O)C(=O)N3CC4=C(C5=CC=CC=C5N=C4C3=C2)CCNC(C)C)O	quinoline alkaloids	ok	Dewick 2009, p. 384	6456014
+physostigmine	C[C@@]12CCN([C@@H]1N(C3=C2C=C(C=C3)OC(=O)NC)C)C	pyrroloindole alkaloids	ok	Dewick 2009, p. 385	5983
+eseroline	C[C@@]12CCN([C@@H]1N(C3=C2C=C(C=C3)O)C)C	pyrroloindole alkaloids	ok	Dewick 2009, p. 386	119198
+physovenine	C[C@@]12CCO[C@@H]1N(C3=C2C=C(C=C3)OC(=O)NC)C	pyrroloindole alkaloids	ok	Dewick 2009, p. 385	442113
+chimonanthine	CN1CC[C@@]2([C@H]1NC3=CC=CC=C32)[C@@]45CCN([C@@H]4NC6=CC=CC=C56)C	pyrroloindole alkaloids	ok	Dewick 2009, p. 385	3083909
+eseramine	C[C@@]12CCN([C@@H]1N(C3=C2C=C(C=C3)OC(=O)NC)C)C(=O)NC	pyrroloindole alkaloids	ok	Dewick 2009, p. 385	442077
+rubreserine	C[C@@]12CCN([C@@H]1N(C3=CC(=O)C(=O)C=C23)C)C	pyrroloindole alkaloids	miss	Dewick 2009, p. 386	3080713
+lysergic acid	CN1C[C@@H](C=C2[C@H]1CC3=CNC4=CC=CC2=C34)C(=O)O	ergot alkaloids	ok	Dewick 2009, p. 388	6717
+ergotamine	C[C@@]1(C(=O)N2[C@H](C(=O)N3CCC[C@H]3[C@@]2(O1)O)CC4=CC=CC=C4)NC(=O)[C@H]5CN([C@@H]6CC7=CNC8=CC=CC(=C78)C6=C5)C	ergot alkaloids	ok	Dewick 2009, p. 388	8223
+ergometrine	C[C@@H](CO)NC(=O)[C@H]1CN([C@@H]2CC3=CNC4=CC=CC(=C34)C2=C1)C	ergot alkaloids	ok	Dewick 2009, p. 388	443884
+agroclavine	CC1=C[C@H]2[C@@H](CC3=CNC4=CC=CC2=C34)N(C1)C	ergot alkaloids	ok	Dewick 2009, p. 388	73484
+elymoclavine	CN1CC(=C[C@H]2[C@H]1CC3=CNC4=CC=CC2=C34)CO	ergot alkaloids	ok	Dewick 2009, p. 388	440904
+chanoclavine-I	C/C(=C\[C@H]1[C@@H](CC2=CNC3=CC=CC1=C23)NC)/CO	ergot alkaloids	ok	Dewick 2009, p. 388	5281381
+ergine	CN1C[C@@H](C=C2[C@H]1CC3=CNC4=CC=CC2=C34)C(=O)N	ergot alkaloids	ok	Dewick 2009, p. 388	442072
+lysergide	CCN(CC)C(=O)[C@H]1CN([C@@H]2CC3=CNC4=CC=CC(=C34)C2=C1)C	ergot alkaloids	ok	Dewick 2009, p. 392	5761
+paspalic acid	CN1CC(=C[C@H]2[C@H]1CC3=CNC4=CC=CC2=C34)C(=O)O	ergot alkaloids	ok	Dewick 2009, p. 388	21692
+ergocristine	CC(C)[C@@]1(C(=O)N2[C@H](C(=O)N3CCC[C@H]3[C@@]2(O1)O)CC4=CC=CC=C4)NC(=O)[C@H]5CN([C@@H]6CC7=CNC8=CC=CC(=C78)C6=C5)C	ergot alkaloids	ok	Dewick 2009, p. 392	31116
+ergocornine	CC(C)[C@H]1C(=O)N2CCC[C@H]2[C@]3(N1C(=O)[C@](O3)(C(C)C)NC(=O)[C@H]4CN([C@@H]5CC6=CNC7=CC=CC(=C67)C5=C4)C)O	ergot alkaloids	ok	Dewick 2009, p. 392	73453
+ergocryptine	CC(C)C[C@H]1C(=O)N2CCC[C@H]2[C@]3(N1C(=O)[C@](O3)(C(C)C)NC(=O)[C@H]4CN([C@@H]5CC6=CNC7=CC=CC(=C67)C5=C4)C)O	ergot alkaloids	ok	Dewick 2009, p. 392	134551
+ergosine	CC(C)C[C@H]1C(=O)N2CCC[C@H]2[C@]3(N1C(=O)[C@](O3)(C)NC(=O)[C@H]4CN([C@@H]5CC6=CNC7=CC=CC(=C67)C5=C4)C)O	ergot alkaloids	ok	Dewick 2009, p. 392	105137
+ergostine	CC[C@@]1(C(=O)N2[C@H](C(=O)N3CCC[C@H]3[C@@]2(O1)O)CC4=CC=CC=C4)NC(=O)[C@H]5CN([C@@H]6CC7=CNC8=CC=CC(=C78)C6=C5)C	ergot alkaloids	ok	Dewick 2009, p. 392	12308959
+bromocriptine	CC(C)C[C@H]1C(=O)N2CCC[C@H]2[C@]3(N1C(=O)[C@](O3)(C(C)C)NC(=O)[C@H]4CN([C@@H]5CC6=C(NC7=CC=CC(=C67)C5=C4)Br)C)O	ergot alkaloids	ok	Dewick 2009, p. 394	31101
+cabergoline	CCNC(=O)N(CCCN(C)C)C(=O)[C@@H]1C[C@H]2[C@@H](CC3=CNC4=CC=CC2=C34)N(C1)CC=C	ergot alkaloids	ok	Dewick 2009, p. 392	54746
+pergolide	CCCN1C[C@@H](C[C@H]2[C@H]1CC3=CNC4=CC=CC2=C34)CSC	ergot alkaloids	ok	Dewick 2009, p. 392	47811
+methysergide	CC[C@@H](CO)NC(=O)[C@H]1CN([C@@H]2CC3=CN(C4=CC=CC(=C34)C2=C1)C)C	ergot alkaloids	ok	Dewick 2009, p. 392	9681
+ergotoxine	CC(C)[C@@]1(C(=O)N2CC(=O)N3CCC[C@H]3[C@@]2(O1)O)NC(=O)[C@H]4CN([C@@H]5CC6=CNC7=CC=CC(=C67)C5=C4)C	ergot alkaloids	ok	Dewick 2009, p. 392	3084035
+isolysergic acid	CN1C[C@H](C=C2[C@H]1CC3=CNC4=CC=CC2=C34)C(=O)O	ergot alkaloids	ok	Dewick 2009, p. 391	15559956
+ergovaline	CC(C)[C@H]1C(=O)N2CCC[C@H]2[C@]3(N1C(=O)[C@](O3)(C)NC(=O)[C@H]4CN([C@@H]5CC6=CNC7=CC=CC(=C67)C5=C4)C)O	ergot alkaloids	ok	Dewick 2009, p. 392	104843
+chanoclavine-I aldehyde	C/C(=C\[C@H]1[C@@H](CC2=CNC3=CC=CC1=C23)NC)/C=O	ergot alkaloids	ok	Dewick 2009, p. 388	56955929
+ergonine	CC[C@@]1(C(=O)N2[C@H](C(=O)N3CCC[C@H]3[C@@]2(O1)O)C(C)C)NC(=O)[C@H]4CN([C@@H]5CC6=CNC7=CC=CC(=C67)C5=C4)C	ergot alkaloids	ok	Dewick 2009, p. 392	13274438
+ergoptine	CC[C@@]1(C(=O)N2[C@H](C(=O)N3CCC[C@H]3[C@@]2(O1)O)CC(C)C)NC(=O)[C@H]4CN([C@@H]5CC6=CNC7=CC=CC(=C67)C5=C4)C	ergot alkaloids	ok	Dewick 2009, p. 392	13274441
+ergotaminine	C[C@@]1(C(=O)N2[C@H](C(=O)N3CCC[C@H]3[C@@]2(O1)O)CC4=CC=CC=C4)NC(=O)[C@@H]5CN([C@@H]6CC7=CNC8=CC=CC(=C78)C6=C5)C	ergot alkaloids	ok	Dewick 2009, p. 394	115248
+peganine	C1CN2CC3=CC=CC=C3N=C2[C@@H]1O	quinazoline alkaloids	ok	Dewick 2009, p. 395	442929
+vasicine	C1CN2CC3=CC=CC=C3N=C2[C@H]1O	quinazoline alkaloids	ok	Dewick 2009, p. 395	667496
+febrifugine	C1C[C@H]([C@@H](NC1)CC(=O)CN2C=NC3=CC=CC=C3C2=O)O	quinazoline alkaloids	ok	Dewick 2009, p. 395	63224
+dictamnine	COC1=C2C=COC2=NC3=CC=CC=C31	quinoline and acridine alkaloids	ok	Dewick 2009, p. 396	68085
+skimmianine	COC1=C(C2=C(C=C1)C(=C3C=COC3=N2)OC)OC	quinoline and acridine alkaloids	ok	Dewick 2009, p. 396	6760
+acronycine	CC1(C=CC2=C3C(=C(C=C2O1)OC)C(=O)C4=CC=CC=C4N3C)C	quinoline and acridine alkaloids	ok	Dewick 2009, p. 397	345512
+rutacridone	CC(=C)[C@H]1CC2=C(O1)C=C(C3=C2N(C4=CC=CC=C4C3=O)C)O	quinoline and acridine alkaloids	ok	Dewick 2009, p. 397	11623705
+melicopicine	CN1C2=CC=CC=C2C(=O)C3=C1C(=C(C(=C3OC)OC)OC)OC	quinoline and acridine alkaloids	ok	Dewick 2009, p. 397	101253
+platydesmine	CC(C)([C@H]1CC2=C(C3=CC=CC=C3N=C2O1)OC)O	quinoline and acridine alkaloids	ok	Dewick 2009, p. 397	6451457
+4-hydroxy-2-quinolone	C1=CC=C2C(=C1)C(=CC(=O)N2)O	quinoline and acridine alkaloids	ok	Dewick 2009, p. 396	54680871
+1,3-dihydroxy-N-methylacridone	CN1C2=CC=CC=C2C(=O)C3=C1C=C(C=C3O)O	quinoline and acridine alkaloids	ok	Dewick 2009, p. 397	5282066
+acridone	C1=CC=C2C(=C1)C(=O)C3=CC=CC=C3N2	quinoline and acridine alkaloids	ok	Dewick 2009, p. 397	2015
+histamine	C1=C(NC=N1)CCN	imidazole alkaloids	ok	Dewick 2009, p. 398	774
+pilocarpine	CC[C@H]1[C@H](COC1=O)CC2=CN=CN2C	imidazole alkaloids	ok	Dewick 2009, p. 399	5910
+pilosine	CN1C=NC=C1C[C@H]2COC(=O)[C@H]2[C@H](C3=CC=CC=C3)O	imidazole alkaloids	ok	Dewick 2009, p. 399	442869
+isopilocarpine	CC[C@@H]1[C@H](COC1=O)CC2=CN=CN2C	imidazole alkaloids	ok	Dewick 2009, p. 399	91468
+dolichotheline	CC(C)CC(=O)NCCC1=CN=CN1	imidazole alkaloids	ok	Dewick 2009, p. 399	168082
+coniine	CCC[C@H]1CCCCN1	acetate-derived alkaloids	ok	Dewick 2009, p. 401	441072
+pinidine	C/C=C/[C@H]1CCC[C@H](N1)C	acetate-derived alkaloids	ok	Dewick 2009, p. 401	5281689
+N-methylconiine	CCC[C@H]1CCCCN1C	acetate-derived alkaloids	ok	Dewick 2009, p. 401	169683
+ephedrine	C[C@@H]([C@@H](C1=CC=CC=C1)O)NC	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 401	9294
+pseudoephedrine	C[C@@H]([C@H](C1=CC=CC=C1)O)NC	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 402	7028
+cathinone	C[C@@H](C(=O)C1=CC=CC=C1)N	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 402	62258
+norpseudoephedrine	C[C@@H]([C@H](C1=CC=CC=C1)O)N	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 402	441457
+capsaicin	CC(C)/C=C/CCCCC(=O)NCC1=CC(=C(C=C1)O)OC	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 404	1548943
+norephedrine	C[C@@H]([C@@H](C1=CC=CC=C1)O)N	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 402	10297
+N-methylephedrine	CC(C(C1=CC=CC=C1)O)N(C)C	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 402	4374
+dihydrocapsaicin	CC(C)CCCCCCC(=O)NCC1=CC(=C(C=C1)O)OC	phenylalanine-derived alkaloids	ok	Dewick 2009, p. 405	107982
+aconitine	CCN1C[C@@]2([C@@H](C[C@@H]([C@@]34[C@@H]2[C@H]([C@@H](C31)[C@@]5([C@@H]6[C@H]4C[C@@]([C@@H]6OC(=O)C7=CC=CC=C7)([C@H]([C@@H]5O)OC)O)OC(=O)C)OC)OC)O)COC	terpenoid alkaloids	ok	Dewick 2009, p. 406	245005
+atisine	C[C@@]12CCC[C@@]3([C@@H]1CC[C@]45[C@H]3C[C@H](CC4)C(=C)[C@H]5O)C6N(C2)CCO6	terpenoid alkaloids	ok	Dewick 2009, p. 406	441709
+actinidine	C[C@H]1CCC2=C1C=NC=C2C	terpenoid alkaloids	miss	Dewick 2009, p. 406	68231
+gentianine	C=CC1=CN=CC2=C1CCOC2=O	terpenoid alkaloids	miss	Dewick 2009, p. 406	354616
+skytanthine	CC1CCC2C1CN(CC2C)C	terpenoid alkaloids	ok	Dewick 2009, p. 406	547509
+veatchine	C[C@@]12CCC[C@@]3([C@@H]1CC[C@]45[C@H]3CC[C@H](C4)C(=C)[C@@H]5O)[C@H]6N(C2)CCO6	terpenoid alkaloids	ok	Dewick 2009, p. 406	22209969
+solasodine	C[C@@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC=C6[C@@]5(CC[C@@H](C6)O)C)C)C)NC1	steroidal alkaloids	ok	Dewick 2009, p. 406	442985
+tomatidine	C[C@H]1CC[C@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC[C@@H]6[C@@]5(CC[C@@H](C6)O)C)C)C)NC1	steroidal alkaloids	ok	Dewick 2009, p. 406	65576
+solanidine	C[C@H]1CC[C@@H]2[C@H]([C@H]3[C@@H](N2C1)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC=C6[C@@]5(CC[C@@H](C6)O)C)C)C	steroidal alkaloids	ok	Dewick 2009, p. 407	65727
+conessine	C[C@H]1[C@H]2CC[C@@H]3[C@@]2(CC[C@H]4[C@H]3CC=C5[C@@]4(CC[C@@H](C5)N(C)C)C)CN1C	steroidal alkaloids	ok	Dewick 2009, p. 412	441082
+cyclopamine	C[C@H]1C[C@@H]2[C@H]([C@H]([C@]3(O2)CC[C@H]4[C@@H]5CC=C6C[C@H](CC[C@@]6([C@H]5CC4=C3C)C)O)C)NC1	steroidal alkaloids	ok	Dewick 2009, p. 411	442972
+jervine	C[C@H]1C[C@@H]2[C@H]([C@H]([C@]3(O2)CC[C@H]4[C@@H]5CC=C6C[C@H](CC[C@@]6([C@H]5C(=O)C4=C3C)C)O)C)NC1	steroidal alkaloids	ok	Dewick 2009, p. 411	10098
+protoveratrine A	CC[C@@H](C)C(=O)O[C@H]1[C@@H]([C@H]2[C@@H](CN3C[C@H](CC[C@H]3[C@@]2(C)O)C)[C@H]4[C@@]1([C@@H]5[C@@H]([C@@H]([C@H]6[C@]7([C@]5(C4)O[C@@]6([C@H](CC7)OC(=O)[C@](C)(CC)O)O)C)OC(=O)C)OC(=O)C)O)O	steroidal alkaloids	ok	Dewick 2009, p. 411	8931
+squalamine	C[C@H](CC[C@H](C(C)C)OS(=O)(=O)O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2[C@@H](C[C@@H]4[C@@]3(CC[C@@H](C4)NCCCNCCCCN)C)O)C	steroidal alkaloids	ok	Dewick 2009, p. 412	72495
+solasonine	C[C@@H]1CC[C@@]2([C@H]([C@H]3[C@@H](O2)C[C@@H]4[C@@]3(CC[C@H]5[C@H]4CC=C6[C@@]5(CC[C@@H](C6)O[C@H]7[C@@H]([C@H]([C@H]([C@H](O7)CO)O)O[C@H]8[C@@H]([C@H]([C@@H]([C@H](O8)CO)O)O)O)O[C@H]9[C@@H]([C@@H]([C@H]([C@@H](O9)C)O)O)O)C)C)C)NC1	steroidal alkaloids	ok	Dewick 2009, p. 407	119247
+holaphyllamine	CC(=O)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)N)C)C	steroidal alkaloids	ok	Dewick 2009, p. 412	11723249
+protoverine	C[C@H]1CC[C@H]2[C@@]([C@@H]3[C@@H](CN2C1)[C@@H]4C[C@@]56[C@H]([C@@]4([C@H]([C@@H]3O)O)O)[C@@H]([C@@H]([C@H]7[C@@]5(CC[C@@H]([C@]7(O6)O)O)C)O)O)(C)O	steroidal alkaloids	ok	Dewick 2009, p. 411	442982
+protoveratrine B	CC[C@@H](C)C(=O)O[C@H]1[C@@H]([C@H]2[C@@H](CN3C[C@H](CC[C@H]3[C@@]2(C)O)C)[C@H]4[C@@]1([C@@H]5[C@@H]([C@@H]([C@H]6[C@]7([C@]5(C4)O[C@@]6([C@H](CC7)OC(=O)[C@@](C)([C@@H](C)O)O)O)C)OC(=O)C)OC(=O)C)O)O	steroidal alkaloids	ok	Dewick 2009, p. 411	222158
+caffeine	CN1C=NC2=C1C(=O)N(C(=O)N2C)C	purine alkaloids	ok	Dewick 2009, p. 413	2519
+theobromine	CN1C=NC2=C1C(=O)NC(=O)N2C	purine alkaloids	ok	Dewick 2009, p. 413	5429
+theophylline	CN1C2=C(C(=O)N(C1=O)C)NC=N2	purine alkaloids	ok	Dewick 2009, p. 413	2153
+xanthine	C1=NC2=C(N1)C(=O)NC(=O)N2	purine alkaloids	ok	Dewick 2009, p. 413	1188
+7-methylxanthine	CN1C=NC2=C1C(=O)NC(=O)N2	purine alkaloids	ok	Dewick 2009, p. 413	68374
+saxitoxin	C1CN2C(=N[C@H]([C@H]3[C@]2(C1(O)O)NC(=N3)N)COC(=O)N)N	purine alkaloids	ok	Dewick 2009, p. 416	56947150
+oxytocin	CC[C@H](C)[C@H]1C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@@H](CSSC[C@@H](C(=O)N[C@H](C(=O)N1)CC2=CC=C(C=C2)O)N)C(=O)N3CCC[C@H]3C(=O)N[C@@H](CC(C)C)C(=O)NCC(=O)N)CC(=O)N)CCC(=O)N	peptides	ok	Dewick 2009, p. 430	439302
+gramicidin S	CC(C)C[C@H]1C(=O)N[C@@H](C(=O)N2CCC[C@H]2C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@@H](C(=O)N3CCC[C@H]3C(=O)N[C@H](C(=O)N[C@H](C(=O)N1)CCCN)C(C)C)CC4=CC=CC=C4)CC(C)C)CCCN)C(C)C)CC5=CC=CC=C5	peptides	ok	Dewick 2009, p. 442	73357
+ciclosporin	CC[C@H]1C(=O)N(CC(=O)N([C@H](C(=O)N[C@H](C(=O)N([C@H](C(=O)N[C@H](C(=O)N[C@@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N1)[C@@H]([C@H](C)C/C=C/C)O)C)C(C)C)C)CC(C)C)C)CC(C)C)C)C)C)CC(C)C)C)C(C)C)CC(C)C)C)C	peptides	ok	Dewick 2009, p. 446	5284373
+bacitracin A	CC[C@H](C)[C@H]1C(=O)N[C@@H](C(=O)N[C@H](C(=O)N[C@@H](C(=O)N[C@H](C(=O)NCCCC[C@@H](C(=O)N[C@@H](C(=O)N1)CCCN)NC(=O)[C@H]([C@@H](C)CC)NC(=O)[C@@H](CCC(=O)O)NC(=O)[C@H](CC(C)C)NC(=O)[C@@H]2CSC(=N2)[C@H]([C@@H](C)CC)N)CC(=O)N)CC(=O)O)CC3=CN=CN3)CC4=CC=CC=C4	peptides	ok	Dewick 2009, p. 443	10909430
+vancomycin	C[C@H]1[C@H]([C@@](C[C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=C4C=C5C=C3OC6=C(C=C(C=C6)[C@H]([C@H](C(=O)N[C@H](C(=O)N[C@H]5C(=O)N[C@@H]7C8=CC(=C(C=C8)O)C9=C(C=C(C=C9O)O)[C@H](NC(=O)[C@H]([C@@H](C1=CC(=C(O4)C=C1)Cl)O)NC7=O)C(=O)O)CC(=O)N)NC(=O)[C@@H](CC(C)C)NC)O)Cl)CO)O)O)(C)N)O	peptides	ok	Dewick 2009, p. 446	14969
+dactinomycin	C[C@@H]1[C@@H](C(=O)N[C@@H](C(=O)N2CCC[C@H]2C(=O)N(CC(=O)N([C@H](C(=O)O1)C(C)C)C)C)C(C)C)NC(=O)C3=C4C(=C(C=C3)C)OC5=C(C(=O)C(=C(C5=N4)C(=O)N[C@H]6[C@H](OC(=O)[C@@H](N(C(=O)CN(C(=O)[C@@H]7CCCN7C(=O)[C@H](NC6=O)C(C)C)C)C)C(C)C)C)N)C	peptides	ok	Dewick 2009, p. 452	457193
+bleomycin A2	CC1=C(N=C(N=C1N)[C@H](CC(=O)N)NC[C@@H](C(=O)N)N)C(=O)N[C@@H]([C@H](C2=CN=CN2)O[C@H]3[C@H]([C@H]([C@@H]([C@@H](O3)CO)O)O)O[C@@H]4[C@H]([C@H]([C@@H]([C@H](O4)CO)O)OC(=O)N)O)C(=O)N[C@H](C)[C@H]([C@H](C)C(=O)N[C@@H]([C@@H](C)O)C(=O)NCCC5=NC(=CS5)C6=NC(=CS6)C(=O)NCCC[S+](C)C)O	peptides	miss	Dewick 2009, p. 447	5460769
+tyrocidine A	CC(C)C[C@H]1C(=O)N[C@@H](C(=O)N2CCC[C@H]2C(=O)N[C@H](C(=O)N[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N1)CCCN)C(C)C)CC3=CC=C(C=C3)O)CCC(=O)N)CC(=O)N)CC4=CC=CC=C4)CC5=CC=CC=C5)CC6=CC=CC=C6	peptides	ok	Dewick 2009, p. 442	16129635
+daptomycin	CCCCCCCCCC(=O)N[C@@H](CC1=CNC2=CC=CC=C21)C(=O)N[C@H](CC(=O)N)C(=O)N[C@@H](CC(=O)O)C(=O)N[C@H]3[C@H](OC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](NC(=O)CNC(=O)[C@@H](NC(=O)[C@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)CNC3=O)CCCN)CC(=O)O)C)CC(=O)O)CO)[C@H](C)CC(=O)O)CC(=O)C4=CC=CC=C4N)C	peptides	ok	Dewick 2009, p. 445	21585658
+met-enkephalin	CSCC[C@@H](C(=O)O)NC(=O)[C@H](CC1=CC=CC=C1)NC(=O)CNC(=O)CNC(=O)[C@H](CC2=CC=C(C=C2)O)N	peptides	ok	Dewick 2009, p. 434	443363
+leu-enkephalin	CC(C)C[C@@H](C(=O)O)NC(=O)[C@H](CC1=CC=CC=C1)NC(=O)CNC(=O)CNC(=O)[C@H](CC2=CC=C(C=C2)O)N	peptides	ok	Dewick 2009, p. 434	461776
+protirelin	C1C[C@H](N(C1)C(=O)[C@H](CC2=CN=CN2)NC(=O)[C@@H]3CCC(=O)N3)C(=O)N	peptides	ok	Dewick 2009, p. 427	638678
+phalloidin	C[C@H]1C(=O)N[C@H]2CC3=C(NC4=CC=CC=C34)SC[C@@H](C(=O)N5C[C@H](C[C@H]5C(=O)N1)O)NC(=O)[C@H](NC(=O)[C@@H](NC(=O)[C@@H](NC2=O)C[C@](C)(CO)O)C)[C@H](C)O	peptides	ok	Dewick 2009, p. 435	441542
+pristinamycin IA	CC[C@@H]1C(=O)N2CCC[C@H]2C(=O)N([C@H](C(=O)N3CCC(=O)C[C@H]3C(=O)N[C@H](C(=O)O[C@@H]([C@@H](C(=O)N1)NC(=O)C4=C(C=CC=N4)O)C)C5=CC=CC=C5)CC6=CC=C(C=C6)N(C)C)C	peptides	ok	Dewick 2009, p. 457	11136668
+somatostatin	C[C@H]([C@H]1C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@@H](CSSC[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N1)CCCCN)CC2=CNC3=CC=CC=C32)CC4=CC=CC=C4)CC5=CC=CC=C5)CC(=O)N)CCCCN)NC(=O)CNC(=O)[C@H](C)N)C(=O)O)CO)[C@@H](C)O)CC6=CC=CC=C6)O	peptides	ok	Dewick 2009, p. 427	16129706
+octreotide	C[C@H]([C@H]1C(=O)N[C@@H](CSSC[C@@H](C(=O)N[C@H](C(=O)N[C@@H](C(=O)N[C@H](C(=O)N1)CCCCN)CC2=CNC3=CC=CC=C32)CC4=CC=CC=C4)NC(=O)[C@@H](CC5=CC=CC=C5)N)C(=O)N[C@H](CO)[C@@H](C)O)O	peptides	ok	Dewick 2009, p. 428	448601
+gonadorelin	CC(C)C[C@@H](C(=O)N[C@@H](CCCN=C(N)N)C(=O)N1CCC[C@H]1C(=O)NCC(=O)N)NC(=O)CNC(=O)[C@H](CC2=CC=C(C=C2)O)NC(=O)[C@H](CO)NC(=O)[C@H](CC3=CNC4=CC=CC=C43)NC(=O)[C@H](CC5=CN=CN5)NC(=O)[C@@H]6CCC(=O)N6	peptides	ok	Dewick 2009, p. 428	638793
+goserelin	CC(C)C[C@@H](C(=O)N[C@@H](CCCN=C(N)N)C(=O)N1CCC[C@H]1C(=O)NNC(=O)N)NC(=O)[C@@H](COC(C)(C)C)NC(=O)[C@H](CC2=CC=C(C=C2)O)NC(=O)[C@H](CO)NC(=O)[C@H](CC3=CNC4=CC=CC=C43)NC(=O)[C@H](CC5=CN=CN5)NC(=O)[C@@H]6CCC(=O)N6	peptides	ok	Dewick 2009, p. 428	5311128
+leuprorelin	CCNC(=O)[C@@H]1CCCN1C(=O)[C@H](CCCN=C(N)N)NC(=O)[C@H](CC(C)C)NC(=O)[C@@H](CC(C)C)NC(=O)[C@H](CC2=CC=C(C=C2)O)NC(=O)[C@H](CO)NC(=O)[C@H](CC3=CNC4=CC=CC=C43)NC(=O)[C@H](CC5=CN=CN5)NC(=O)[C@@H]6CCC(=O)N6	peptides	ok	Dewick 2009, p. 428	657181
+desmopressin	C1C[C@H](N(C1)C(=O)[C@@H]2CSSCCC(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N2)CC(=O)N)CCC(=O)N)CC3=CC=CC=C3)CC4=CC=C(C=C4)O)C(=O)N[C@H](CCCN=C(N)N)C(=O)NCC(=O)N	peptides	ok	Dewick 2009, p. 431	5311065
+colistin A	CC[C@H](C)CCCCC(=O)N[C@@H](CCN)C(=O)N[C@@H]([C@@H](C)O)C(=O)N[C@@H](CCN)C(=O)N[C@H]1CCNC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](NC(=O)[C@@H](NC1=O)CCN)CC(C)C)CC(C)C)CCN)CCN)[C@@H](C)O	peptides	ok	Dewick 2009, p. 445	24825758
+tyrothricin	CC(C)C[C@H]1C(=O)N[C@@H](C(=O)N2CCC[C@H]2C(=O)N[C@H](C(=O)N[C@@H](C(=O)[C@@H](NC(=O)[C@@H](N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N1)CCCN)C(C)C)CC3=CC=C(C=C3)O)CCC(=O)O)CC(=O)N)CC4=CC=CC=C4)CC5=CC=CC=C5)CC6=CC=CC=C6	peptides	ok	Dewick 2009, p. 453	452550
+virginiamycin M1	C[C@@H]1/C=C/C(=O)NC/C=C/C(=C/[C@H](CC(=O)CC2=NC(=CO2)C(=O)N3CCC=C3C(=O)O[C@@H]1C(C)C)O)/C	peptides	miss	Dewick 2009, p. 450	5459319
+lanreotide	C[C@H]([C@@H](C(=O)N)NC(=O)[C@@H]1CSSC[C@@H](C(=O)N[C@H](C(=O)N[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N1)C(C)C)CCCCN)CC2=CNC3=CC=CC=C32)CC4=CC=C(C=C4)O)NC(=O)[C@@H](CC5=CC6=CC=CC=C6C=C5)N)O	peptides	ok	Dewick 2009, p. 428	6918011
+terlipressin	C1C[C@H](N(C1)C(=O)[C@@H]2CSSC[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N2)CC(=O)N)CCC(=O)N)CC3=CC=CC=C3)CC4=CC=C(C=C4)O)NC(=O)CNC(=O)CNC(=O)CN)C(=O)N[C@@H](CCCCN)C(=O)NCC(=O)N	peptides	ok	Dewick 2009, p. 431	72081
+buserelin	CCNC(=O)[C@@H]1CCCN1C(=O)[C@H](CCCN=C(N)N)NC(=O)[C@H](CC(C)C)NC(=O)[C@@H](COC(C)(C)C)NC(=O)[C@H](CC2=CC=C(C=C2)O)NC(=O)[C@H](CO)NC(=O)[C@H](CC3=CNC4=CC=CC=C43)NC(=O)[C@H](CC5=CN=CN5)NC(=O)[C@@H]6CCC(=O)N6	peptides	ok	Dewick 2009, p. 428	50225
+nafarelin	CC(C)C[C@@H](C(=O)N[C@@H](CCCN=C(N)N)C(=O)N1CCC[C@H]1C(=O)NCC(=O)N)NC(=O)[C@@H](CC2=CC3=CC=CC=C3C=C2)NC(=O)[C@H](CC4=CC=C(C=C4)O)NC(=O)[C@H](CO)NC(=O)[C@H](CC5=CNC6=CC=CC=C65)NC(=O)[C@H](CC7=CN=CN7)NC(=O)[C@@H]8CCC(=O)N8	peptides	ok	Dewick 2009, p. 428	25077405
+triptorelin	CC(C)C[C@@H](C(=O)N[C@@H](CCCN=C(N)N)C(=O)N1CCC[C@H]1C(=O)NCC(=O)N)NC(=O)[C@@H](CC2=CNC3=CC=CC=C32)NC(=O)[C@H](CC4=CC=C(C=C4)O)NC(=O)[C@H](CO)NC(=O)[C@H](CC5=CNC6=CC=CC=C65)NC(=O)[C@H](CC7=CN=CN7)NC(=O)[C@@H]8CCC(=O)N8	peptides	ok	Dewick 2009, p. 428	25074470
+lypressin	C1C[C@H](N(C1)C(=O)[C@@H]2CSSC[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N2)CC(=O)N)CCC(=O)N)CC3=CC=CC=C3)CC4=CC=C(C=C4)O)N)C(=O)N[C@@H](CCCCN)C(=O)NCC(=O)N	peptides	ok	Dewick 2009, p. 431	644076
+colistin	CCC(C)CCCC(=O)N[C@@H](CCN)C(=O)N[C@@H]([C@@H](C)O)C(=O)N[C@@H](CCN)C(=O)N[C@H]1CCNC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](NC(=O)[C@@H](NC1=O)CCN)CC(C)C)CC(C)C)CCN)CCN)[C@@H](C)O	peptides	ok	Dewick 2009, p. 445	5311054
+bleomycin	CC1=C(N=C(N=C1N)[C@H](CC(=O)N)NC[C@@H](C(=O)N)N)C(=O)N[C@@H]([C@H](C2=CN=CN2)OC3C(C(C(C(O3)CO)O)O)OC4C(C(C(C(O4)CO)O)OC(=O)N)O)C(=O)N[C@H](C)[C@H]([C@H](C)C(=O)N[C@@H]([C@@H](C)O)C(=O)NCCC5=NC(=CS5)C6=NC(=CS6)C(=O)NCCC[S+](C)C)O	peptides	miss	Dewick 2009, p. 442	5360373
+capreomycin	C[C@H]1C(=O)N[C@H](C(=O)N/C(=C/NC(=O)N)/C(=O)N[C@H](C(=O)NC[C@@H](C(=O)N1)N)[C@H]2CCN=C(N2)N)CNC(=O)C[C@H](CCCN)N.C1CN=C(N[C@H]1[C@H]2C(=O)NC[C@@H](C(=O)N[C@H](C(=O)N[C@H](C(=O)N/C(=C/NC(=O)N)/C(=O)N2)CNC(=O)C[C@H](CCCN)N)CO)N)N	peptides	ok	Dewick 2009, p. 443	3000502
+streptogramin	CC[C@@H]1C(=O)N2CCC[C@H]2C(=O)N([C@H](C(=O)N3CCC(=O)C[C@H]3C(=O)N[C@H](C(=O)O[C@@H]([C@@H](C(=O)N1)NC(=O)C4=C(C=CC=N4)O)C)C5=CC=CC=C5)CC6=CC=CC=C6)C.C[C@@H]1/C=C/C(=O)NC/C=C/C(=C/[C@H](CC(=O)CC2=NC(=CO2)C(=O)N3CCC=C3C(=O)O[C@@H]1C(C)C)O)/C	peptides	ok	Dewick 2009, p. 442	127053480
+benzylpenicillin	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 458	5904
+isopenicillin N	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CCC[C@@H](C(=O)O)N)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 459	440723
+cephalosporin C	CC(=O)OCC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)CCC[C@H](C(=O)O)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 465	65536
+clavulanic acid	C1[C@@H]2N(C1=O)[C@H](/C(=C/CO)/O2)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 462	5280980
+thienamycin	C[C@H]([C@@H]1[C@H]2CC(=C(N2C1=O)C(=O)O)SCCN)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 472	441128
+imipenem	C[C@H]([C@@H]1[C@H]2CC(=C(N2C1=O)C(=O)O)SCCN=CN)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 473	104838
+nocardicin A	C1[C@@H](C(=O)N1[C@H](C2=CC=C(C=C2)O)C(=O)O)NC(=O)/C(=N\O)/C3=CC=C(C=C3)OCC[C@H](C(=O)O)N	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 474	6400657
+aztreonam	C[C@H]1[C@@H](C(=O)N1S(=O)(=O)O)NC(=O)/C(=N\OC(C)(C)C(=O)O)/C2=CSC(=N2)N	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 474	5742832
+ampicillin	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)[C@@H](C3=CC=CC=C3)N)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 461	6249
+amoxicillin	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)[C@@H](C3=CC=C(C=C3)O)N)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 461	33613
+penicillin V	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)COC3=CC=CC=C3)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 461	6869
+6-aminopenicillanic acid	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)N)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 459	11082
+7-aminocephalosporanic acid	CC(=O)OCC1=C(N2[C@@H]([C@@H](C2=O)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	441328
+penicillin N	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)CCC[C@H](C(=O)O)N)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 465	71724
+deacetoxycephalosporin C	CC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)CCC[C@H](C(=O)O)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 465	160139
+deacetylcephalosporin C	C1C(=C(N2[C@H](S1)[C@@H](C2=O)NC(=O)CCC[C@H](C(=O)O)N)C(=O)O)CO	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 465	160577
+cephamycin C	CO[C@@]1([C@@H]2N(C1=O)C(=C(CS2)COC(=O)N)C(=O)O)NC(=O)CCC[C@H](C(=O)O)N	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 465	441084
+cefalexin	CC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)[C@@H](C3=CC=CC=C3)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	27447
+cefuroxime	CO/N=C(/C1=CC=CO1)\C(=O)N[C@H]2[C@@H]3N(C2=O)C(=C(CS3)COC(=O)N)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	5479529
+cefotaxime	CC(=O)OCC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)/C(=N\OC)/C3=CSC(=N3)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	5742673
+ceftriaxone	CN1C(=NC(=O)C(=O)N1)SCC2=C(N3[C@@H]([C@@H](C3=O)NC(=O)/C(=N\OC)/C4=CSC(=N4)N)SC2)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	5479530
+ceftazidime	CC(C)(C(=O)O)O/N=C(/C1=CSC(=N1)N)\C(=O)N[C@H]2[C@@H]3N(C2=O)C(=C(CS3)C[N+]4=CC=CC=C4)C(=O)[O-]	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	5481173
+cefoxitin	CO[C@@]1([C@@H]2N(C1=O)C(=C(CS2)COC(=O)N)C(=O)O)NC(=O)CC3=CC=CS3	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 469	441199
+meropenem	C[C@@H]1[C@@H]2[C@H](C(=O)N2C(=C1S[C@H]3C[C@H](NC3)C(=O)N(C)C)C(=O)O)[C@@H](C)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 473	441130
+ertapenem	C[C@@H]1[C@@H]2[C@H](C(=O)N2C(=C1S[C@H]3C[C@H](NC3)C(=O)NC4=CC=CC(=C4)C(=O)O)C(=O)O)[C@@H](C)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 473	150610
+flucloxacillin	CC1=C(C(=NO1)C2=C(C=CC=C2Cl)F)C(=O)N[C@H]3[C@@H]4N(C3=O)[C@H](C(S4)(C)C)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 462	21319
+cloxacillin	CC1=C(C(=NO1)C2=CC=CC=C2Cl)C(=O)N[C@H]3[C@@H]4N(C3=O)[C@H](C(S4)(C)C)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 462	6098
+methicillin	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)C3=C(C=CC=C3OC)OC)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 462	6087
+piperacillin	CCN1CCN(C(=O)C1=O)C(=O)N[C@H](C2=CC=CC=C2)C(=O)N[C@H]3[C@@H]4N(C3=O)[C@H](C(S4)(C)C)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 461	43672
+ticarcillin	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)NC(=O)[C@@H](C3=CSC=C3)C(=O)O)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 461	36921
+temocillin	CC1([C@@H](N2[C@H](S1)[C@@](C2=O)(NC(=O)C(C3=CSC=C3)C(=O)O)OC)C(=O)O)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 462	171758
+pivmecillinam	CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)N=CN3CCCCCC3)C(=O)OCOC(=O)C(C)(C)C)C	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 461	115163
+cefaclor	C1C(=C(N2[C@H](S1)[C@@H](C2=O)NC(=O)[C@@H](C3=CC=CC=C3)N)C(=O)O)Cl	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 467	51039
+cefadroxil	CC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)[C@@H](C3=CC=C(C=C3)O)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	47965
+cefradine	CC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)[C@@H](C3=CCC=CC3)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	38103
+cefixime	C=CC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)/C(=N\OCC(=O)O)/C3=CSC(=N3)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 468	5362065
+cefpodoxime	COCC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)/C(=N\OC)/C3=CSC(=N3)N)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 468	6335986
+proclavaminic acid	C1CN(C1=O)[C@@H]([C@@H](CCN)O)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 469	194953
+clavaminic acid	C1[C@H]2N(C1=O)[C@@H](/C(=C/CN)/O2)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 469	5460408
+loracarbef	C1CC(=C(N2[C@H]1[C@@H](C2=O)NC(=O)[C@@H](C3=CC=CC=C3)N)C(=O)O)Cl	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 469	5284585
+doripenem	C[C@@H]1[C@@H]2[C@H](C(=O)N2C(=C1S[C@H]3C[C@H](NC3)CNS(=O)(=O)N)C(=O)O)[C@@H](C)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 473	73303
+cefalotin	CC(=O)OCC1=C(N2[C@@H]([C@@H](C2=O)NC(=O)CC3=CC=CS3)SC1)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 466	6024
+carbapenem	C1C=C(N2[C@H]1CC2=O)C(=O)O	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 469	441133
+penem	C1[C@@H]2N(C1=O)C=CS2	penicillins, cephalosporins and other beta-lactams	ok	Dewick 2009, p. 469	25164000
+amygdalin	C1=CC=C(C=C1)[C@H](C#N)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O)O)O)O	cyanogenic glycosides	ok	Dewick 2009, p. 476	656516
+prunasin	C1=CC=C(C=C1)[C@H](C#N)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O	cyanogenic glycosides	ok	Dewick 2009, p. 476	119033
+linamarin	CC(C)(C#N)O[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O	cyanogenic glycosides	ok	Dewick 2009, p. 476	11128
+lotaustralin	CC[C@](C)(C#N)O[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O	cyanogenic glycosides	ok	Dewick 2009, p. 476	441467
+dhurrin	C1=CC(=CC=C1[C@@H](C#N)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O)O	cyanogenic glycosides	ok	Dewick 2009, p. 476	161355
+taxiphyllin	C1=CC(=CC=C1[C@H](C#N)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O)O	cyanogenic glycosides	ok	Dewick 2009, p. 476	107721
+sambunigrin	C1=CC=C(C=C1)[C@@H](C#N)O[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O	cyanogenic glycosides	ok	Dewick 2009, p. 476	91434
+sinigrin	C=CC/C(=N\OS(=O)(=O)O)/S[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 478	6911854
+sinalbin	C[N+](C)(C)CCOC(=O)/C=C/C1=CC(=C(C(=C1)OC)O)OC.C1=CC(=CC=C1CC(=NOS(=O)(=O)[O-])S[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O)O	glucosinolates	ok	Dewick 2009, p. 477	76956748
+glucoraphanin	CS(=O)CCCC/C(=N\OS(=O)(=O)O)/S[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 479	9548634
+gluconasturtiin	C1=CC=C(C=C1)CCC(=NOS(=O)(=O)O)S[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 479	656555
+progoitrin	C=C[C@@H](CC(=NOS(=O)(=O)O)S[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O)O	glucosinolates	ok	Dewick 2009, p. 479	5281139
+sulforaphane	CS(=O)CCCCN=C=S	glucosinolates	ok	Dewick 2009, p. 479	5350
+glucobrassicin	C1=CC=C2C(=C1)C(=CN2)CC(=NOS(=O)(=O)O)S[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 478	656506
+alliin	C=CC[S@](=O)C[C@@H](C(=O)O)N	cysteine sulfoxides	ok	Dewick 2009, p. 480	9576089
+allicin	C=CCSS(=O)CC=C	cysteine sulfoxides	ok	Dewick 2009, p. 480	65036
+ajoene	C=CCSS/C=C/CS(=O)CC=C	cysteine sulfoxides	ok	Dewick 2009, p. 481	5386591
+diallyl disulfide	C=CCSSCC=C	cysteine sulfoxides	ok	Dewick 2009, p. 481	16590
+isoalliin	C/C=C/[S@](=O)C[C@@H](C(=O)O)N	cysteine sulfoxides	ok	Dewick 2009, p. 480	118989467
+methiin	C[S@](=O)C[C@@H](C(=O)O)N	cysteine sulfoxides	ok	Dewick 2009, p. 480	9578071
+propiin	CCCS(=O)C[C@@H](C(=O)O)N	cysteine sulfoxides	ok	Dewick 2009, p. 480	87309
+diallyl trisulfide	C=CCSSSCC=C	cysteine sulfoxides	ok	Dewick 2009, p. 481	16315
+diallyl sulfide	C=CCSCC=C	cysteine sulfoxides	ok	Dewick 2009, p. 481	11617
+glucose	C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 486	5793
+fructose	C1[C@H]([C@H]([C@@H](C(O1)(CO)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 486	2723872
+galactose	C([C@@H]1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 490	6036
+mannose	C([C@@H]1[C@H]([C@@H]([C@@H](C(O1)O)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 490	18950
+ribose	C1[C@H]([C@H]([C@H](C(O1)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 486	10975657
+xylose	C1[C@H]([C@@H]([C@H](C(O1)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 490	135191
+rhamnose	C[C@H]1[C@@H]([C@H]([C@H](C(O1)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 490	25310
+sorbitol	C([C@H]([C@H]([C@@H]([C@H](CO)O)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 488	5780
+mannitol	C([C@H]([C@H]([C@@H]([C@@H](CO)O)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 488	6251
+arabinose	C1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 489	439195
+gluconic acid	C([C@H]([C@H]([C@@H]([C@H](C(=O)O)O)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 488	10690
+erythrose	C([C@H]([C@H](C=O)O)O)O	monosaccharides	ok	Dewick 2009, p. 486	94176
+sedoheptulose	C([C@H]([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)O)O	monosaccharides	ok	Dewick 2009, p. 487	5459879
+ribulose	C(C(C(C(=O)CO)O)O)O	monosaccharides	ok	Dewick 2009, p. 486	619
+xylulose	C([C@H]([C@@H](C(=O)CO)O)O)O	monosaccharides	ok	Dewick 2009, p. 486	5289590
+glyceraldehyde	C(C(C=O)O)O	monosaccharides	ok	Dewick 2009, p. 487	751
+glucose 6-phosphate	C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)OP(=O)(O)O	monosaccharides	ok	Dewick 2009, p. 487	5958
+sucrose	C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O	oligosaccharides	ok	Dewick 2009, p. 490	5988
+lactose	C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](O[C@H]([C@@H]([C@H]2O)O)O)CO)O)O)O)O	oligosaccharides	ok	Dewick 2009, p. 490	6134
+maltose	C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@H](OC([C@@H]([C@H]2O)O)O)CO)O)O)O)O	oligosaccharides	ok	Dewick 2009, p. 490	439186
+lactulose	C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](O[C@@]([C@H]2O)(CO)O)CO)O)O)O)O	oligosaccharides	ok	Dewick 2009, p. 491	11333
+glucosamine	C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)N)O)O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 498	439213
+streptomycin	C[C@H]1[C@@]([C@H]([C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H]([C@@H]([C@H]2O)O)N=C(N)N)O)N=C(N)N)O[C@H]3[C@H]([C@@H]([C@H]([C@@H](O3)CO)O)O)NC)(C=O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 499	19649
+gentamicin C1	C[C@H]([C@@H]1CC[C@H]([C@H](O1)O[C@@H]2[C@H](C[C@H]([C@@H]([C@H]2O)O[C@@H]3[C@@H]([C@H]([C@@](CO3)(C)O)NC)O)N)N)N)NC	aminosugars and aminoglycosides	ok	Dewick 2009, p. 499	72395
+kanamycin A	C1[C@H]([C@@H]([C@H]([C@@H]([C@H]1N)O[C@@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CN)O)O)O)O)O[C@@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)N)O)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	6032
+neomycin B	C1[C@H]([C@@H]([C@H]([C@@H]([C@H]1N)O[C@@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CN)O)O)N)O[C@H]3[C@@H]([C@@H]([C@H](O3)CO)O[C@@H]4[C@@H]([C@H]([C@@H]([C@@H](O4)CN)O)O)N)O)O)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	8378
+tobramycin	C1[C@@H]([C@H]([C@@H]([C@H]([C@@H]1N)O[C@@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)N)O)O)O[C@@H]3[C@@H](C[C@@H]([C@H](O3)CN)O)N)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 502	36294
+acarbose	C[C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@H](O[C@@H]([C@@H]([C@H]2O)O)O[C@H]([C@@H](CO)O)[C@@H]([C@H](C=O)O)O)CO)O)O)N[C@H]3C=C([C@H]([C@@H]([C@H]3O)O)O)CO	aminosugars and aminoglycosides	ok	Dewick 2009, p. 504	9811704
+N-acetylglucosamine	CC(=O)N[C@@H](C=O)[C@H]([C@@H]([C@@H](CO)O)O)O	aminosugars and aminoglycosides	miss	Dewick 2009, p. 498	1738118
+2-deoxystreptamine	C1[C@H]([C@@H](C([C@@H]([C@H]1N)O)O)O)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 499	203443
+streptamine	[C@H]1([C@H](C([C@H]([C@@H](C1O)N)O)O)O)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 499	439590
+paromomycin	C1[C@H]([C@@H]([C@H]([C@@H]([C@H]1N)O[C@@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)N)O[C@H]3[C@@H]([C@@H]([C@H](O3)CO)O[C@@H]4[C@@H]([C@H]([C@@H]([C@@H](O4)CN)O)O)N)O)O)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	165580
+sisomicin	C[C@@]1(CO[C@@H]([C@@H]([C@H]1NC)O)O[C@H]2[C@@H](C[C@@H]([C@H]([C@@H]2O)O[C@@H]3[C@@H](CC=C(O3)CN)N)N)N)O	aminosugars and aminoglycosides	miss	Dewick 2009, p. 503	36119
+gentamicin C2	C[C@H]([C@@H]1CC[C@H]([C@H](O1)O[C@@H]2[C@H](C[C@H]([C@@H]([C@H]2O)O[C@@H]3[C@@H]([C@H]([C@@](CO3)(C)O)NC)O)N)N)N)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	72397
+gentamicin C1a	C[C@@]1(CO[C@@H]([C@@H]([C@H]1NC)O)O[C@H]2[C@@H](C[C@@H]([C@H]([C@@H]2O)O[C@@H]3[C@@H](CC[C@H](O3)CN)N)N)N)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	72396
+kanamycin B	C1[C@@H]([C@H]([C@@H]([C@H]([C@@H]1N)O[C@@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)N)O)O)O[C@@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CN)O)O)N)N	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	439318
+dihydrostreptomycin	C[C@H]1[C@@]([C@H]([C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H]([C@@H]([C@H]2O)O)N=C(N)N)O)N=C(N)N)O[C@H]3[C@H]([C@@H]([C@H]([C@@H](O3)CO)O)O)NC)(CO)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 501	439369
+valienamine	C1=C([C@H]([C@@H]([C@H]([C@H]1N)O)O)O)CO	aminosugars and aminoglycosides	ok	Dewick 2009, p. 504	193758
+deoxynojirimycin	C1[C@@H]([C@H]([C@@H]([C@H](N1)CO)O)O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 498	29435
+nojirimycin	C([C@@H]1[C@H]([C@@H]([C@H](C(N1)O)O)O)O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 498	65242
+garosamine	C[C@@]1(COC([C@@H]([C@H]1NC)O)O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	11159636
+L-streptose	C[C@@H]([C@](C=O)([C@H](C=O)O)O)O	aminosugars and aminoglycosides	miss	Dewick 2009, p. 500	5460942
+N-methyl-L-glucosamine	CN[C@H]1[C@@H]([C@H]([C@@H](O[C@H]1O)CO)O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 500	90479215

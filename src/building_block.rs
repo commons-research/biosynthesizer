@@ -34,6 +34,8 @@ pub enum BuildingBlock {
     C5N,
     /// Pyridine unit from nicotinic acid.
     NicotinicAcid,
+    /// Imidazole unit with its two side-chain carbons, from histidine.
+    Histidine,
     /// Aliphatic amino acid residue.
     AminoAcid,
     /// Monosaccharide, cyclitol or glycerol unit.
@@ -43,7 +45,7 @@ pub enum BuildingBlock {
 }
 
 impl BuildingBlock {
-    pub(crate) const ALL: [Self; 16] = [
+    pub(crate) const ALL: [Self; 17] = [
         Self::C1,
         Self::C2,
         Self::C5,
@@ -57,6 +59,7 @@ impl BuildingBlock {
         Self::C4N,
         Self::C5N,
         Self::NicotinicAcid,
+        Self::Histidine,
         Self::AminoAcid,
         Self::Sugar,
         Self::Purine,
@@ -79,6 +82,7 @@ impl BuildingBlock {
             Self::C4N => "C4N",
             Self::C5N => "C5N",
             Self::NicotinicAcid => "nicotinic acid",
+            Self::Histidine => "imidazole.C2",
             Self::AminoAcid => "amino acid",
             Self::Sugar => "sugar",
             Self::Purine => "purine",
@@ -98,7 +102,9 @@ impl BuildingBlock {
             | Self::C6C2N
             | Self::IndoleC2N
             | Self::Anthranilate => Pathway::Shikimate,
-            Self::C4N | Self::C5N | Self::NicotinicAcid | Self::AminoAcid => Pathway::AminoAcid,
+            Self::C4N | Self::C5N | Self::NicotinicAcid | Self::Histidine | Self::AminoAcid => {
+                Pathway::AminoAcid
+            }
             Self::Sugar => Pathway::Carbohydrate,
             Self::Purine => Pathway::Nucleotide,
         }

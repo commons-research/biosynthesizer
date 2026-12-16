@@ -1,6 +1,6 @@
 //! Inputs at the boundary of what an attribution accepts.
 
-use biosynthesizer::{Attributor, Error, Pathway};
+use biosynthesizer::{Attributor, Class, Error, Pathway};
 
 #[test]
 fn blank_input_is_refused_as_empty() {
@@ -31,6 +31,44 @@ fn a_structure_without_carbon_has_no_pathway() {
     assert_eq!(attribution.carbon_count(), 0);
     assert_eq!(attribution.pathways(), Vec::new());
     assert!(attribution.coverage().abs() < f64::EPSILON);
+}
+
+#[test]
+fn a_structure_without_carbon_has_no_class() {
+    let attribution = Attributor::new().attribute("O").expect("water parses");
+    assert_eq!(attribution.class(), None);
+    assert_eq!(attribution.class_summary(), "");
+}
+
+#[test]
+fn an_ester_does_not_decide_the_class_of_the_skeleton_it_decorates() {
+    let attributor = Attributor::new();
+    let bornyl_cinnamate = attributor
+        .attribute("CC1(C)C2CCC1(C)C(C2)OC(=O)C=Cc1ccccc1")
+        .expect("bornyl cinnamate parses");
+    assert_eq!(bornyl_cinnamate.carbons(Pathway::Shikimate), 9);
+    assert_eq!(bornyl_cinnamate.carbons(Pathway::Terpenoid), 10);
+    assert_eq!(bornyl_cinnamate.class(), Some(Class::Monoterpenes));
+}
+
+#[test]
+fn a_glycoside_takes_the_class_of_its_aglycone() {
+    let salicin = Attributor::new()
+        .attribute("OCC1OC(Oc2ccccc2CO)C(O)C(O)C1O")
+        .expect("salicin parses");
+    assert_eq!(salicin.class(), Some(Class::BenzoicAcids));
+    assert_eq!(
+        salicin.class_summary(),
+        "aromatic amino acids and phenylpropanoids > benzoic acids"
+    );
+}
+
+#[test]
+fn a_sugar_with_a_small_acyl_group_stays_a_carbohydrate() {
+    let acetylglucosamine = Attributor::new()
+        .attribute("CC(=O)NC1C(O)OC(CO)C(O)C1O")
+        .expect("N-acetylglucosamine parses");
+    assert_eq!(acetylglucosamine.class(), Some(Class::Aminoglycosides));
 }
 
 #[test]
