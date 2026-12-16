@@ -1,0 +1,21 @@
+[package]
+name = "biosynthesizer-depict"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+chematic-core = "1.3.7"
+chematic-depict = { version = "1.3.7", default-features = false }
+chematic-perception = "1.3.7"
+smiles-rs = "0.3.0"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+roxmltree = "0.21.3"
+
+[lints]
+workspace = true

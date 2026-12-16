@@ -244,6 +244,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "biosynthesizer-depict"
+version = "0.1.0"
+dependencies = [
+ "chematic-core",
+ "chematic-depict",
+ "chematic-perception",
+ "roxmltree",
+ "smiles-rs",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "biosynthesizer-web"
 version = "0.1.0"
 dependencies = [
@@ -364,6 +376,76 @@ checksum = "f1f927b07c74ba84c7e5fe4db2baeb3e996ab2688992e39ac68ce3220a677c7e"
 dependencies = [
  "base64 0.22.1",
  "encoding_rs",
+]
+
+[[package]]
+name = "chematic-core"
+version = "1.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "27659f9885727e88b6b81b78549db216c6a1e2bbcb0da32ad0501ad228e11a4e"
+
+[[package]]
+name = "chematic-depict"
+version = "1.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "23e67cab8de9cba27473b96c1614a6e51fe04f92ad3a584070c1bc214ce8d17c"
+dependencies = [
+ "chematic-core",
+ "chematic-perception",
+ "chematic-rxn",
+ "chematic-smiles",
+ "rustc-hash 2.1.4",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "chematic-perception"
+version = "1.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f82aa92870cc6a5293a78e9ad903750b2a581f65acfac5368454c1415254547"
+dependencies = [
+ "chematic-core",
+ "rustc-hash 2.1.4",
+ "smallvec",
+]
+
+[[package]]
+name = "chematic-rxn"
+version = "1.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fb0172814de89c9d2d609939aee21211f5d1f86aa2cc17fa890832665a59eee0"
+dependencies = [
+ "chematic-core",
+ "chematic-perception",
+ "chematic-smarts",
+ "chematic-smiles",
+ "rustc-hash 2.1.4",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "chematic-smarts"
+version = "1.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f031b27b7c8c05f8527053049bc8fcd396bd707b4a7e3c325af51e6132b8970"
+dependencies = [
+ "chematic-core",
+ "chematic-perception",
+ "rustc-hash 2.1.4",
+ "web-time",
+]
+
+[[package]]
+name = "chematic-smiles"
+version = "1.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "298fa3835d0815d8886acf45cc10129b81a7b8e155e8d8aca90c6c3d5e72f391"
+dependencies = [
+ "chematic-core",
+ "chematic-perception",
+ "smallvec",
 ]
 
 [[package]]
@@ -2736,6 +2818,15 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "roxmltree"
+version = "0.21.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a"
+dependencies = [
+ "memchr",
 ]
 
 [[package]]
