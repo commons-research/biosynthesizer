@@ -30,9 +30,9 @@ cargo run --release --features cli -- attribute 'CN1CCC[C@H]1c1cccnc1'
 cargo run --release --features cli -- table --input structures.tsv --smiles-column smiles --output attributed.tsv
 ```
 
-`apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`.
+`apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`. It draws each structure with its units shaded in the colour of their pathway. `crates/depict` makes the drawing from the layout of `chematic-depict`.
 
-Its second tab explores LOTUS as two linked trees, biosynthetic origin and taxonomy. `crates/atlas` builds the files it reads from the [LOTUS frozen metadata](https://doi.org/10.5281/zenodo.5794106) (CC BY 4.0).
+Its second tab explores LOTUS as a circular tree of life, a tree of Dewick classes and a taxonomy list. Selecting a node in one recounts the others. `crates/atlas` builds the files it reads from the [LOTUS frozen metadata](https://doi.org/10.5281/zenodo.5794106) (CC BY 4.0).
 
 ```sh
 cargo run --release -p biosynthesizer-atlas --features build -- --input 260413_frozen_metadata.csv.gz \

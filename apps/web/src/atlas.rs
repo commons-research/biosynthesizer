@@ -7,12 +7,16 @@ use biosynthesizer_atlas::{Atlas, AtlasError, Detail, Index, TaxonSummary};
 use dioxus::prelude::*;
 use gloo_net::http::Request;
 
-use crate::bar::{Legend, Segment, ShareBar};
+use crate::{
+    bar::{Legend, Segment, ShareBar},
+    dendrogram::Dendrogram,
+    structure::StructureThumbnail,
+};
 
 const ROWS_SHOWN: usize = 60;
 const PAGE_STRUCTURES: usize = 25;
 const SEARCH_MATCHES: usize = 20;
-const SHARE_SCALE: usize = 255;
+pub(crate) const SHARE_SCALE: usize = 255;
 
 #[derive(Debug, thiserror::Error)]
 enum LoadError {
@@ -93,37 +97,30 @@ async fn load_details(atlas: &Atlas, structures: &[usize]) -> Result<Vec<Detail>
     Ok(details)
 }
 
-/// A node of the biosynthetic hierarchy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Origin {
-    Set(usize),
-    Formula(usize),
-}
-
-impl Origin {
-    fn structures(self, index: &Index) -> Range<usize> {
-        match self {
-            Self::Set(set) => index.sets[set].structures.clone(),
-            Self::Formula(formula) => index.formulas[formula].structures.clone(),
-        }
-    }
-
-    fn label(self, index: &Index) -> &str {
-        match self {
-            Self::Set(set) => &index.sets[set].label,
-            Self::Formula(formula) => &index.formulas[formula].label,
-        }
-    }
-}
-
 /// What the user has selected and opened.
 #[derive(Clone, Copy)]
-struct View {
+pub(crate) struct View {
     taxon: Signal<Option<usize>>,
-    origin: Signal<Option<Origin>>,
+    /// Position of the selected node in the biosynthetic hierarchy of the index.
+    origin: Signal<Option<usize>>,
     open_taxa: Signal<HashSet<usize>>,
-    open_sets: Signal<HashSet<usize>>,
+    open_origins: Signal<HashSet<usize>>,
     page: Signal<usize>,
+}
+
+impl View {
+    pub(crate) fn selected_taxon(self) -> Option<usize> {
+        (self.taxon)()
+    }
+
+    pub(crate) fn select_taxon(mut self, taxon: usize) {
+        self.taxon.set(Some(taxon));
+        self.page.set(0);
+    }
+
+    pub(crate) fn origin_filter(self, index: &Index) -> Option<Range<usize>> {
+        (self.origin)().map(|origin| index.origins[origin].structures.clone())
+    }
 }
 
 #[component]
@@ -158,13 +155,13 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
         taxon: Signal::new(None),
         origin: Signal::new(None),
         open_taxa: Signal::new(HashSet::new()),
-        open_sets: Signal::new(HashSet::new()),
+        open_origins: Signal::new(HashSet::new()),
         page: Signal::new(0),
     });
     let index = atlas.index();
     let source = &index.source;
     let taxon_name = (view.taxon)().map(|taxon| index.taxa[taxon].name.clone());
-    let origin_label = (view.origin)().map(|origin| origin.label(index).to_owned());
+    let origin_label = (view.origin)().map(|origin| index.origins[origin].label.clone());
     rsx! {
         section { class: "card",
             h2 { "Chemical tree of life" }
@@ -192,16 +189,21 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
                             view.origin.set(None);
                             view.page.set(0);
                         },
-                        "Origin {label} ✕"
+                        "Class {label} ✕"
                     }
                 }
             }
         }
+        Dendrogram {}
         div { class: "atlas",
             section { class: "card",
-                h2 { "Biosynthetic origin" }
-                p { class: "hint", "Pathways of the skeleton, then its building blocks. Methyl and sugar units are left out." }
-                OriginTree {}
+                h2 { "Biosynthetic class" }
+                p { class: "hint",
+                    "Classes after the chapters and sections of Dewick, then the building blocks of the skeleton. Methyl and sugar units are left out."
+                }
+                div { class: "tree",
+                    OriginChildren { parent: None, depth: 0 }
+                }
             }
             section { class: "card",
                 h2 { "Taxonomy" }
@@ -215,106 +217,68 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     }
 }
 
+/// The nodes of the biosynthetic hierarchy below `parent`, recounted for the selected taxon.
 #[component]
-fn OriginTree() -> Element {
-    let atlas = use_context::<Rc<Atlas>>();
-    let mut view = use_context::<View>();
-    let counts = use_memo({
-        let atlas = atlas.clone();
-        move || atlas.formula_counts((view.taxon)())
-    });
-    let counts = counts.read();
-    let index = atlas.index();
-    let set_counts: Vec<usize> = index
-        .sets
-        .iter()
-        .map(|set| counts[set.formulas.clone()].iter().sum())
-        .collect();
-    let largest = set_counts.iter().copied().max().unwrap_or(0).max(1);
-    let mut rows: Vec<(usize, String, usize)> = index
-        .sets
-        .iter()
-        .enumerate()
-        .map(|(set, entry)| (set, entry.label.clone(), set_counts[set]))
-        .filter(|&(_, _, count)| count > 0)
-        .collect();
-    rows.sort_by_key(|row| core::cmp::Reverse(row.2));
-    rsx! {
-        div { class: "tree",
-            for (set , label , count) in rows {
-                div {
-                    key: "{set}",
-                    class: if (view.origin)() == Some(Origin::Set(set)) { "row selected" } else { "row" },
-                    button {
-                        class: "toggle",
-                        onclick: move |_| {
-                            let mut open = view.open_sets.write();
-                            if !open.remove(&set) {
-                                open.insert(set);
-                            }
-                        },
-                        if view.open_sets.read().contains(&set) {
-                            "▾"
-                        } else {
-                            "▸"
-                        }
-                    }
-                    span {
-                        class: "name",
-                        title: label.clone(),
-                        onclick: move |_| {
-                            view.origin.set(Some(Origin::Set(set)));
-                            view.page.set(0);
-                        },
-                        {label.clone()}
-                    }
-                    span { class: "count", "{count}" }
-                    Meter { value: count, largest }
-                }
-                if view.open_sets.read().contains(&set) {
-                    FormulaRows { set, largest: set_counts[set] }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn FormulaRows(set: usize, largest: usize) -> Element {
+fn OriginChildren(parent: Option<usize>, depth: usize) -> Element {
     let atlas = use_context::<Rc<Atlas>>();
     let mut view = use_context::<View>();
     let mut shown = use_signal(|| ROWS_SHOWN);
     let counts = use_memo({
         let atlas = atlas.clone();
-        move || atlas.formula_counts((view.taxon)())
+        move || atlas.origin_counts((view.taxon)())
     });
     let counts = counts.read();
     let index = atlas.index();
-    let mut rows: Vec<(usize, String, usize)> = index.sets[set]
-        .formulas
-        .clone()
-        .map(|formula| {
+    let mut rows: Vec<(usize, String, usize, bool)> = atlas
+        .origin_children(parent)
+        .iter()
+        .map(|&origin| {
             (
-                formula,
-                index.formulas[formula].label.clone(),
-                counts[formula],
+                origin,
+                index.origins[origin].label.clone(),
+                counts[origin],
+                !atlas.origin_children(Some(origin)).is_empty(),
             )
         })
-        .filter(|&(_, _, count)| count > 0)
+        .filter(|&(_, _, count, _)| count > 0)
         .collect();
     rows.sort_by_key(|row| core::cmp::Reverse(row.2));
+    let largest = parent
+        .map(|parent| counts[parent])
+        .or_else(|| rows.first().map(|row| row.2))
+        .unwrap_or(0)
+        .max(1);
     let hidden = rows.len().saturating_sub(shown());
     rows.truncate(shown());
     rsx! {
-        for (formula , label , count) in rows {
+        for (origin , label , count , has_children) in rows {
             div {
-                key: "{formula}",
-                class: if (view.origin)() == Some(Origin::Formula(formula)) { "row nested selected" } else { "row nested" },
+                key: "{origin}",
+                class: if (view.origin)() == Some(origin) { "row selected" } else { "row" },
+                style: "padding-left: {depth}rem",
+                if has_children {
+                    button {
+                        class: "toggle",
+                        onclick: move |_| {
+                            let mut open = view.open_origins.write();
+                            if !open.remove(&origin) {
+                                open.insert(origin);
+                            }
+                        },
+                        if view.open_origins.read().contains(&origin) {
+                            "▾"
+                        } else {
+                            "▸"
+                        }
+                    }
+                } else {
+                    span { class: "toggle" }
+                }
                 span {
                     class: "name",
                     title: label.clone(),
                     onclick: move |_| {
-                        view.origin.set(Some(Origin::Formula(formula)));
+                        view.origin.set(Some(origin));
                         view.page.set(0);
                     },
                     {label.clone()}
@@ -322,9 +286,17 @@ fn FormulaRows(set: usize, largest: usize) -> Element {
                 span { class: "count", "{count}" }
                 Meter { value: count, largest }
             }
+            if has_children && view.open_origins.read().contains(&origin) {
+                OriginChildren { parent: Some(origin), depth: depth + 1 }
+            }
         }
         if hidden > 0 {
-            button { class: "link nested", onclick: move |_| shown += ROWS_SHOWN, "Show more of {hidden} formulas" }
+            button {
+                class: "link",
+                style: "padding-left: {depth + 1}rem",
+                onclick: move |_| shown += ROWS_SHOWN,
+                "Show more of {hidden} entries"
+            }
         }
     }
 }
@@ -376,8 +348,7 @@ fn TaxonSearch() -> Element {
                             let atlas = atlas.clone();
                             move |_| {
                                 view.open_taxa.write().extend(atlas.lineage(taxon));
-                                view.taxon.set(Some(taxon));
-                                view.page.set(0);
+                                view.select_taxon(taxon);
                                 query.set(String::new());
                             }
                         },
@@ -399,7 +370,7 @@ fn TaxonChildren(parent: usize, depth: usize) -> Element {
     let summaries = use_memo({
         let atlas = atlas.clone();
         move || {
-            let filter = (view.origin)().map(|origin| origin.structures(atlas.index()));
+            let filter = view.origin_filter(atlas.index());
             atlas.child_summaries(parent, filter.as_ref())
         }
     });
@@ -445,10 +416,7 @@ fn TaxonChildren(parent: usize, depth: usize) -> Element {
                 }
                 span {
                     class: "name",
-                    onclick: move |_| {
-                        view.taxon.set(Some(summary.taxon));
-                        view.page.set(0);
-                    },
+                    onclick: move |_| view.select_taxon(summary.taxon),
                     {name}
                     " "
                     span { class: "rank", {rank} }
@@ -504,7 +472,7 @@ fn StructureList() -> Element {
     let listed = use_memo({
         let atlas = atlas.clone();
         move || {
-            let filter = (view.origin)().map(|origin| origin.structures(atlas.index()));
+            let filter = view.origin_filter(atlas.index());
             atlas.structures((view.taxon)(), filter.as_ref())
         }
     });
@@ -547,35 +515,27 @@ fn StructureList() -> Element {
                     p { class: "notice", {error.clone()} }
                 },
                 Some(Ok(details)) => rsx! {
-                    table { class: "results compact",
-                        thead {
-                            tr {
-                                th { "Name" }
-                                th { "SMILES" }
-                                th { "Pathways" }
-                                th { "Carbons per pathway" }
-                                th { "Blocks" }
-                            }
-                        }
-                        tbody {
-                            for detail in details.iter().cloned() {
-                                tr { key: "{detail.wikidata}",
-                                    td { title: "{detail.name}",
-                                        a { href: "https://www.wikidata.org/wiki/{detail.wikidata}", target: "_blank",
-                                            if detail.name.is_empty() {
-                                                {detail.wikidata.clone()}
-                                            } else {
-                                                {detail.name.clone()}
-                                            }
-                                        }
+                    Legend {}
+                    div { class: "gallery",
+                        for detail in details.iter().cloned() {
+                            article { key: "{detail.wikidata}", class: "gallery-card",
+                                StructureThumbnail { smiles: detail.smiles.clone() }
+                                a {
+                                    class: "gallery-name",
+                                    href: "https://www.wikidata.org/wiki/{detail.wikidata}",
+                                    target: "_blank",
+                                    title: "{detail.smiles}",
+                                    if detail.name.is_empty() {
+                                        {detail.wikidata.clone()}
+                                    } else {
+                                        {detail.name.clone()}
                                     }
-                                    td { class: "smiles", title: "{detail.smiles}", {detail.smiles.clone()} }
-                                    td {
-                                        ShareBar { segments: segments(&detail.pathways), remainder: 0 }
-                                    }
-                                    td { title: "{detail.pathways}", {detail.pathways.clone()} }
-                                    td { title: "{detail.blocks}", {detail.blocks.clone()} }
                                 }
+                                span { class: "gallery-class", title: "{detail.class}",
+                                    {detail.class.rsplit(" > ").next().unwrap_or_default().to_owned()}
+                                }
+                                ShareBar { segments: segments(&detail.pathways), remainder: 0 }
+                                span { class: "hint", title: "{detail.pathways}", {detail.blocks.clone()} }
                             }
                         }
                     }

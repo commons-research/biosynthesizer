@@ -11,7 +11,7 @@ use biosynthesizer::{Attribution, Attributor, BuildingBlock, Pathway};
 use flate2::read::MultiGzDecoder;
 use rayon::prelude::*;
 
-use crate::{Detail, Formula, Index, PATHWAY_COUNT, PathwaySet, Source, Taxon};
+use crate::{Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon};
 
 const _: () = assert!(Pathway::ALL.len() == PATHWAY_COUNT);
 
@@ -31,7 +31,7 @@ const LOTUS_LINEAGE_COLUMNS: [&str; 7] = [
 ];
 
 /// Order in which a formula lists its blocks, nitrogen and aromatic units before the chain units.
-const BLOCK_ORDER: [BuildingBlock; 16] = [
+const BLOCK_ORDER: [BuildingBlock; 17] = [
     BuildingBlock::IndoleC2N,
     BuildingBlock::C6C2N,
     BuildingBlock::Anthranilate,
@@ -40,6 +40,7 @@ const BLOCK_ORDER: [BuildingBlock; 16] = [
     BuildingBlock::C6C1,
     BuildingBlock::Purine,
     BuildingBlock::NicotinicAcid,
+    BuildingBlock::Histidine,
     BuildingBlock::C4N,
     BuildingBlock::C5N,
     BuildingBlock::AminoAcid,
@@ -118,16 +119,17 @@ pub enum BuildError {
 }
 
 struct Classified {
-    set: String,
-    formula: String,
+    /// Labels of the nodes of the biosynthetic hierarchy the structure belongs to, widest first.
+    lineage: Vec<String>,
+    class: String,
     shares: [u8; PATHWAY_COUNT],
     pathways: String,
     blocks: String,
 }
 
-/// Names the pathways and the blocks of the skeleton, which leaves out methyl and sugar units
-/// unless the structure holds nothing else.
-fn skeleton(attribution: &Attribution) -> (String, String) {
+/// Names the blocks of the skeleton, which leaves out methyl and sugar units unless the
+/// structure holds nothing else.
+fn skeleton(attribution: &Attribution) -> String {
     let mut units = [0_usize; BLOCK_ORDER.len()];
     let mut carbons = [0_usize; BLOCK_ORDER.len()];
     for unit in attribution.units() {
@@ -162,13 +164,8 @@ fn skeleton(attribution: &Attribution) -> (String, String) {
                 .collect()
         };
     if core.is_empty() {
-        return ("unassigned".to_owned(), "no unit".to_owned());
+        return "no unit".to_owned();
     }
-    let pathways: Vec<&str> = Pathway::ALL
-        .into_iter()
-        .filter(|&pathway| core.iter().any(|&(block, _)| block.pathway() == pathway))
-        .map(Pathway::name)
-        .collect();
     let blocks: Vec<String> = core
         .iter()
         .map(|&(block, count)| {
@@ -179,20 +176,30 @@ fn skeleton(attribution: &Attribution) -> (String, String) {
             }
         })
         .collect();
-    (pathways.join(" + "), blocks.join(" + "))
+    blocks.join(" + ")
 }
 
 fn classify(attributor: &Attributor, smiles: &str) -> Classified {
     let Ok(attribution) = attributor.attribute(smiles) else {
         return Classified {
-            set: "unreadable structure".to_owned(),
-            formula: "unreadable structure".to_owned(),
+            lineage: vec!["unreadable structure".to_owned()],
+            class: String::new(),
             shares: [0; PATHWAY_COUNT],
             pathways: String::new(),
             blocks: String::new(),
         };
     };
-    let (set, formula) = skeleton(&attribution);
+    let mut lineage: Vec<String> = attribution.class().map_or_else(
+        || vec!["no class of Dewick".to_owned()],
+        |class| {
+            class
+                .lineage()
+                .into_iter()
+                .map(|class| class.name().to_owned())
+                .collect()
+        },
+    );
+    lineage.push(skeleton(&attribution));
     let carbon_count = attribution.carbon_count().max(1);
     let mut shares = [0; PATHWAY_COUNT];
     for (share, pathway) in shares.iter_mut().zip(Pathway::ALL) {
@@ -200,8 +207,8 @@ fn classify(attributor: &Attributor, smiles: &str) -> Classified {
         *share = u8::try_from(scaled).unwrap_or(u8::MAX);
     }
     Classified {
-        set,
-        formula,
+        lineage,
+        class: attribution.class_summary(),
         shares,
         pathways: attribution.pathway_summary(),
         blocks: attribution.block_summary(),
@@ -211,22 +218,6 @@ fn classify(attributor: &Attributor, smiles: &str) -> Classified {
 /// Returns the part of an entity address after its last slash.
 fn identifier(address: &str) -> &str {
     address.rsplit('/').next().unwrap_or(address)
-}
-
-/// Orders the labels by falling count, then alphabetically, and returns the rank of each.
-fn ranks<'a>(counts: &BTreeMap<&'a str, usize>) -> (Vec<&'a str>, HashMap<&'a str, usize>) {
-    let mut ordered: Vec<&str> = counts.keys().copied().collect();
-    ordered.sort_by(|left, right| {
-        counts[right]
-            .cmp(&counts[left])
-            .then_with(|| left.cmp(right))
-    });
-    let rank = ordered
-        .iter()
-        .enumerate()
-        .map(|(position, &label)| (label, position))
-        .collect();
-    (ordered, rank)
 }
 
 #[derive(Default)]
@@ -286,59 +277,67 @@ impl Tree {
 
 type ClassifiedRecord<'a> = (&'a Record, Classified);
 
-/// Orders the structures by set, formula and name, and describes the sets and formulas they fall into.
+/// Orders the structures along the biosynthetic hierarchy and describes its nodes.
+///
+/// Siblings come largest first, and the structures of one node are ordered by name.
 fn arrange_by_origin<'a, 'b>(
     classified: &'b [ClassifiedRecord<'a>],
-) -> (Vec<&'b ClassifiedRecord<'a>>, Vec<PathwaySet>, Vec<Formula>) {
-    let mut set_counts: BTreeMap<&str, usize> = BTreeMap::new();
-    let mut formula_counts: BTreeMap<&str, BTreeMap<&str, usize>> = BTreeMap::new();
-    for (_, class) in classified {
-        *set_counts.entry(&class.set).or_default() += 1;
-        *formula_counts
-            .entry(&class.set)
-            .or_default()
-            .entry(&class.formula)
-            .or_default() += 1;
-    }
-    let (ordered_sets, set_rank) = ranks(&set_counts);
-    let formula_ranks: HashMap<&str, (Vec<&str>, HashMap<&str, usize>)> = formula_counts
-        .iter()
-        .map(|(&set, counts)| (set, ranks(counts)))
-        .collect();
+) -> (Vec<&'b ClassifiedRecord<'a>>, Vec<Origin>) {
+    let mut ordered = Vec::with_capacity(classified.len());
+    let mut origins = Vec::new();
+    arrange_level(
+        classified.iter().collect(),
+        0,
+        None,
+        &mut ordered,
+        &mut origins,
+    );
+    (ordered, origins)
+}
 
-    let mut ordered: Vec<&ClassifiedRecord> = classified.iter().collect();
-    ordered.sort_by_key(|(record, class)| {
+/// Appends the nodes found at `depth` among `members`, each followed by the nodes below it.
+fn arrange_level<'a, 'b>(
+    members: Vec<&'b ClassifiedRecord<'a>>,
+    depth: usize,
+    parent: Option<usize>,
+    ordered: &mut Vec<&'b ClassifiedRecord<'a>>,
+    origins: &mut Vec<Origin>,
+) {
+    let mut groups: BTreeMap<&str, Vec<&ClassifiedRecord>> = BTreeMap::new();
+    let mut ending_here = Vec::new();
+    for member in members {
+        match member.1.lineage.get(depth) {
+            Some(label) => groups.entry(label.as_str()).or_default().push(member),
+            None => ending_here.push(member),
+        }
+    }
+    ending_here.sort_by_key(|(record, _)| {
         (
-            set_rank[class.set.as_str()],
-            formula_ranks[class.set.as_str()].1[class.formula.as_str()],
             record.name.as_str(),
             record.smiles.as_str(),
             record.structure.as_str(),
         )
     });
-
-    let mut sets = Vec::with_capacity(ordered_sets.len());
-    let mut formulas = Vec::new();
-    let mut next_structure = 0;
-    for (set_position, &set) in ordered_sets.iter().enumerate() {
-        let first_formula = formulas.len();
-        let first_structure = next_structure;
-        for &formula in &formula_ranks[set].0 {
-            let count = formula_counts[set][formula];
-            formulas.push(Formula {
-                label: formula.to_owned(),
-                set: set_position,
-                structures: next_structure..next_structure + count,
-            });
-            next_structure += count;
-        }
-        sets.push(PathwaySet {
-            label: set.to_owned(),
-            formulas: first_formula..formulas.len(),
-            structures: first_structure..next_structure,
+    ordered.extend(ending_here);
+    let mut groups: Vec<(&str, Vec<&ClassifiedRecord>)> = groups.into_iter().collect();
+    groups.sort_by(|left, right| {
+        right
+            .1
+            .len()
+            .cmp(&left.1.len())
+            .then_with(|| left.0.cmp(right.0))
+    });
+    for (label, group) in groups {
+        let position = origins.len();
+        let start = ordered.len();
+        origins.push(Origin {
+            label: label.to_owned(),
+            parent,
+            structures: start..start,
         });
+        arrange_level(group, depth + 1, Some(position), ordered, origins);
+        origins[position].structures.end = ordered.len();
     }
-    (ordered, sets, formulas)
 }
 
 /// Arranges the organisms into a taxonomic tree and lists the structures found in each.
@@ -396,7 +395,7 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
         .par_iter()
         .map(|(_, &record)| (record, classify(&attributor, &record.smiles)))
         .collect();
-    let (ordered, sets, formulas) = arrange_by_origin(&classified);
+    let (ordered, origins) = arrange_by_origin(&classified);
     let position_of: HashMap<&str, usize> = ordered
         .iter()
         .enumerate()
@@ -417,8 +416,7 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
                 .into_iter()
                 .map(|pathway| pathway.name().to_owned())
                 .collect(),
-            sets,
-            formulas,
+            origins,
             taxa,
             structure_count: ordered.len(),
             chunk_size,
@@ -431,6 +429,7 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
                 smiles: record.smiles.clone(),
                 name: record.name.clone(),
                 wikidata: identifier(&record.structure).to_owned(),
+                class: class.class.clone(),
                 pathways: class.pathways.clone(),
                 blocks: class.blocks.clone(),
             })

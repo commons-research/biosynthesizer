@@ -31,25 +31,17 @@ pub struct Source {
     pub organisms: usize,
 }
 
-/// Structures whose skeleton draws on the same pathways.
+/// One node of the biosynthetic hierarchy.
+///
+/// The upper levels are the classes of Dewick, from the chapter down, and the lowest level
+/// groups the structures of a class whose skeleton is made of the same building blocks.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PathwaySet {
-    /// Pathway names joined by ` + `.
+pub struct Origin {
+    /// Class name, or building blocks with their counts such as `C6C3 + 3 × C2`.
     pub label: String,
-    /// Positions of the set's formulas in [`Index::formulas`].
-    pub formulas: Range<usize>,
-    /// Indices of the set's structures.
-    pub structures: Range<usize>,
-}
-
-/// Structures whose skeleton is made of the same building blocks.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Formula {
-    /// Building blocks with their counts, such as `C6C3 + 3 × C2`.
-    pub label: String,
-    /// Position of the formula's set in [`Index::sets`].
-    pub set: usize,
-    /// Indices of the formula's structures.
+    /// Position of the wider node in [`Index::origins`], absent for a top node.
+    pub parent: Option<usize>,
+    /// Indices of the node's structures, which include those of the nodes below it.
     pub structures: Range<usize>,
 }
 
@@ -75,10 +67,8 @@ pub struct Index {
     pub source: Source,
     /// Pathway names in the order of the share bytes.
     pub pathways: Vec<String>,
-    /// Pathway sets, largest first.
-    pub sets: Vec<PathwaySet>,
-    /// Formulas grouped by set, largest first within a set.
-    pub formulas: Vec<Formula>,
+    /// Nodes of the biosynthetic hierarchy in depth-first order, siblings largest first.
+    pub origins: Vec<Origin>,
     /// Taxa in depth-first order, the root first.
     pub taxa: Vec<Taxon>,
     /// Number of structures.
@@ -96,6 +86,8 @@ pub struct Detail {
     pub name: String,
     /// Wikidata identifier.
     pub wikidata: String,
+    /// Class lineage after Dewick, such as `alkaloids > purine alkaloids`, empty without a class.
+    pub class: String,
     /// Carbon count of each pathway, such as `shikimate:9;acetate:6`.
     pub pathways: String,
     /// Number of units of each block, such as `C6C3:1;C2:3`.
@@ -127,6 +119,9 @@ pub enum AtlasError {
     /// A taxon points outside the pair file or names a parent that does not precede it.
     #[error("taxon {0} does not fit the pair file or the tree")]
     Taxon(usize),
+    /// A node of the biosynthetic hierarchy reaches outside its parent or names a parent that does not precede it.
+    #[error("origin {0} does not fit the structures or the hierarchy")]
+    Origin(usize),
 }
 
 /// Distinct structures of one taxon and the pathway shares summed over them.
@@ -147,6 +142,8 @@ pub struct Atlas {
     pairs: Vec<usize>,
     shares: Vec<u8>,
     children: Vec<Vec<usize>>,
+    top_origins: Vec<usize>,
+    origin_children: Vec<Vec<usize>>,
 }
 
 impl Atlas {
@@ -192,12 +189,39 @@ impl Atlas {
                 _ => return Err(AtlasError::Taxon(position)),
             }
         }
+        let mut top_origins = Vec::new();
+        let mut origin_children = vec![Vec::new(); index.origins.len()];
+        for (position, origin) in index.origins.iter().enumerate() {
+            let range = &origin.structures;
+            if range.start > range.end || range.end > index.structure_count {
+                return Err(AtlasError::Origin(position));
+            }
+            match origin.parent {
+                None => top_origins.push(position),
+                Some(parent) if parent < position => {
+                    let outer = &index.origins[parent].structures;
+                    if range.start < outer.start || range.end > outer.end {
+                        return Err(AtlasError::Origin(position));
+                    }
+                    origin_children[parent].push(position);
+                }
+                Some(_) => return Err(AtlasError::Origin(position)),
+            }
+        }
         Ok(Self {
             index,
             pairs,
             shares,
             children,
+            top_origins,
+            origin_children,
         })
+    }
+
+    /// Positions of the nodes directly below `origin`, or of the top nodes without one.
+    #[must_use]
+    pub fn origin_children(&self, origin: Option<usize>) -> &[usize] {
+        origin.map_or(&self.top_origins, |origin| &self.origin_children[origin])
     }
 
     /// The hierarchies of the atlas.
@@ -225,6 +249,14 @@ impl Atlas {
         lineage
     }
 
+    /// Summary of the distinct structures of one taxon, counting only structures inside `filter`.
+    #[must_use]
+    pub fn taxon_summary(&self, taxon: usize, filter: Option<&Range<usize>>) -> TaxonSummary {
+        let filter = self.summary_filter(filter);
+        let mut last_seen_by = vec![usize::MAX; filter.len()];
+        self.summarize(taxon, &filter, &mut last_seen_by)
+    }
+
     /// Summaries of the taxa directly below `parent`, counting only structures inside `filter`.
     ///
     /// Taxa without any counted structure are left out, and the rest come largest first.
@@ -234,31 +266,15 @@ impl Atlas {
         parent: usize,
         filter: Option<&Range<usize>>,
     ) -> Vec<TaxonSummary> {
-        let mut last_seen_by = vec![usize::MAX; self.index.structure_count];
+        if self.children[parent].is_empty() {
+            return Vec::new();
+        }
+        let filter = self.summary_filter(filter);
+        let mut last_seen_by = vec![usize::MAX; filter.len()];
         let mut summaries: Vec<TaxonSummary> = self.children[parent]
             .iter()
-            .filter_map(|&taxon| {
-                let mut summary = TaxonSummary {
-                    taxon,
-                    structures: 0,
-                    shares: [0; PATHWAY_COUNT],
-                };
-                for &structure in &self.pairs[self.index.taxa[taxon].pairs.clone()] {
-                    if filter.is_some_and(|range| !range.contains(&structure))
-                        || last_seen_by[structure] == taxon
-                    {
-                        continue;
-                    }
-                    last_seen_by[structure] = taxon;
-                    summary.structures += 1;
-                    let record =
-                        &self.shares[structure * PATHWAY_COUNT..(structure + 1) * PATHWAY_COUNT];
-                    for (sum, &share) in summary.shares.iter_mut().zip(record) {
-                        *sum += usize::from(share);
-                    }
-                }
-                (summary.structures > 0).then_some(summary)
-            })
+            .map(|&taxon| self.summarize(taxon, &filter, &mut last_seen_by))
+            .filter(|summary| summary.structures > 0)
             .collect();
         summaries.sort_by(|left, right| {
             right.structures.cmp(&left.structures).then_with(|| {
@@ -270,26 +286,65 @@ impl Atlas {
         summaries
     }
 
-    /// Number of distinct structures of each formula found in `taxon`, or in the whole atlas without one.
+    fn summary_filter(&self, filter: Option<&Range<usize>>) -> Range<usize> {
+        let count = self.index.structure_count;
+        filter.map_or(0..count, |range| range.start..range.end.min(count))
+    }
+
+    fn summarize(
+        &self,
+        taxon: usize,
+        filter: &Range<usize>,
+        last_seen_by: &mut [usize],
+    ) -> TaxonSummary {
+        let mut summary = TaxonSummary {
+            taxon,
+            structures: 0,
+            shares: [0; PATHWAY_COUNT],
+        };
+        for &structure in &self.pairs[self.index.taxa[taxon].pairs.clone()] {
+            if !filter.contains(&structure) {
+                continue;
+            }
+            let seen_by = &mut last_seen_by[structure - filter.start];
+            if *seen_by == taxon {
+                continue;
+            }
+            *seen_by = taxon;
+            summary.structures += 1;
+            let record = &self.shares[structure * PATHWAY_COUNT..(structure + 1) * PATHWAY_COUNT];
+            for (sum, &share) in summary.shares.iter_mut().zip(record) {
+                *sum += usize::from(share);
+            }
+        }
+        summary
+    }
+
+    /// Number of distinct structures of each node of the biosynthetic hierarchy found in `taxon`,
+    /// or in the whole atlas without one.
     #[must_use]
-    pub fn formula_counts(&self, taxon: Option<usize>) -> Vec<usize> {
+    pub fn origin_counts(&self, taxon: Option<usize>) -> Vec<usize> {
         let Some(taxon) = taxon else {
             return self
                 .index
-                .formulas
+                .origins
                 .iter()
-                .map(|formula| formula.structures.len())
+                .map(|origin| origin.structures.len())
                 .collect();
         };
         let found = self.found_in(taxon);
+        let mut found_before = Vec::with_capacity(found.len() + 1);
+        found_before.push(0_usize);
+        let mut running = 0;
+        for &is_found in &found {
+            running += usize::from(is_found);
+            found_before.push(running);
+        }
         self.index
-            .formulas
+            .origins
             .iter()
-            .map(|formula| {
-                found[formula.structures.clone()]
-                    .iter()
-                    .filter(|&&is_found| is_found)
-                    .count()
+            .map(|origin| {
+                found_before[origin.structures.end] - found_before[origin.structures.start]
             })
             .collect()
     }
@@ -314,5 +369,57 @@ impl Atlas {
             found[structure] = true;
         }
         found
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Atlas, Index, PATHWAY_COUNT, Source, Taxon};
+
+    #[test]
+    fn taxon_summary_counts_distinct_structures_and_sums_only_the_filtered_shares() {
+        let index = Index {
+            source: Source {
+                title: String::new(),
+                doi: String::new(),
+                licence: String::new(),
+                pairs: 4,
+                organisms: 2,
+            },
+            pathways: Vec::new(),
+            origins: Vec::new(),
+            taxa: vec![Taxon {
+                name: "Life".to_owned(),
+                rank: "root".to_owned(),
+                parent: None,
+                pairs: 0..4,
+                wikidata: None,
+            }],
+            structure_count: 3,
+            chunk_size: 3,
+        };
+        let pairs: Vec<_> = [0_u32, 1, 0, 2]
+            .into_iter()
+            .flat_map(u32::to_le_bytes)
+            .collect();
+        let mut shares = vec![0; 3 * PATHWAY_COUNT];
+        shares[0] = 20;
+        shares[PATHWAY_COUNT] = 30;
+        shares[2 * PATHWAY_COUNT] = 10;
+        shares[2 * PATHWAY_COUNT + 1] = 14;
+        let atlas = Atlas::new(index, &pairs, shares).expect("atlas fixture fits together");
+
+        let total = atlas.taxon_summary(0, None);
+        assert_eq!(
+            (total.structures, total.shares[0], total.shares[1]),
+            (3, 60, 14)
+        );
+        let filtered = atlas.taxon_summary(0, Some(&(1..3)));
+        assert_eq!(
+            (filtered.structures, filtered.shares[0], filtered.shares[1]),
+            (2, 40, 14)
+        );
+        let empty = atlas.taxon_summary(0, Some(&(1..1)));
+        assert_eq!((empty.structures, empty.shares), (0, [0; PATHWAY_COUNT]));
     }
 }

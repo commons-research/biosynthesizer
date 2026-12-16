@@ -4,7 +4,10 @@ mod atlas;
 mod bar;
 mod batch;
 mod classify;
+mod dendrogram;
 mod download;
+mod radial;
+mod structure;
 
 use std::rc::Rc;
 
@@ -35,7 +38,7 @@ fn App() -> Element {
             p {
                 "Attributes each carbon atom of a natural product to a biosynthetic building block of Dewick's "
                 em { "Medicinal Natural Products" }
-                " and sums the carbons each pathway supplies."
+                ", sums the carbons each pathway supplies and names the class the book files the compound under."
             }
         }
         main {

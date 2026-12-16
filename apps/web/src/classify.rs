@@ -10,6 +10,7 @@ use crate::{
     bar::{Legend, Segment, ShareBar, pathway_class},
     batch::{Row, attribute_entry, parse_entries, results_table},
     download::save_table,
+    structure::StructureDrawing,
 };
 
 const CHUNK_ROWS: usize = 100;
@@ -177,6 +178,7 @@ pub(crate) fn Classifier() -> Element {
                         tr {
                             th { "Name" }
                             th { "SMILES" }
+                            th { "Class" }
                             th { "Pathways" }
                             th { "Carbons per pathway" }
                             th { "Blocks" }
@@ -192,6 +194,9 @@ pub(crate) fn Classifier() -> Element {
                                 td { class: "smiles", "{row.entry.smiles}" }
                                 match row.outcome {
                                     Ok(summary) => rsx! {
+                                        td { title: "{summary.class}",
+                                            {summary.class.rsplit(" > ").next().unwrap_or_default().to_owned()}
+                                        }
                                         td {
                                             PathwayBar { shares: summary.shares, carbon_count: summary.carbon_count }
                                         }
@@ -199,7 +204,7 @@ pub(crate) fn Classifier() -> Element {
                                         td { "{summary.blocks}" }
                                     },
                                     Err(error) => rsx! {
-                                        td { class: "notice", colspan: "3", {error} }
+                                        td { class: "notice", colspan: "4", {error} }
                                     },
                                 }
                             }
@@ -243,7 +248,8 @@ fn Detail(smiles: String) -> Element {
     rsx! {
         section { class: "card",
             h2 { "Structure" }
-            p { class: "smiles", {smiles} }
+            p { class: "smiles", {smiles.clone()} }
+            StructureDrawing { smiles }
             Legend {}
             PathwayBar { shares: shares.clone(), carbon_count }
             table { class: "results",

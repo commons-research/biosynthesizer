@@ -261,6 +261,7 @@ version = "0.1.0"
 dependencies = [
  "biosynthesizer",
  "biosynthesizer-atlas",
+ "biosynthesizer-depict",
  "dioxus",
  "gloo-net 0.8.0",
  "gloo-timers",

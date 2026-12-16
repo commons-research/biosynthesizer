@@ -65,11 +65,10 @@ fn run(arguments: Arguments) -> Result<(), CliError> {
     write(&built, &arguments.output)?;
     let index = &built.index;
     eprintln!(
-        "{} rows, {} structures in {} pathway sets and {} formulas, {} taxa, {} pairs",
+        "{} rows, {} structures in {} nodes of the biosynthetic hierarchy, {} taxa, {} pairs",
         records.len(),
         index.structure_count,
-        index.sets.len(),
-        index.formulas.len(),
+        index.origins.len(),
         index.taxa.len(),
         index.source.pairs
     );

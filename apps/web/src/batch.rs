@@ -14,6 +14,8 @@ pub(crate) struct Entry {
 pub(crate) struct Summary {
     pub(crate) shares: Vec<PathwayShare>,
     pub(crate) carbon_count: usize,
+    /// Class lineage after Dewick, empty without a class.
+    pub(crate) class: String,
     pub(crate) pathways: String,
     pub(crate) blocks: String,
     pub(crate) coverage: f64,
@@ -85,6 +87,7 @@ pub(crate) fn attribute_entry(attributor: &Attributor, entry: Entry) -> Row {
         .map(|attribution| Summary {
             shares: attribution.pathways(),
             carbon_count: attribution.carbon_count(),
+            class: attribution.class_summary(),
             pathways: attribution.pathway_summary(),
             blocks: attribution.block_summary(),
             coverage: attribution.coverage(),
@@ -95,15 +98,15 @@ pub(crate) fn attribute_entry(attributor: &Attributor, entry: Entry) -> Row {
 
 /// Renders the rows as a tab separated table with a header line.
 pub(crate) fn results_table(rows: &[Row]) -> String {
-    let mut table = String::from("smiles\tname\tpathways\tblocks\tcoverage\terror\n");
+    let mut table = String::from("smiles\tname\tclass\tpathways\tblocks\tcoverage\terror\n");
     for row in rows {
         let name = row.entry.name.replace('\t', " ");
         let line = match &row.outcome {
             Ok(summary) => format!(
-                "{}\t{name}\t{}\t{}\t{:.3}\t\n",
-                row.entry.smiles, summary.pathways, summary.blocks, summary.coverage
+                "{}\t{name}\t{}\t{}\t{}\t{:.3}\t\n",
+                row.entry.smiles, summary.class, summary.pathways, summary.blocks, summary.coverage
             ),
-            Err(error) => format!("{}\t{name}\t\t\t\t{error}\n", row.entry.smiles),
+            Err(error) => format!("{}\t{name}\t\t\t\t\t{error}\n", row.entry.smiles),
         };
         table.push_str(&line);
     }
@@ -182,13 +185,16 @@ mod tests {
         ];
         let table = results_table(&rows);
         let lines: Vec<&str> = table.lines().collect();
-        assert_eq!(lines[0], "smiles\tname\tpathways\tblocks\tcoverage\terror");
+        assert_eq!(
+            lines[0],
+            "smiles\tname\tclass\tpathways\tblocks\tcoverage\terror"
+        );
         assert_eq!(
             lines[1],
-            "O=C1CC(c2ccc(O)cc2)Oc2cc(O)cc(O)c12\tnaringenin\tshikimate:9;acetate:6\tC6C3:1;C2:3\t1.000\t"
+            "O=C1CC(c2ccc(O)cc2)Oc2cc(O)cc(O)c12\tnaringenin\taromatic amino acids and phenylpropanoids > aromatic polyketides with a shikimate starter > flavonoids and stilbenes\tshikimate:9;acetate:6\tC6C3:1;C2:3\t1.000\t"
         );
         assert!(
-            lines[2].starts_with("C1CC\tbroken ring\t\t\t\tinvalid SMILES"),
+            lines[2].starts_with("C1CC\tbroken ring\t\t\t\t\tinvalid SMILES"),
             "{}",
             lines[2]
         );
