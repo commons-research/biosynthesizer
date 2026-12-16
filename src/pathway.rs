@@ -33,6 +33,20 @@ impl Pathway {
         Self::OneCarbon,
     ];
 
+    /// Position of the pathway in [`Self::ALL`].
+    #[must_use]
+    pub const fn index(self) -> usize {
+        match self {
+            Self::Acetate => 0,
+            Self::Shikimate => 1,
+            Self::Terpenoid => 2,
+            Self::AminoAcid => 3,
+            Self::Carbohydrate => 4,
+            Self::Nucleotide => 5,
+            Self::OneCarbon => 6,
+        }
+    }
+
     /// Lowercase name, accepted back by [`FromStr`].
     #[must_use]
     pub const fn name(self) -> &'static str {
@@ -73,6 +87,13 @@ mod tests {
     fn every_name_parses_back_to_its_pathway() {
         for pathway in Pathway::ALL {
             assert_eq!(pathway.to_string().parse::<Pathway>().ok(), Some(pathway));
+        }
+    }
+
+    #[test]
+    fn every_index_is_the_position_in_the_list() {
+        for (position, pathway) in Pathway::ALL.into_iter().enumerate() {
+            assert_eq!(pathway.index(), position);
         }
     }
 

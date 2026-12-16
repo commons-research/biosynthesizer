@@ -5,7 +5,8 @@ use smarts_rs::{AtomExpr, CompiledQuery, PreparedTarget, QueryMol};
 use smiles_rs::Smiles;
 
 use crate::{
-    BuildingBlock, Error, Pathway,
+    BuildingBlock, Class, Error, Pathway,
+    classification::Classifier,
     packing::largest_disjoint_subset,
     rules::{AnchorBonds, RULES, Rule, RuleKind},
 };
@@ -69,12 +70,30 @@ pub struct PathwayShare {
 /// Building blocks found in one structure.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Attribution {
+    class: Option<Class>,
     units: Vec<Unit>,
     carbon_atoms: Vec<usize>,
     unit_of_atom: Vec<Option<usize>>,
 }
 
 impl Attribution {
+    /// Class of the structure after Dewick, absent when no row of the class table holds.
+    #[must_use]
+    pub const fn class(&self) -> Option<Class> {
+        self.class
+    }
+
+    /// The class preceded by the wider classes it belongs to, written `alkaloids > ... > ergot alkaloids`.
+    ///
+    /// The text is empty for a structure without a class.
+    #[must_use]
+    pub fn class_summary(&self) -> String {
+        self.class.map_or_else(String::new, |class| {
+            let names: Vec<&str> = class.lineage().into_iter().map(Class::name).collect();
+            names.join(" > ")
+        })
+    }
+
     /// Units in the order the rules located them.
     #[must_use]
     pub fn units(&self) -> &[Unit] {
@@ -181,6 +200,7 @@ fn ratio(part: usize, whole: usize) -> f64 {
 /// Building an `Attributor` compiles the rule table, so one instance should serve many structures.
 pub struct Attributor {
     rules: Vec<CompiledRule>,
+    classifier: Classifier,
 }
 
 struct CompiledRule {
@@ -226,6 +246,7 @@ impl Attributor {
                     matcher: compile(rule),
                 })
                 .collect(),
+            classifier: Classifier::new(),
         }
     }
 
@@ -244,7 +265,10 @@ impl Attributor {
         for compiled in &self.rules {
             workspace.apply(compiled);
         }
-        Ok(workspace.finish())
+        let class = self
+            .classifier
+            .classify(&target, &workspace.units, &workspace.core_carbons());
+        Ok(workspace.finish(class))
     }
 }
 
@@ -359,8 +383,54 @@ impl<'a> Workspace<'a> {
         }
     }
 
-    fn finish(self) -> Attribution {
+    /// Carbons per pathway in the largest carbon skeleton, with sugar and one-carbon units set aside.
+    ///
+    /// A skeleton is a set of carbons joined by carbon to carbon bonds, so an ester, an amide or a
+    /// glycosidic bond separates two skeletons.
+    fn core_carbons(&self) -> [usize; Pathway::ALL.len()] {
+        let pathway_of =
+            |atom: usize| self.unit_of_atom[atom].map(|unit| self.units[unit].block.pathway());
+        let in_skeleton = |atom: usize| {
+            self.is_carbon[atom]
+                && !matches!(
+                    pathway_of(atom),
+                    Some(Pathway::Carbohydrate | Pathway::OneCarbon)
+                )
+        };
+        let mut visited = vec![false; self.is_carbon.len()];
+        let mut core = [0; Pathway::ALL.len()];
+        let mut core_size = 0;
+        for start in 0..self.is_carbon.len() {
+            if visited[start] || !in_skeleton(start) {
+                continue;
+            }
+            visited[start] = true;
+            let mut counts = [0; Pathway::ALL.len()];
+            let mut size = 0;
+            let mut pending = vec![start];
+            while let Some(atom) = pending.pop() {
+                size += 1;
+                if let Some(pathway) = pathway_of(atom) {
+                    counts[pathway.index()] += 1;
+                }
+                for &neighbor in &self.neighbors[atom] {
+                    if !visited[neighbor] && in_skeleton(neighbor) {
+                        visited[neighbor] = true;
+                        pending.push(neighbor);
+                    }
+                }
+            }
+            if size > core_size {
+                core_size = size;
+                core = counts;
+            }
+        }
+        core
+    }
+
+    fn finish(self, class: Option<Class>) -> Attribution {
         Attribution {
+            class,
             units: self.units,
             carbon_atoms: self
                 .is_carbon
