@@ -93,6 +93,10 @@ fn atlas() -> Atlas {
     );
     assert_eq!(built.details[0].wikidata, "Q1");
     assert_eq!(built.details[0].pathways, "shikimate:9;acetate:6");
+    assert_eq!(
+        built.details[4].class, "alkaloids > purine alkaloids",
+        "caffeine carries its class lineage"
+    );
     Atlas::new(built.index, &pair_bytes, built.shares).expect("built files fit together")
 }
 
@@ -111,38 +115,47 @@ fn taxon(atlas: &Atlas, name: &str) -> usize {
         .expect("taxon exists")
 }
 
+fn origin(atlas: &Atlas, label: &str) -> usize {
+    atlas
+        .index()
+        .origins
+        .iter()
+        .position(|origin| origin.label == label)
+        .expect("origin exists")
+}
+
 #[test]
-fn structures_are_grouped_by_skeleton_pathways_then_by_block_formula() {
+fn structures_are_grouped_by_class_lineage_then_by_block_formula() {
     let atlas = atlas();
     let index = atlas.index();
-    let sets: Vec<(&str, usize)> = index
-        .sets
+    let origins: Vec<(&str, Option<usize>, usize)> = index
+        .origins
         .iter()
-        .map(|set| (set.label.as_str(), set.structures.len()))
-        .collect();
-    assert_eq!(
-        sets,
-        [
-            ("acetate + shikimate", 2),
-            ("terpenoid", 2),
-            ("nucleotide", 1)
-        ]
-    );
-    let formulas: Vec<(&str, usize, usize)> = index
-        .formulas
-        .iter()
-        .map(|formula| {
+        .map(|origin| {
             (
-                formula.label.as_str(),
-                formula.set,
-                formula.structures.len(),
+                origin.label.as_str(),
+                origin.parent,
+                origin.structures.len(),
             )
         })
         .collect();
     assert_eq!(
-        formulas,
-        [("C6C3 + 3 × C2", 0, 2), ("2 × C5", 1, 2), ("purine", 2, 1)]
+        origins,
+        [
+            ("aromatic amino acids and phenylpropanoids", None, 2),
+            ("aromatic polyketides with a shikimate starter", Some(0), 2),
+            ("flavonoids and stilbenes", Some(1), 2),
+            ("C6C3 + 3 × C2", Some(2), 2),
+            ("terpenoids and steroids", None, 2),
+            ("monoterpenes", Some(4), 2),
+            ("2 × C5", Some(5), 2),
+            ("alkaloids", None, 1),
+            ("purine alkaloids", Some(7), 1),
+            ("purine", Some(8), 1),
+        ]
     );
+    assert_eq!(atlas.origin_children(None), [0, 4, 7]);
+    assert_eq!(atlas.origin_children(Some(4)), [5]);
     assert_eq!(index.structure_count, 5);
     assert_eq!((index.source.pairs, index.source.organisms), (6, 3));
 }
@@ -220,7 +233,9 @@ fn child_summaries_count_distinct_structures_largest_first() {
 #[test]
 fn a_biosynthetic_filter_drops_taxa_without_matching_structures() {
     let atlas = atlas();
-    let terpenoids = atlas.index().sets[1].structures.clone();
+    let terpenoids = atlas.index().origins[origin(&atlas, "terpenoids and steroids")]
+        .structures
+        .clone();
     let summaries = atlas.child_summaries(0, Some(&terpenoids));
     assert_eq!(summaries.len(), 1);
     assert_eq!(
@@ -233,19 +248,21 @@ fn a_biosynthetic_filter_drops_taxa_without_matching_structures() {
 }
 
 #[test]
-fn a_taxon_filter_recounts_every_formula() {
+fn a_taxon_filter_recounts_every_origin() {
     let atlas = atlas();
-    assert_eq!(atlas.formula_counts(None), [2, 2, 1]);
+    assert_eq!(atlas.origin_counts(None), [2, 2, 2, 2, 2, 2, 2, 1, 1, 1]);
     assert_eq!(
-        atlas.formula_counts(Some(taxon(&atlas, "Citrus"))),
-        [1, 1, 0]
+        atlas.origin_counts(Some(taxon(&atlas, "Citrus"))),
+        [1, 1, 1, 1, 1, 1, 1, 0, 0, 0]
     );
 }
 
 #[test]
 fn structures_are_listed_under_both_filters() {
     let atlas = atlas();
-    let flavonoids = atlas.index().formulas[0].structures.clone();
+    let flavonoids = atlas.index().origins[origin(&atlas, "flavonoids and stilbenes")]
+        .structures
+        .clone();
     assert_eq!(
         atlas.structures(Some(taxon(&atlas, "Mentha")), Some(&flavonoids)),
         [1]
