@@ -133,6 +133,10 @@ pub(crate) const CLASS_RULES: &[ClassRule] = &[
             Marker(ERGOLINE_TRICYCLE),
         ],
     ),
+    rule(
+        Class::PolyketideAminoAcidHybrids,
+        &[Rule("hybrid-polyketide-chain")],
+    ),
     rule(Class::PeptideChains, &[Marker(PEPTIDE_BOND)]),
     rule(Class::PurineAlkaloids, &[Units(Purine, 1), NoUnit(Sugar)]),
     rule(

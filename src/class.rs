@@ -1,4 +1,4 @@
-//! Compound classes after the chapters and sections of Dewick (2009).
+//! Compound classes after the chapters and sections of Dewick (2009), with the classes the book lacks.
 
 use core::{fmt, str::FromStr};
 
@@ -9,7 +9,8 @@ macro_rules! classes {
         /// Class of natural products, named after a chapter or a section of Dewick (2009).
         ///
         /// A class says where Dewick files a compound. The carbon origin of the compound is told by
-        /// [`Pathway`](crate::Pathway), and one class may draw on several pathways.
+        /// [`Pathway`](crate::Pathway), and one class may draw on several pathways. A family the
+        /// book has no section for is a class of its own under the chapter of its skeleton.
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub enum Class {
             $(
@@ -38,7 +39,7 @@ macro_rules! classes {
                 }
             }
 
-            /// Chapter and pages of Dewick (2009) that treat the class.
+            /// Chapter and pages of Dewick (2009) that treat the class, or the reviews that define a class the book lacks.
             #[must_use]
             pub const fn reference(self) -> &'static str {
                 match self {
@@ -56,6 +57,7 @@ classes! {
     Macrolides: "macrolides", Some(Self::FattyAcidsAndPolyketides), "Dewick 2009, ch. 3, p. 68-90";
     LinearPolyketidesAndPolyethers: "linear polyketides and polyethers", Some(Self::FattyAcidsAndPolyketides), "Dewick 2009, ch. 3, p. 90-96";
     AromaticPolyketides: "aromatic polyketides", Some(Self::FattyAcidsAndPolyketides), "Dewick 2009, ch. 3, p. 96-131";
+    PolyketideAminoAcidHybrids: "polyketide-amino acid hybrids", Some(Self::FattyAcidsAndPolyketides), "Boettger and Hertweck 2013, ChemBioChem 14, 28; Fisch 2013, RSC Adv. 3, 18228";
 
     Shikimates: "aromatic amino acids and phenylpropanoids", None, "Dewick 2009, ch. 4, p. 137-184";
     AromaticAminoAcids: "aromatic amino acids", Some(Self::Shikimates), "Dewick 2009, ch. 4, p. 137-148";
