@@ -208,6 +208,10 @@ pub(crate) const CLASS_RULES: &[ClassRule] = &[
     rule(Class::PyrrolidineAndTropaneAlkaloids, &[Units(C4N, 1)]),
     rule(Class::QuinolizidineAlkaloids, &[Rule("quinolizidine")]),
     rule(
+        Class::QuinolizidineAlkaloids,
+        &[Rule("pyridone-quinolizidine")],
+    ),
+    rule(
         Class::IndolizidineAlkaloids,
         &[Marker(INDOLIZIDINE), NoMarker(AROMATIC)],
     ),
