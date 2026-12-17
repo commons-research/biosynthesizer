@@ -39,11 +39,13 @@ pub struct Source {
 
 /// One node of the biosynthetic hierarchy.
 ///
-/// The upper levels are the classes of Dewick, from the chapter down, and the lowest level
-/// groups the structures of a class whose skeleton is made of the same building blocks.
+/// From the top, the levels are the pathways that supply the core skeleton of a structure, the
+/// building blocks of that skeleton, the number of units of each, and the partners that hang on
+/// the core through esters or ethers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Origin {
-    /// Class name, or building blocks with their counts such as `C6C3 + 3 × C2`.
+    /// Pathways such as `acetate + shikimate`, blocks such as `C6C3 + C2`, their numbers such as
+    /// `C6C3 + 3 × C2`, or partners such as `partners C2, C6C1`.
     pub label: String,
     /// Position of the wider node in [`Index::origins`], absent for a top node.
     pub parent: Option<usize>,

@@ -132,8 +132,95 @@ fn origin(atlas: &Atlas, label: &str) -> usize {
         .expect("origin exists")
 }
 
+/// Labels of the nodes that hold the structure named `name`, widest first.
+fn lineage<'a>(built: &'a Built, name: &str) -> Vec<&'a str> {
+    let structure = built
+        .details
+        .iter()
+        .position(|detail| detail.name == name)
+        .expect("the structure is in the atlas");
+    built
+        .index
+        .origins
+        .iter()
+        .filter(|origin| origin.structures.contains(&structure))
+        .map(|origin| origin.label.as_str())
+        .collect()
+}
+
 #[test]
-fn structures_are_grouped_by_class_lineage_then_by_block_formula() {
+fn a_structure_is_filed_by_its_core_skeleton_and_then_by_its_partners() {
+    let mint = ("Q156037", "Mentha piperita");
+    let structures = [
+        (
+            "cholesteryl acetate",
+            "CC(C)CCCC(C)C1CCC2C3CC=C4CC(OC(C)=O)CCC4(C)C3CCC12C",
+        ),
+        (
+            "acetyl cinnamoyl bornanediol",
+            "CC1(C)C2CC(OC(C)=O)C1(C)C(C2)OC(=O)C=Cc1ccccc1",
+        ),
+        (
+            "diacetyl bornanediol",
+            "CC1(C)C2CC(OC(C)=O)C1(C)C(C2)OC(C)=O",
+        ),
+        ("capsaicin", "COc1cc(CNC(=O)CCCC/C=C/C(C)C)ccc1O"),
+        ("glucose", "OCC1OC(O)C(O)C(O)C1O"),
+        ("methyl glucoside", "COC1OC(CO)C(O)C(O)C1O"),
+        ("water", "O"),
+        ("scribble", "not a structure"),
+    ];
+    let records: Vec<Record> = structures
+        .into_iter()
+        .zip(1..)
+        .map(|((name, smiles), structure)| record(structure, smiles, name, mint, MINT))
+        .collect();
+    let provenance = Provenance {
+        title: "eight rows".to_owned(),
+        link: "https://example.org/eight-rows".to_owned(),
+        licence: "CC0".to_owned(),
+    };
+    let built = build(&records, provenance, 4);
+    assert_eq!(
+        lineage(&built, "cholesteryl acetate"),
+        ["terpenoid", "C5", "6 × C5", "partners C2"]
+    );
+    assert_eq!(
+        lineage(&built, "acetyl cinnamoyl bornanediol"),
+        ["terpenoid", "C5", "2 × C5", "partners C2, C6C3"]
+    );
+    assert_eq!(
+        lineage(&built, "diacetyl bornanediol"),
+        ["terpenoid", "C5", "2 × C5", "partners C2"]
+    );
+    assert_eq!(
+        lineage(&built, "capsaicin"),
+        [
+            "acetate + shikimate",
+            "C6C1 + C2",
+            "C6C1 + 5 × C2",
+            "no partner"
+        ]
+    );
+    assert_eq!(
+        lineage(&built, "glucose"),
+        ["carbohydrate", "sugar", "sugar", "no partner"]
+    );
+    assert_eq!(
+        lineage(&built, "methyl glucoside"),
+        [
+            "carbohydrate + one-carbon",
+            "sugar + C1",
+            "sugar + C1",
+            "no partner"
+        ]
+    );
+    assert_eq!(lineage(&built, "water"), ["no building block"]);
+    assert_eq!(lineage(&built, "scribble"), ["unreadable structure"]);
+}
+
+#[test]
+fn structures_are_grouped_by_the_pathways_the_blocks_and_the_formula_of_their_core() {
     let atlas = atlas();
     let index = atlas.index();
     let origins: Vec<(&str, Option<usize>, usize)> = index
@@ -150,19 +237,21 @@ fn structures_are_grouped_by_class_lineage_then_by_block_formula() {
     assert_eq!(
         origins,
         [
-            ("aromatic amino acids and phenylpropanoids", None, 2),
-            ("aromatic polyketides with a shikimate starter", Some(0), 2),
-            ("flavonoids and stilbenes", Some(1), 2),
-            ("C6C3 + 3 × C2", Some(2), 2),
-            ("terpenoids and steroids", None, 2),
-            ("monoterpenes", Some(4), 2),
+            ("acetate + shikimate", None, 2),
+            ("C6C3 + C2", Some(0), 2),
+            ("C6C3 + 3 × C2", Some(1), 2),
+            ("no partner", Some(2), 2),
+            ("terpenoid", None, 2),
+            ("C5", Some(4), 2),
             ("2 × C5", Some(5), 2),
-            ("alkaloids", None, 1),
-            ("purine alkaloids", Some(7), 1),
+            ("no partner", Some(6), 2),
+            ("nucleotide", None, 1),
             ("purine", Some(8), 1),
+            ("purine", Some(9), 1),
+            ("no partner", Some(10), 1),
         ]
     );
-    assert_eq!(atlas.origin_children(None), [0, 4, 7]);
+    assert_eq!(atlas.origin_children(None), [0, 4, 8]);
     assert_eq!(atlas.origin_children(Some(4)), [5]);
     assert_eq!(index.structure_count, 5);
     assert_eq!((index.source.pairs, index.source.organisms), (6, 3));
@@ -241,7 +330,7 @@ fn child_summaries_count_distinct_structures_largest_first() {
 #[test]
 fn a_biosynthetic_filter_drops_taxa_without_matching_structures() {
     let atlas = atlas();
-    let terpenoids = atlas.index().origins[origin(&atlas, "terpenoids and steroids")]
+    let terpenoids = atlas.index().origins[origin(&atlas, "terpenoid")]
         .structures
         .clone();
     let summaries = atlas.child_summaries(0, Some(&terpenoids));
@@ -258,10 +347,13 @@ fn a_biosynthetic_filter_drops_taxa_without_matching_structures() {
 #[test]
 fn a_taxon_filter_recounts_every_origin() {
     let atlas = atlas();
-    assert_eq!(atlas.origin_counts(None), [2, 2, 2, 2, 2, 2, 2, 1, 1, 1]);
+    assert_eq!(
+        atlas.origin_counts(None),
+        [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1]
+    );
     assert_eq!(
         atlas.origin_counts(Some(taxon(&atlas, "Citrus"))),
-        [1, 1, 1, 1, 1, 1, 1, 0, 0, 0]
+        [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]
     );
 }
 
@@ -303,7 +395,7 @@ fn the_organisms_of_a_structure_are_the_organisms_it_was_reported_in_in_taxonomi
 #[test]
 fn structures_are_listed_under_both_filters() {
     let atlas = atlas();
-    let flavonoids = atlas.index().origins[origin(&atlas, "flavonoids and stilbenes")]
+    let flavonoids = atlas.index().origins[origin(&atlas, "C6C3 + 3 × C2")]
         .structures
         .clone();
     assert_eq!(

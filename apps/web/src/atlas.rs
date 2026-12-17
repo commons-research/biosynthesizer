@@ -333,7 +333,7 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
                             view.origin.set(None);
                             view.page.set(0);
                         },
-                        "Class {label} ✕"
+                        "Origin {label} ✕"
                     }
                 }
             }
@@ -341,9 +341,9 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
         Dendrogram {}
         div { class: "atlas",
             section { class: "card",
-                h2 { "Biosynthetic class" }
+                h2 { "Biosynthetic origin" }
                 p { class: "hint",
-                    "Classes after the chapters and sections of Dewick, then the building blocks of the skeleton. Methyl and sugar units are left out."
+                    "The pathways that supply the core skeleton, then its building blocks, their numbers and the partners that hang on it through esters or ethers. Methyl and sugar units are left out."
                 }
                 div { class: "tree",
                     OriginChildren { parent: None, depth: 0 }
