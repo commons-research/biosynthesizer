@@ -100,6 +100,7 @@ textarea {
 }
 
 button,
+a.button,
 label.file {
   font: inherit;
   padding: 0.35rem 0.9rem;
@@ -426,6 +427,94 @@ input[type="search"] {
 
 .halo.one-carbon {
   color: var(--one-carbon);
+}
+
+.halo.other {
+  color: var(--unassigned);
+}
+
+.catalogue {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.catalogue .card {
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 900px) {
+  .catalogue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rule-rows {
+  max-height: 44rem;
+  overflow-y: auto;
+}
+
+.rule-table tbody tr {
+  cursor: pointer;
+}
+
+.rule-table .rule-name,
+.rule-table .hint {
+  display: block;
+}
+
+.rule-table .rule-name {
+  font-weight: 650;
+}
+
+.card a {
+  color: var(--accent);
+}
+
+a.button {
+  display: inline-block;
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.rule-card h3 {
+  margin: 1rem 0 0.2rem;
+  font-size: 1rem;
+}
+
+.rule-card p {
+  margin: 0.3rem 0;
+}
+
+.rule-card .smiles {
+  font: 13px/1.4 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+code.smarts {
+  display: block;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font: 13px/1.4 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.6rem;
+  white-space: nowrap;
+}
+
+.block-card p {
+  margin: 0;
+}
+
+.block-card .thumbnail {
+  height: 7rem;
 }
 
 .gallery {

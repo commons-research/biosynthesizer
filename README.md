@@ -48,6 +48,8 @@ cargo run --release -p biosynthesizer-atlas --features build -- build --input lo
 
 The public page is built from one such table, pinned by its SHA-256 in `.github/workflows/pages.yml` and kept as a release asset of this repository. A table with the columns of a LOTUS frozen metadata file from Zenodo is read as well.
 
+The third tab of the page shows the building blocks and the rules in the order they run, each rule with what it recognises, the atoms it takes on an example and its source. `biosynthesizer::rules()` gives the same table to a program. To propose a change, use "Propose a change" on a rule or open a [rule proposal](https://github.com/commons-research/biosynthesizer/issues/new?template=rule-proposal.yml) with a structure, the carbons it should report per pathway and a source. Dewick (2009) is the default reference, and a proposal may depart from it when primary literature supports it.
+
 `tests/cases.tsv` holds structures with carbon counts from the literature. `tests/classes.tsv` holds compounds that Dewick names inside a section, with the structure PubChem gives for the name, and the section is the expected class. Its rows marked `miss` are known disagreements.
 
 An aromatic ring that no template recognises is attributed to acetate, and reduced polyketides with methyl branches can lose carbons to the terpenoid rule. Terpene size classes follow the carbon count of the skeleton, so a degraded terpenoid is filed with the smaller class.

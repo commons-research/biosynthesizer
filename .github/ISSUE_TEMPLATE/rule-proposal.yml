@@ -1,0 +1,82 @@
+name: Rule or building block proposal
+description: Report a wrong attribution, or propose a new or changed rule or building block.
+title: "Rule proposal: "
+labels: ["rule proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The building blocks and the rules are shown at <https://commons-research.github.io/biosynthesizer/#rules>.
+
+        Dewick, *Medicinal Natural Products*, 3rd edition (2009) is the default reference. A proposal may depart from it when primary literature supports it.
+
+        You do not need to write a pattern. A structure, what it should report and a source are enough.
+  - type: input
+    id: subject
+    attributes:
+      label: Rule or building block
+      description: Its name as the page shows it, for example `secologanin-unit` or `C6C3`. Leave empty for a new one.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of proposal
+      options:
+        - A structure gets a wrong attribution
+        - A rule takes atoms it should not take
+        - A rule misses a structure it should cover
+        - New rule
+        - New or changed building block
+        - Order of the rules
+    validations:
+      required: true
+  - type: textarea
+    id: structure
+    attributes:
+      label: Structure
+      description: One structure per line, as SMILES followed by its name and, where you have one, its Wikidata, PubChem or LOTUS identifier.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: reported
+    attributes:
+      label: What the page reports
+      description: Class, carbons per pathway and units, as the "Attribute structures" tab shows them.
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should report
+      description: Carbons per pathway, for example `terpenoid=10;carbohydrate=6;one-carbon=1`. Where you can, say which atoms belong to which building block.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: The DOI of the paper, or the chapter and page of Dewick (2009).
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Kind of evidence
+      options:
+        - Labelling experiment
+        - Characterised enzyme or gene cluster
+        - Biogenetic proposal
+        - Textbook or review
+    validations:
+      required: true
+  - type: textarea
+    id: pattern
+    attributes:
+      label: Proposed SMARTS pattern
+      description: Optional.
+      render: text
+  - type: textarea
+    id: unchanged
+    attributes:
+      label: Structures that must keep their attribution
+      description: Optional. One structure per line, as SMILES followed by its name.
+      render: text

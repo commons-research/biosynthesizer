@@ -2,20 +2,24 @@
 
 use std::rc::Rc;
 
-use biosynthesizer::{Attribution, Attributor, Class};
-use biosynthesizer_depict::{DepictError, HighlightGroup, depict_molecule, render_svg};
+use biosynthesizer::{Attribution, Attributor, BuildingBlock, Class, Unit};
+use biosynthesizer_depict::{DepictError, HighlightGroup, depict, depict_molecule, render_svg};
 use dioxus::prelude::*;
 
 use crate::bar::pathway_class;
 
-/// Draws `attribution` over the molecule it attributes, or says why it cannot.
-fn drawing(attribution: &Attribution) -> Result<String, DepictError> {
+/// Style class that shades a unit in the colour of its pathway.
+fn pathway_shade(unit: &Unit) -> String {
+    pathway_class(unit.block().pathway().name())
+}
+
+/// Draws `attribution` over the molecule it attributes, each unit shaded in the style class `shade` gives it, or says why it cannot.
+fn drawing(
+    attribution: &Attribution,
+    shade: impl Fn(&Unit) -> String,
+) -> Result<String, DepictError> {
     let depiction = depict_molecule(attribution.molecule())?;
-    let classes: Vec<String> = attribution
-        .units()
-        .iter()
-        .map(|unit| pathway_class(unit.block().pathway().name()))
-        .collect();
+    let classes: Vec<String> = attribution.units().iter().map(shade).collect();
     let groups: Vec<HighlightGroup<'_>> = attribution
         .units()
         .iter()
@@ -36,13 +40,71 @@ pub(crate) fn StructureThumbnail(smiles: String) -> Element {
     let svg = attributor
         .attribute(&smiles)
         .map_err(|error| error.to_string())
-        .and_then(|attribution| drawing(&attribution).map_err(|error| error.to_string()));
+        .and_then(|attribution| {
+            drawing(&attribution, pathway_shade).map_err(|error| error.to_string())
+        });
     match svg {
         Ok(svg) => rsx! {
             div { class: "structure-drawing thumbnail", dangerous_inner_html: svg }
         },
         Err(error) => rsx! {
             p { class: "notice thumbnail", title: error, "No drawing" }
+        },
+    }
+}
+
+/// The structure with the units `rule` located shaded in the colour of their pathway and every other unit in grey.
+#[component]
+pub(crate) fn RuleDrawing(smiles: &'static str, rule: &'static str, thumbnail: bool) -> Element {
+    let attributor = use_context::<Rc<Attributor>>();
+    let svg = attributor
+        .attribute(smiles)
+        .map_err(|error| error.to_string())
+        .and_then(|attribution| {
+            drawing(&attribution, |unit| {
+                if unit.rule() == rule {
+                    pathway_shade(unit)
+                } else {
+                    "other".to_owned()
+                }
+            })
+            .map_err(|error| error.to_string())
+        });
+    match svg {
+        Ok(svg) => rsx! {
+            div {
+                class: "structure-drawing",
+                class: if thumbnail { "thumbnail" },
+                dangerous_inner_html: svg,
+            }
+        },
+        Err(error) => rsx! {
+            p { class: "notice", title: error, "No drawing" }
+        },
+    }
+}
+
+/// The bare skeleton of a building block, shaded in the colour of its pathway.
+#[component]
+pub(crate) fn BlockDrawing(block: BuildingBlock) -> Element {
+    match depict(block.skeleton()) {
+        Ok(depiction) => {
+            let atoms: Vec<usize> = (0..depiction.atoms().len()).collect();
+            let class = pathway_class(block.pathway().name());
+            let svg = render_svg(
+                &depiction,
+                &[HighlightGroup {
+                    atoms: &atoms,
+                    class: &class,
+                    label: None,
+                }],
+            );
+            rsx! {
+                div { class: "structure-drawing thumbnail", dangerous_inner_html: svg }
+            }
+        }
+        Err(error) => rsx! {
+            p { class: "notice thumbnail", title: "{error}", "No drawing" }
         },
     }
 }
@@ -61,7 +123,7 @@ pub(crate) fn StructureDrawing(smiles: String) -> Element {
     let reference = attribution.class().map(Class::reference);
     rsx! {
         div { class: "structure",
-            match drawing(&attribution) {
+            match drawing(&attribution, pathway_shade) {
                 Ok(svg) => rsx! {
                     div { class: "structure-drawing", dangerous_inner_html: svg }
                 },
