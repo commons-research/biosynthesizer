@@ -40,26 +40,39 @@ jobs:
           key: dioxus-cli-${{ runner.os }}-${{ env.DIOXUS_CLI_VERSION }}
       - if: steps.dioxus-cli.outputs.cache-hit != 'true'
         run: cargo install dioxus-cli --locked --version "$DIOXUS_CLI_VERSION"
+      # Compiled dependencies are kept between runs. The site itself is not.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            !target/dx
+          key: cargo-pages-${{ hashFiles('Cargo.lock') }}
       # A project site is served under the repository name.
       - run: dx build --platform web --release --package biosynthesizer-web --base-path "$REPOSITORY_NAME"
         env:
           REPOSITORY_NAME: ${{ github.event.repository.name }}
-      - id: lotus
+      # The atlas depends on the table, on the rules and on its builder, and is kept until one of them changes.
+      - id: atlas
         uses: actions/cache@v6
         with:
-          path: lotus
-          key: lotus-${{ env.LOTUS_SHA256 }}
-      - if: steps.lotus.outputs.cache-hit != 'true'
+          path: atlas
+          key: atlas-${{ env.LOTUS_SHA256 }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'src/**', 'crates/atlas/**', '.github/workflows/pages.yml') }}
+      - if: steps.atlas.outputs.cache-hit != 'true'
         run: gh release download "$LOTUS_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern "$LOTUS_FILE" --dir lotus
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: echo "$LOTUS_SHA256  lotus/$LOTUS_FILE" | sha256sum --check
-      - run: |
+      - if: steps.atlas.outputs.cache-hit != 'true'
+        run: echo "$LOTUS_SHA256  lotus/$LOTUS_FILE" | sha256sum --check
+      - if: steps.atlas.outputs.cache-hit != 'true'
+        run: |
           cargo run --release --locked --package biosynthesizer-atlas --features build -- build \
-            --input "lotus/$LOTUS_FILE" --output "$SITE/atlas" \
+            --input "lotus/$LOTUS_FILE" --output atlas \
             --title "LOTUS pairs in Wikidata on 2026-12-17, with lineages from Open Tree of Life" \
             --link "https://www.wikidata.org/wiki/Wikidata:WikiProject_Chemistry/Natural_products" \
-            --licence "CC0" --threads 4
+            --licence "CC0" --threads "$(nproc)"
+      - run: cp --recursive atlas "$SITE/atlas"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ env.SITE }}
