@@ -6,7 +6,7 @@
 
 Attributes the carbon atoms of a natural product to the biosynthetic building blocks of Dewick's *Medicinal Natural Products* (3rd edition, 2009), reports the pathways that supply them, and names the class Dewick files the compound under.
 
-The page at <https://commons-research.github.io/biosynthesizer/> attributes structures in the browser and explores LOTUS by class and by taxon.
+The page at <https://commons-research.github.io/biosynthesizer/> attributes structures in the browser and explores LOTUS by biosynthetic origin and by taxon.
 
 The crate is not published on crates.io yet.
 
@@ -39,7 +39,7 @@ cargo run --release --features cli -- table --input structures.tsv --smiles-colu
 
 `apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`. It draws each structure with its units shaded in the colour of their pathway. A structure of the results or of the atlas opens as a page of its own, whose address, such as `#smiles=CN1CCC%5BC%40H%5D1c1cccnc1&name=nicotine`, can be quoted in an issue. The page of a structure of the atlas lists the organisms it was reported in, with their lineages. `crates/depict` makes the drawing from the layout of `chematic-depict`.
 
-Its second tab explores LOTUS as a circular tree of life, a tree of Dewick classes and a taxonomy list. Selecting a node in one recounts the others. `crates/atlas` builds the files it reads from the [LOTUS](https://doi.org/10.7554/eLife.70780) structure-organism pairs in Wikidata (CC0). `pull.sh` asks the Wikidata endpoint of [QLever](https://qlever.dev/wikidata) the queries in `crates/atlas/queries` and fetches the Open Tree of Life lineage table of the [LOTUS exporter](https://github.com/Adafede/marimo), `assemble` joins them into one table, and `build` makes the atlas.
+Its second tab explores LOTUS as a circular tree of life, a tree of biosynthetic origins and a taxonomy list. An origin is the pathways that supply the core skeleton of a structure, then the building blocks of that skeleton, their numbers and the partners that hang on it. Selecting a node in one recounts the others. `crates/atlas` builds the files it reads from the [LOTUS](https://doi.org/10.7554/eLife.70780) structure-organism pairs in Wikidata (CC0). `pull.sh` asks the Wikidata endpoint of [QLever](https://qlever.dev/wikidata) the queries in `crates/atlas/queries` and fetches the Open Tree of Life lineage table of the [LOTUS exporter](https://github.com/Adafede/marimo), `assemble` joins them into one table, and `build` makes the atlas.
 
 ```sh
 crates/atlas/pull.sh answers

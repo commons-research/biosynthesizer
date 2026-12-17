@@ -147,46 +147,9 @@ struct Classified {
     blocks: String,
 }
 
-/// Names the blocks of the skeleton, which leaves out methyl and sugar units unless the
-/// structure holds nothing else.
-fn skeleton(attribution: &Attribution) -> String {
-    let mut units = [0_usize; BLOCK_ORDER.len()];
-    let mut carbons = [0_usize; BLOCK_ORDER.len()];
-    for unit in attribution.units() {
-        if let Some(position) = BLOCK_ORDER.iter().position(|&block| block == unit.block()) {
-            units[position] += 1;
-            carbons[position] += unit.carbons();
-        }
-    }
-    let counted: Vec<(BuildingBlock, usize)> = BLOCK_ORDER
-        .iter()
-        .zip(units.iter().zip(&carbons))
-        .filter(|&(_, (&units, _))| units > 0)
-        .map(|(&block, (&units, &carbons))| {
-            // Chain units come out of the packing with remnants, so their number is taken from the carbons.
-            let count = match block {
-                BuildingBlock::C2 => carbons.div_ceil(2),
-                BuildingBlock::C5 => carbons.div_ceil(5),
-                _ => units,
-            };
-            (block, count)
-        })
-        .collect();
-    let is_decoration =
-        |block: BuildingBlock| matches!(block, BuildingBlock::C1 | BuildingBlock::Sugar);
-    let core: Vec<(BuildingBlock, usize)> =
-        if counted.iter().all(|&(block, _)| is_decoration(block)) {
-            counted
-        } else {
-            counted
-                .into_iter()
-                .filter(|&(block, _)| !is_decoration(block))
-                .collect()
-        };
-    if core.is_empty() {
-        return "no unit".to_owned();
-    }
-    let blocks: Vec<String> = core
+/// Writes the number of units of each block, such as `C6C3 + 3 × C2`.
+fn formula_label(formula: &[(BuildingBlock, usize)]) -> String {
+    let blocks: Vec<String> = formula
         .iter()
         .map(|&(block, count)| {
             if count == 1 {
@@ -199,6 +162,68 @@ fn skeleton(attribution: &Attribution) -> String {
     blocks.join(" + ")
 }
 
+/// Lists the entries of `formula` in the order of [`BLOCK_ORDER`].
+fn in_block_order(formula: &[(BuildingBlock, usize)]) -> Vec<(BuildingBlock, usize)> {
+    BLOCK_ORDER
+        .iter()
+        .filter_map(|&block| formula.iter().find(|entry| entry.0 == block).copied())
+        .collect()
+}
+
+/// Labels of the nodes of the biosynthetic hierarchy a structure belongs to, widest first.
+///
+/// They are the pathways that supply the core skeleton, the blocks of that skeleton, the number
+/// of units of each, and the partners that hang on it. A structure made of sugar and one-carbon
+/// units alone has no core skeleton and is filed by those units.
+fn lineage(attribution: &Attribution) -> Vec<String> {
+    let formula = attribution.core().map_or_else(
+        || {
+            let mut units: Vec<(BuildingBlock, usize)> = Vec::new();
+            for unit in attribution.units() {
+                match units.iter_mut().find(|entry| entry.0 == unit.block()) {
+                    Some(entry) => entry.1 += 1,
+                    None => units.push((unit.block(), 1)),
+                }
+            }
+            in_block_order(&units)
+        },
+        |core| in_block_order(core.formula()),
+    );
+    if formula.is_empty() {
+        return vec!["no building block".to_owned()];
+    }
+    let pathways: Vec<&str> = Pathway::ALL
+        .into_iter()
+        .filter(|&pathway| formula.iter().any(|(block, _)| block.pathway() == pathway))
+        .map(Pathway::name)
+        .collect();
+    let blocks: Vec<&str> = formula.iter().map(|(block, _)| block.name()).collect();
+    let partners: BTreeSet<String> = attribution
+        .partners()
+        .iter()
+        .map(|partner| {
+            if partner.formula().is_empty() {
+                "unassigned carbons".to_owned()
+            } else {
+                formula_label(&in_block_order(partner.formula()))
+            }
+        })
+        .collect();
+    vec![
+        pathways.join(" + "),
+        blocks.join(" + "),
+        formula_label(&formula),
+        if partners.is_empty() {
+            "no partner".to_owned()
+        } else {
+            format!(
+                "partners {}",
+                partners.into_iter().collect::<Vec<_>>().join(", ")
+            )
+        },
+    ]
+}
+
 fn classify(attributor: &Attributor, smiles: &str) -> Classified {
     let Ok(attribution) = attributor.attribute(smiles) else {
         return Classified {
@@ -209,17 +234,6 @@ fn classify(attributor: &Attributor, smiles: &str) -> Classified {
             blocks: String::new(),
         };
     };
-    let mut lineage: Vec<String> = attribution.class().map_or_else(
-        || vec!["no class of Dewick".to_owned()],
-        |class| {
-            class
-                .lineage()
-                .into_iter()
-                .map(|class| class.name().to_owned())
-                .collect()
-        },
-    );
-    lineage.push(skeleton(&attribution));
     let carbon_count = attribution.carbon_count().max(1);
     let mut shares = [0; PATHWAY_COUNT];
     for (share, pathway) in shares.iter_mut().zip(Pathway::ALL) {
@@ -227,7 +241,7 @@ fn classify(attributor: &Attributor, smiles: &str) -> Classified {
         *share = u8::try_from(scaled).unwrap_or(u8::MAX);
     }
     Classified {
-        lineage,
+        lineage: lineage(&attribution),
         class: attribution.class_summary(),
         shares,
         pathways: attribution.pathway_summary(),
