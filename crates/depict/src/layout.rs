@@ -7,17 +7,16 @@ use smiles_rs::{bond::Bond as ParsedBond, prelude::Smiles};
 
 use crate::{Atom, Bond, BondOrder, DepictError, Depiction, Point, RingSide, stereo};
 
-pub(super) fn depict(text: &str) -> Result<Depiction, DepictError> {
-    let graph = Smiles::from_str(text).map_err(DepictError::InvalidSmiles)?;
+pub(super) fn depict(graph: &Smiles) -> Result<Depiction, DepictError> {
     if graph.nodes().is_empty() {
         return Err(DepictError::Empty);
     }
-    let (molecule, bonds) = layout_graph(&graph)?;
-    let atoms = layout_atoms(&graph, &molecule)?;
+    let (molecule, bonds) = layout_graph(graph)?;
+    let atoms = layout_atoms(graph, &molecule)?;
     let mut depiction = Depiction { atoms, bonds };
-    place_hydrogens(&graph, &mut depiction.atoms);
+    place_hydrogens(graph, &mut depiction.atoms);
     place_ring_lines(&molecule, &mut depiction)?;
-    stereo::assign(&graph, &molecule, &mut depiction)?;
+    stereo::assign(graph, &molecule, &mut depiction)?;
     Ok(depiction)
 }
 

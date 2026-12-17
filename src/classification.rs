@@ -61,6 +61,7 @@ const DIAMINE: &str =
 const BASIC_NITROGEN: &str = "[#7;!$([#7]~[#6]=[#8]);!$([#7]~[#16]);!$([#7]~[#8]);!$([#7]#[#6]);!$([#7]=[#7]);!$([#7]~[#7])]";
 const NITROGEN: &str = "[#7]";
 const RING_NITROGEN: &str = "[#7;R;!$([#7]~[#8])]";
+const AROMATIC_LACTAM_NITROGEN: &str = "[n;$(n~c=[OX1])]";
 const STEROID_NUCLEUS: &str = "[#6]1~[#6]~[#6]~[#6]2~[#6](~[#6]~1)~[#6]~[#6]~[#6]1~[#6]~2~[#6]~[#6]~[#6]2~[#6]~[#6]~[#6]~[#6]~1~2";
 const C_NOR_D_HOMO_STEROID: &str = "[#6]1~[#6]~[#6]~[#6]2~[#6](~[#6]~1)~[#6]~[#6]~[#6]1~[#6]~2~[#6]~[#6]2~[#6]~1~[#6]~[#6]~[#6]~[#6]~2";
 const SECOSTEROID: &str = "[#6]=[#6]1~[#6]~[#6]~[#6]~[#6]~[#6]~1=[#6][#6]=[#6]1~[#6]~[#6]~[#6]~[#6]2~[#6]~1~[#6]~[#6]~[#6]~2";
@@ -231,6 +232,11 @@ pub(crate) const CLASS_RULES: &[ClassRule] = &[
             Marker(RING_NITROGEN),
             Marker(BASIC_NITROGEN),
         ],
+    ),
+    // The nitrogen of a pyridone is not basic, but the hydroxypyridine it is a tautomer of is.
+    rule(
+        Class::Alkaloids,
+        &[Leading(Acetate), Marker(AROMATIC_LACTAM_NITROGEN)],
     ),
     rule(
         Class::AromaticAminoAcids,
