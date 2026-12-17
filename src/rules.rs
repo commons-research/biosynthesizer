@@ -240,6 +240,7 @@ const ACETATE: &str = "Dewick 2009, ch. 3, the acetate pathway";
 const SHIKIMATE: &str = "Dewick 2009, ch. 4, the shikimate pathway";
 const TERPENOID: &str =
     "Dewick 2009, ch. 5, the mevalonate and methylerythritol phosphate pathways";
+const STEROL_SIDE_CHAIN: &str = "Dewick 2009, ch. 5, steroids, side-chain alkylation of sterols";
 const ORNITHINE: &str = "Dewick 2009, ch. 6, alkaloids derived from ornithine";
 const LYSINE: &str = "Dewick 2009, ch. 6, alkaloids derived from lysine";
 const NICOTINIC_ACID: &str = "Dewick 2009, ch. 6, alkaloids derived from nicotinic acid";
@@ -270,6 +271,22 @@ pub(crate) const RULES: &[Rule] = &[
         "[CH2:1]([OX2]c)[OX2]c",
         &[(1, C1)],
         "c1ccc2OCOc2c1",
+    ),
+    template(
+        "sterol-24-methyl",
+        "The methyl or methylene carbon on C-24 of a sterol side chain, added by S-adenosylmethionine.",
+        STEROL_SIDE_CHAIN,
+        "[#6;$([#6]1~[#6]~[#6]~[#6]~[#6]~1)][#6;!R]([#6;!R])~[#6]~[#6]~[#6;!$([#6]1~[#6]~[#6]~[#6]~[#6]~1);!$([#6]1~[#6]~[#6]~[#6]~[#6]~[#6]~1)](-,=[CH3,CH2;!R;!$([CH2][#6]):1])~[#6;!a](~[#6])~[#6]",
+        &[(1, C1)],
+        "CC(C)C(C)CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C",
+    ),
+    template(
+        "sterol-24-ethyl",
+        "The ethyl or ethylidene group on C-24 of a sterol side chain, built by two methylations with S-adenosylmethionine.",
+        STEROL_SIDE_CHAIN,
+        "[#6;$([#6]1~[#6]~[#6]~[#6]~[#6]~1)][#6;!R]([#6;!R])~[#6]~[#6]~[#6;!$([#6]1~[#6]~[#6]~[#6]~[#6]~1);!$([#6]1~[#6]~[#6]~[#6]~[#6]~[#6]~1)](-,=[CH2,CH;!R:1][CH3:2])~[#6;!a](~[#6])~[#6]",
+        &[(1, C1), (2, C1)],
+        "CCC(CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C)C(C)C",
     ),
     template(
         "cyclitol",
