@@ -60,3 +60,6 @@ moracin M	Oc1cc(O)cc(c1)-c1cc2ccc(O)cc2o1	shikimate=9;acetate=5	Dewick 2009, ch.
 retronecine	OCC1=CCN2CCC(O)C12	amino acid=8	Dewick 2009, ch. 6, pyrrolizidine alkaloids
 glyceraldehyde	OCC(O)C=O	carbohydrate=3	Dewick 2009, ch. 8, monosaccharides
 5'-methylthioadenosine	CSCC1OC(n2cnc3c(N)ncnc32)C(O)C1O	carbohydrate=5;nucleotide=5;one-carbon=1	Dewick 2009, ch. 8, monosaccharides
+benzylglucosinolate	O=S(=O)(O)O/N=C(\Cc1ccccc1)SC1OC(CO)C(O)C(O)C1O	shikimate=8;carbohydrate=6	Dewick 2009, ch. 7, glucosinolates
+glucobrassicin	OS(=O)(=O)ON=C(Cc1c[nH]c2ccccc12)SC1OC(CO)C(O)C(O)C1O	shikimate=10;carbohydrate=6	Dewick 2009, ch. 7, glucosinolates
+sinalbin	OS(=O)(=O)ON=C(Cc1ccc(O)cc1)SC1OC(CO)C(O)C(O)C1O	shikimate=8;carbohydrate=6	Dewick 2009, ch. 7, glucosinolates
