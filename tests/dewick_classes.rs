@@ -1,4 +1,4 @@
-//! Checks the class of every row of `classes.tsv` against the section of Dewick (2009) that names the compound.
+//! Checks the class of every row of `classes.tsv` against the section of Dewick (2009), or the paper, that names the compound.
 
 use biosynthesizer::{Attributor, Class};
 

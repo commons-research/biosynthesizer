@@ -286,6 +286,7 @@ const AMINATION: &str = "Dewick 2009, ch. 6, alkaloids formed by amination react
 const PURINE_ALKALOIDS: &str = "Dewick 2009, ch. 6, purine alkaloids";
 const PEPTIDES: &str = "Dewick 2009, ch. 7, peptides, proteins and other amino acid derivatives";
 const CARBOHYDRATES: &str = "Dewick 2009, ch. 8, carbohydrates";
+const LYCOPODIUM: &str = "Nett et al. 2023, Nature 624, 182, Lycopodium alkaloids from two lysine and two malonate-derived units";
 const HYBRID_SYNTHETASES: &str =
     "Boettger and Hertweck 2013, ChemBioChem 14, 28, tetramic acids of fungal PKS-NRPS hybrids";
 const HYBRID_PYRIDONES: &str =
@@ -650,6 +651,38 @@ pub(crate) const RULES: &[Rule] = &[
         "[C:1]1~[C:1]~[C:1]~[N:1]2~[C:2]~[C:2]~[C:2]~[C:1]~1~2",
         &[(1, C4N), (2, C4N)],
         "C1CC2CCCN2C1",
+    ),
+    template(
+        "lycodane",
+        "The lycodane skeleton of the Lycopodium alkaloids, two lysine-derived rings each carrying three carbons from malonate, as in lycodine and huperzine A.",
+        LYCOPODIUM,
+        "[#7:1]1~[#6:1]~[#6:1]~[#6:1]~[#6:1]2~[#6:1]~1~[#6:3]~[#6:3]3~[#6:3]~[#6:4](~[#6:4])~[#6:4]~[#6:2]~2(~[#7:2])~[#6:2]~3~[#6:2]~[#6:2]",
+        &[(1, C5N), (2, C5N), (3, C2), (4, C2)],
+        "CC=C1C2CC3=C(C1(CC(=C2)C)N)C=CC(=O)N3",
+    ),
+    template(
+        "lycopodane",
+        "The lycopodane skeleton of the Lycopodium alkaloids, two lysine-derived rings each carrying three carbons from malonate and sharing one nitrogen, as in lycopodine.",
+        LYCOPODIUM,
+        "[#6:4]~[#6:4]1~[#6:3]~[#6:3]2~[#6:3]~[#6:1]~[#6:1]3~[#6:1]~[#6:1]~[#6:1]~[#7:2]4~[#6:2]~3(~[#6:4]~1)~[#6:2]~2~[#6:2]~[#6:2]~[#6:2]~4",
+        &[(1, C5N), (2, C5N), (3, C2), (4, C2)],
+        "CC1CC2CC(=O)C3CCCN4C3(C1)C2CCC4",
+    ),
+    template(
+        "fawcettimane",
+        "The fawcettimane skeleton of the Lycopodium alkaloids, a lycopodane in which C4 is bonded to C12 in place of C13, as in fawcettimine.",
+        LYCOPODIUM,
+        "[#6:4]~[#6:4]1~[#6:3]~[#6:3]2~[#6:3]~[#6:1]~[#6:1]3~[#6:2]~2(~[#6:2]~[#6:2]~[#6:2]~[#7:2]~[#6:1]~[#6:1]~[#6:1]~3)~[#6:2]~[#6:4]~1",
+        &[(1, C5N), (2, C5N), (3, C2), (4, C2)],
+        "CC1CC2CC(=O)C3C24CCCN(C4(C1)O)CCC3",
+    ),
+    template(
+        "phlegmarane",
+        "The phlegmarane skeleton of the Lycopodium alkaloids, two lysine-derived piperidine rings joined through their two three-carbon chains from malonate, as in phlegmarine.",
+        LYCOPODIUM,
+        "[#6:4]~[#6:4]1~[#6:3]~[#6:3](~[#6:3]~[#6:1]2~[#6:1]~[#6:1]~[#6:1]~[#6:1]~[#7:1]~2)~[#6:2]2~[#6:2]~[#6:2]~[#6:2]~[#7:2]~[#6:2]~2~[#6:4]~1",
+        &[(1, C5N), (2, C5N), (3, C2), (4, C2)],
+        "CC1CC(C2CCCNC2C1)CC3CCCCN3",
     ),
     template(
         "quinolizidine",
