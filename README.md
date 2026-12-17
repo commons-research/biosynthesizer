@@ -48,6 +48,12 @@ cargo run --release -p biosynthesizer-atlas --features build -- build --input lo
   --title "LOTUS pairs in Wikidata" --link https://www.wikidata.org/wiki/Wikidata:WikiProject_Chemistry/Natural_products --licence CC0
 ```
 
+`space` places the structures of such a table by structural similarity. It follows [TMAP](https://doi.org/10.1186/s13321-020-0416-x), with a MAP4 sketch per structure, its twenty nearest neighbours, the minimum spanning forest of that neighbour graph and a layout of the forest, and writes one position per structure and the branches of the forest.
+
+```sh
+cargo run --release -p biosynthesizer-atlas --features build -- space --input lotus_wikidata.csv.gz --output space
+```
+
 The public page is built from one such table, pinned by its SHA-256 in `.github/workflows/pages.yml` and kept as a release asset of this repository. A table with the columns of a LOTUS frozen metadata file from Zenodo is read as well.
 
 The third tab of the page shows the building blocks and the rules in the order they run, each rule with what it recognises, the atoms it takes on an example and its source. It also shows the class table, each row with what a structure must meet and each class with the compounds Dewick names in it. `biosynthesizer::rules()` and `biosynthesizer::class_rules()` give the same tables to a program. To propose a change, use "Propose a change" on a rule or open a [rule proposal](https://github.com/commons-research/biosynthesizer/issues/new?template=rule-proposal.yml) with a structure, the carbons it should report per pathway and a source. Dewick (2009) is the default reference, and a proposal may depart from it when primary literature supports it.

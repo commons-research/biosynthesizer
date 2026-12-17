@@ -12,6 +12,8 @@
 pub mod assemble;
 #[cfg(feature = "build")]
 pub mod build;
+#[cfg(feature = "build")]
+pub mod space;
 
 use core::ops::Range;
 

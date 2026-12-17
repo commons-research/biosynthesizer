@@ -25,6 +25,10 @@ opt-level = 3
 [profile.dev.package.smiles-rs]
 opt-level = 3
 
+# The sketches and the neighbour index are generic code that is compiled in this crate.
+[profile.dev.package.biosynthesizer-atlas]
+opt-level = 3
+
 [package]
 name = "biosynthesizer"
 version.workspace = true

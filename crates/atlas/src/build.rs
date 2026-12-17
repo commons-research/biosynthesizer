@@ -12,7 +12,11 @@ use csv::StringRecord;
 use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
 
-use crate::{Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon, wikidata_shard};
+use crate::{
+    Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon,
+    space::{Space, lay_out},
+    wikidata_shard,
+};
 
 const _: () = assert!(Pathway::ALL.len() == PATHWAY_COUNT);
 
@@ -400,14 +404,8 @@ fn arrange_by_taxonomy(
 /// structure supplies its SMILES string and name.
 #[must_use]
 pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> Built {
-    let mut first_rows: BTreeMap<&str, &Record> = BTreeMap::new();
-    for record in records {
-        first_rows
-            .entry(record.structure.as_str())
-            .or_insert(record);
-    }
     let attributor = Attributor::new();
-    let classified: Vec<ClassifiedRecord> = first_rows
+    let classified: Vec<ClassifiedRecord> = first_rows(records)
         .par_iter()
         .map(|(_, &record)| (record, classify(&attributor, &record.smiles)))
         .collect();
@@ -460,6 +458,72 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
         details,
         wikidata,
     }
+}
+
+/// The first row of each distinct structure, which supplies its SMILES string and name.
+fn first_rows(records: &[Record]) -> BTreeMap<&str, &Record> {
+    let mut first_rows: BTreeMap<&str, &Record> = BTreeMap::new();
+    for record in records {
+        first_rows
+            .entry(record.structure.as_str())
+            .or_insert(record);
+    }
+    first_rows
+}
+
+/// The structures of a table placed by structural similarity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Placed<'a> {
+    /// Identifier of each distinct structure of the table.
+    pub structures: Vec<&'a str>,
+    /// Positions and branches, over the structures in that order.
+    pub space: Space,
+}
+
+/// Places the distinct structures of `records`, each read from its first row.
+#[must_use]
+pub fn place(records: &[Record]) -> Placed<'_> {
+    let rows = first_rows(records);
+    let smiles: Vec<&str> = rows.values().map(|record| record.smiles.as_str()).collect();
+    Placed {
+        structures: rows.keys().map(|structure| identifier(structure)).collect(),
+        space: lay_out(&smiles),
+    }
+}
+
+/// Writes `positions.tsv`, a row per placed structure, and `edges.tsv`, a row per branch, into `directory`.
+///
+/// # Errors
+///
+/// Returns a [`BuildError`] when the directory or a file cannot be written.
+pub fn write_space(placed: &Placed<'_>, directory: &Path) -> Result<(), BuildError> {
+    fs::create_dir_all(directory).map_err(file_error(directory))?;
+    let create = |name: &str| {
+        csv::WriterBuilder::new()
+            .delimiter(b'\t')
+            .from_path(directory.join(name))
+    };
+
+    let mut positions = create("positions.tsv")?;
+    positions.write_record(["structure", "x", "y"])?;
+    for (structure, position) in placed.structures.iter().zip(&placed.space.positions) {
+        if let Some([x, y]) = position {
+            positions.write_record([structure, x.to_string().as_str(), y.to_string().as_str()])?;
+        }
+    }
+    positions
+        .flush()
+        .map_err(file_error(&directory.join("positions.tsv")))?;
+
+    let mut edges = create("edges.tsv")?;
+    edges.write_record(["structure", "neighbour"])?;
+    for &[structure, neighbour] in &placed.space.edges {
+        edges.write_record([placed.structures[structure], placed.structures[neighbour]])?;
+    }
+    edges
+        .flush()
+        .map_err(file_error(&directory.join("edges.tsv")))?;
+    Ok(())
 }
 
 pub(crate) fn file_error(path: &Path) -> impl FnOnce(io::Error) -> BuildError {

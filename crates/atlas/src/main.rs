@@ -1,10 +1,10 @@
-//! Assembles a structure-organism table from query answers and builds the files of an atlas from a table.
+//! Assembles a structure-organism table from query answers, builds the files of an atlas from a table and lays its structures out by similarity.
 
 use std::{path::PathBuf, process::ExitCode};
 
 use biosynthesizer_atlas::{
     assemble::{assemble, read_answers},
-    build::{BuildError, Provenance, build, read_lotus, write, write_lotus},
+    build::{BuildError, Provenance, build, place, read_lotus, write, write_lotus, write_space},
 };
 use clap::{Args, Parser, Subcommand};
 
@@ -26,6 +26,21 @@ enum Command {
     Build(BuildArguments),
     /// Assembles a structure-organism table from the files `pull.sh` fetched.
     Assemble(AssembleArguments),
+    /// Places the structures of a table by structural similarity, on a spanning forest of their nearest neighbours.
+    Space(SpaceArguments),
+}
+
+#[derive(Args)]
+struct SpaceArguments {
+    /// Table with the columns of a LOTUS frozen metadata file, optionally gzip compressed.
+    #[arg(long)]
+    input: PathBuf,
+    /// Directory that receives `positions.tsv` and `edges.tsv`.
+    #[arg(long)]
+    output: PathBuf,
+    /// Number of worker threads.
+    #[arg(long, default_value_t = 4)]
+    threads: usize,
 }
 
 #[derive(Args)]
@@ -82,7 +97,26 @@ fn run(arguments: Arguments) -> Result<(), CliError> {
     match arguments.command {
         Command::Build(arguments) => run_build(arguments),
         Command::Assemble(arguments) => run_assemble(&arguments),
+        Command::Space(arguments) => run_space(&arguments),
     }
+}
+
+fn run_space(arguments: &SpaceArguments) -> Result<(), CliError> {
+    let records = read_lotus(&arguments.input)?;
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(arguments.threads)
+        .build()?;
+    let placed = pool.install(|| place(&records));
+    write_space(&placed, &arguments.output)?;
+    let positioned = placed.space.positions.iter().flatten().count();
+    eprintln!(
+        "{} structures, {} without a position, {} branches in {} trees",
+        placed.structures.len(),
+        placed.structures.len() - positioned,
+        placed.space.edges.len(),
+        positioned - placed.space.edges.len()
+    );
+    Ok(())
 }
 
 fn run_assemble(arguments: &AssembleArguments) -> Result<(), CliError> {
