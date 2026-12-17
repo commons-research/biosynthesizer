@@ -2,7 +2,7 @@ use core::str::FromStr;
 
 use elements_rs::Element;
 use smarts_rs::{AtomExpr, CompiledQuery, PreparedTarget, QueryMol};
-use smiles_rs::Smiles;
+use smiles_rs::{Smiles, bond::Bond};
 
 use crate::{
     BuildingBlock, Class, Error, Pathway,
@@ -358,6 +358,8 @@ struct Workspace<'a> {
     neighbors: Vec<Vec<usize>>,
     is_carbon: Vec<bool>,
     is_nitrogen: Vec<bool>,
+    /// Carbons that hold a double bond to oxygen.
+    is_acyl_carbon: Vec<bool>,
     unit_of_atom: Vec<Option<usize>>,
     units: Vec<Unit>,
 }
@@ -380,7 +382,7 @@ impl<'a> Workspace<'a> {
                     .collect()
             })
             .collect();
-        let atoms_of = |wanted: Element| {
+        let atoms_of = |wanted: Element| -> Vec<bool> {
             (0..atom_count)
                 .map(|atom| {
                     target
@@ -390,11 +392,23 @@ impl<'a> Workspace<'a> {
                 })
                 .collect()
         };
+        let is_carbon = atoms_of(Element::C);
+        let is_oxygen = atoms_of(Element::O);
+        let is_acyl_carbon = (0..atom_count)
+            .map(|atom| {
+                is_carbon[atom]
+                    && molecule.edges_for_node(atom).any(|edge| {
+                        edge.bond() == Bond::Double
+                            && (is_oxygen[edge.source()] || is_oxygen[edge.target()])
+                    })
+            })
+            .collect();
         Self {
             target,
             neighbors,
-            is_carbon: atoms_of(Element::C),
+            is_carbon,
             is_nitrogen: atoms_of(Element::N),
+            is_acyl_carbon,
             unit_of_atom: vec![None; atom_count],
             units: Vec::new(),
         }
@@ -653,6 +667,12 @@ impl<'a> Workspace<'a> {
                     && self.is_nitrogen[atom]
                     && self.unit_of_atom[atom].is_none())
         };
+        // An acyl group on a nitrogen is an acetate or one-carbon unit of its own, unless a ring holds the bond as in a lactam.
+        let is_acyl_on_nitrogen = |left: usize, right: usize| {
+            ((self.is_nitrogen[left] && self.is_acyl_carbon[right])
+                || (self.is_nitrogen[right] && self.is_acyl_carbon[left]))
+                && !self.target.is_ring_bond(left, right)
+        };
         let mut visited = vec![false; self.is_carbon.len()];
         let mut fragments = Vec::new();
         for start in 0..self.is_carbon.len() {
@@ -664,7 +684,10 @@ impl<'a> Workspace<'a> {
             let mut pending = vec![start];
             while let Some(atom) = pending.pop() {
                 for &neighbor in &self.neighbors[atom] {
-                    if !visited[neighbor] && belongs(neighbor) {
+                    if !visited[neighbor]
+                        && belongs(neighbor)
+                        && !is_acyl_on_nitrogen(atom, neighbor)
+                    {
                         visited[neighbor] = true;
                         fragment.push(neighbor);
                         pending.push(neighbor);
