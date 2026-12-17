@@ -69,6 +69,10 @@ fn a_fragment_states_its_size_and_its_anchors() {
         "4 to 6 unassigned carbons joined by carbon to carbon bonds or through an unassigned nitrogen form one C5N unit when at least 2 bonds link them to atoms of C5N units."
     );
     assert_eq!(
+        rule("hybrid-polyketide-chain").mechanism(),
+        "2 to 40 unassigned carbons joined by carbon to carbon bonds form one C2 unit when at least 1 bond links them to carbons of C2 units located by benzyl-tetramic-acid, aryl-2-pyridone, benzyl-isoindolone, indolylmethyl-isoindolone, alkyl-isoindolone or tetramic-acid."
+    );
+    assert_eq!(
         rule("late-terpenoid-remnant").mechanism(),
         "1 to 2 unassigned carbons joined by carbon to carbon bonds form one C5 unit when at least 1 bond links them to carbons of C5 or secologanin units."
     );
