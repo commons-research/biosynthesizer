@@ -7,12 +7,10 @@ use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 
 use crate::{
-    Navigation,
-    bar::{Legend, Segment, ShareBar, pathway_class},
+    bar::{Legend, Segment, ShareBar},
     batch::{Row, attribute_entry, parse_entries, results_table},
+    compound::{Compound, Detail},
     download::save_table,
-    proposal::proposal_address,
-    structure::StructureDrawing,
 };
 
 const CHUNK_ROWS: usize = 100;
@@ -43,7 +41,7 @@ fn bar_parts(shares: &[PathwayShare], carbon_count: usize) -> (Vec<Segment>, usi
 
 /// A bar of the carbons each pathway supplies, with the unassigned carbons last.
 #[component]
-fn PathwayBar(shares: Vec<PathwayShare>, carbon_count: usize) -> Element {
+pub(crate) fn PathwayBar(shares: Vec<PathwayShare>, carbon_count: usize) -> Element {
     let (segments, remainder) = bar_parts(&shares, carbon_count);
     rsx! {
         ShareBar { segments, remainder }
@@ -129,8 +127,13 @@ pub(crate) fn Classifier() -> Element {
         .take(PAGE_ROWS)
         .map(|(index, row)| (index, row.clone()))
         .collect();
-    let selected_smiles =
-        selected().and_then(|index| rows.read().get(index).map(|row| row.entry.smiles.clone()));
+    let selected_compound = selected().and_then(|index| {
+        rows.read().get(index).map(|row| Compound {
+            smiles: row.entry.smiles.clone(),
+            name: row.entry.name.clone(),
+            wikidata: String::new(),
+        })
+    });
 
     rsx! {
         section { class: "card",
@@ -222,131 +225,8 @@ pub(crate) fn Classifier() -> Element {
                 }
             }
         }
-        if let Some(smiles) = selected_smiles {
-            Detail { smiles }
-        }
-    }
-}
-
-/// Pathways and units of one structure.
-#[component]
-fn Detail(smiles: String) -> Element {
-    let attributor = use_context::<Rc<Attributor>>();
-    let navigation = use_context::<Navigation>();
-    let attribution = match attributor.attribute(&smiles) {
-        Ok(attribution) => attribution,
-        Err(error) => {
-            return rsx! {
-                section { class: "card",
-                    h2 { "Structure" }
-                    p { class: "smiles", {smiles} }
-                    p { class: "notice", "{error}" }
-                }
-            };
-        }
-    };
-    let shares = attribution.pathways();
-    let carbon_count = attribution.carbon_count();
-    let unassigned = attribution.unassigned_carbons().len();
-    let report = proposal_address(
-        "Rule proposal: ",
-        &[
-            ("structure", &smiles),
-            (
-                "reported",
-                &format!(
-                    "class: {}\npathways: {}\nunits: {}",
-                    attribution.class_summary(),
-                    attribution.pathway_summary(),
-                    attribution.block_summary()
-                ),
-            ),
-        ],
-    );
-    rsx! {
-        section { class: "card",
-            h2 { "Structure" }
-            p { class: "smiles", {smiles.clone()} }
-            StructureDrawing { smiles }
-            Legend {}
-            PathwayBar { shares: shares.clone(), carbon_count }
-            table { class: "results",
-                thead {
-                    tr {
-                        th { "Pathway" }
-                        th { "Carbons" }
-                        th { "Share" }
-                    }
-                }
-                tbody {
-                    for share in shares {
-                        tr {
-                            td {
-                                span { class: "swatch {pathway_class(share.pathway.name())}" }
-                                "{share.pathway}"
-                            }
-                            td { "{share.carbons}" }
-                            td { "{share.fraction * 100.0:.0} %" }
-                        }
-                    }
-                    if unassigned > 0 {
-                        tr {
-                            td {
-                                span { class: "swatch unassigned" }
-                                "unassigned"
-                            }
-                            td { "{unassigned}" }
-                            td { "" }
-                        }
-                    }
-                }
-            }
-            h3 { "Units" }
-            table { class: "results",
-                thead {
-                    tr {
-                        th { "Block" }
-                        th { "Pathway" }
-                        th { "Carbons" }
-                        th { "Rule" }
-                        th { "Reference" }
-                        th { "Atoms" }
-                    }
-                }
-                tbody {
-                    for unit in attribution.units() {
-                        tr {
-                            td { "{unit.block()}" }
-                            td {
-                                span { class: "swatch {pathway_class(unit.block().pathway().name())}" }
-                                "{unit.block().pathway()}"
-                            }
-                            td { "{unit.carbons()}" }
-                            td {
-                                button {
-                                    class: "link",
-                                    title: "Show this rule",
-                                    onclick: {
-                                        let rule = unit.rule();
-                                        move |_| navigation.open_rule(rule)
-                                    },
-                                    {unit.rule()}
-                                }
-                            }
-                            td { "{unit.reference()}" }
-                            td { class: "atoms",
-                                {unit.atoms().iter().map(ToString::to_string).collect::<Vec<_>>().join(" ")}
-                            }
-                        }
-                    }
-                }
-            }
-            p { class: "hint", "Atoms are numbered from zero in the order the SMILES string writes them." }
-            p {
-                "Is a unit wrong? "
-                a { href: report, target: "_blank", rel: "noopener", "Report this attribution" }
-                ", or select the rule of a unit to see what it takes."
-            }
+        if let Some(compound) = selected_compound {
+            Detail { compound, standalone: false }
         }
     }
 }

@@ -12,9 +12,12 @@ use csv::StringRecord;
 use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
 
-use crate::{Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon};
+use crate::{Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon, wikidata_shard};
 
 const _: () = assert!(Pathway::ALL.len() == PATHWAY_COUNT);
+
+/// Number of files the Wikidata lookup is split into, so that a page fetches one small file to find a structure.
+const WIKIDATA_SHARDS: usize = 256;
 
 /// Rank of each entry of [`Record::lineage`].
 pub const RANKS: [&str; 7] = [
@@ -101,6 +104,8 @@ pub struct Built {
     pub shares: Vec<u8>,
     /// Details of every structure, in index order.
     pub details: Vec<Detail>,
+    /// Content of each `wikidata/<shard>.json`, the structure index of each Wikidata item of the shard.
+    pub wikidata: Vec<BTreeMap<String, usize>>,
 }
 
 /// Reasons an atlas cannot be read from a table or written to a directory.
@@ -413,6 +418,23 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
         .map(|(position, (record, _))| (record.structure.as_str(), position))
         .collect();
     let (taxa, pairs, organisms) = arrange_by_taxonomy(records, &position_of);
+    let details: Vec<Detail> = ordered
+        .iter()
+        .map(|(record, class)| Detail {
+            smiles: record.smiles.clone(),
+            name: record.name.clone(),
+            wikidata: identifier(&record.structure).to_owned(),
+            class: class.class.clone(),
+            pathways: class.pathways.clone(),
+            blocks: class.blocks.clone(),
+        })
+        .collect();
+    let mut wikidata = vec![BTreeMap::new(); WIKIDATA_SHARDS];
+    for (position, detail) in details.iter().enumerate() {
+        if let Some(shard) = wikidata_shard(&detail.wikidata, WIKIDATA_SHARDS) {
+            wikidata[shard].insert(detail.wikidata.clone(), position);
+        }
+    }
 
     Built {
         index: Index {
@@ -431,20 +453,12 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
             taxa,
             structure_count: ordered.len(),
             chunk_size,
+            wikidata_shards: WIKIDATA_SHARDS,
         },
         pairs,
         shares: ordered.iter().flat_map(|(_, class)| class.shares).collect(),
-        details: ordered
-            .iter()
-            .map(|(record, class)| Detail {
-                smiles: record.smiles.clone(),
-                name: record.name.clone(),
-                wikidata: identifier(&record.structure).to_owned(),
-                class: class.class.clone(),
-                pathways: class.pathways.clone(),
-                blocks: class.blocks.clone(),
-            })
-            .collect(),
+        details,
+        wikidata,
     }
 }
 
@@ -555,6 +569,8 @@ pub fn write_lotus(records: &[Record], path: &Path) -> Result<(), BuildError> {
 pub fn write(built: &Built, directory: &Path) -> Result<(), BuildError> {
     let details = directory.join("structures");
     fs::create_dir_all(&details).map_err(file_error(&details))?;
+    let lookup = directory.join("wikidata");
+    fs::create_dir_all(&lookup).map_err(file_error(&lookup))?;
     let create = |path: &Path| {
         File::create(path)
             .map(BufWriter::new)
@@ -584,6 +600,10 @@ pub fn write(built: &Built, directory: &Path) -> Result<(), BuildError> {
     {
         let path = details.join(format!("{chunk}.json"));
         serde_json::to_writer(create(&path)?, structures)?;
+    }
+    for (shard, positions) in built.wikidata.iter().enumerate() {
+        let path = lookup.join(format!("{shard}.json"));
+        serde_json::to_writer(create(&path)?, positions)?;
     }
     Ok(())
 }

@@ -6,6 +6,7 @@ mod bar;
 mod batch;
 mod classes;
 mod classify;
+mod compound;
 mod dendrogram;
 mod download;
 mod proposal;
@@ -18,6 +19,8 @@ use std::rc::Rc;
 use biosynthesizer::{Attributor, Class, Rule};
 use dioxus::prelude::*;
 
+use crate::compound::Compound;
+
 const STYLESHEET: Asset = asset!("/assets/main.css");
 
 fn main() {
@@ -29,9 +32,61 @@ enum Tab {
     Classify,
     Atlas,
     Rules,
+    Compound,
 }
 
-/// The tab on show and the rule and the class the Rules tab details, shared so that a result can open them.
+/// What an address fragment asks the page to show.
+#[derive(Debug, PartialEq, Eq)]
+enum Destination {
+    Classify,
+    /// The Rules tab, with the rule or the class of these names detailed.
+    Rules {
+        rule: Option<&'static str>,
+        class: Option<Class>,
+    },
+    Compound(Compound),
+}
+
+impl Destination {
+    /// Reads an escaped fragment such as `smiles=CCO&name=ethanol`, `rule=secologanin-unit`, `class=terpenoid%20indole%20alkaloids` or `rules`.
+    ///
+    /// A rule or a class name the catalogue does not hold, like any other fragment, leads to the Classify tab.
+    fn from_fragment(fragment: &str) -> Self {
+        if let Some(compound) = Compound::from_fragment(fragment) {
+            return Self::Compound(compound);
+        }
+        if fragment == "rules" {
+            return Self::Rules {
+                rule: None,
+                class: None,
+            };
+        }
+        if let Some(name) = fragment.strip_prefix("rule=") {
+            let name = address::unescape(name);
+            if let Some(rule) = biosynthesizer::rules()
+                .iter()
+                .map(Rule::name)
+                .find(|known| *known == name)
+            {
+                return Self::Rules {
+                    rule: Some(rule),
+                    class: None,
+                };
+            }
+        }
+        if let Some(name) = fragment.strip_prefix("class=")
+            && let Ok(class) = address::unescape(name).parse()
+        {
+            return Self::Rules {
+                rule: None,
+                class: Some(class),
+            };
+        }
+        Self::Classify
+    }
+}
+
+/// The tab on show, the rule and the class the Rules tab details and the structure of the page an address opened, shared so that a result can open them.
 #[derive(Clone, Copy)]
 pub(crate) struct Navigation {
     tab: Signal<Tab>,
@@ -40,32 +95,40 @@ pub(crate) struct Navigation {
     /// Address fragment of the Rules tab, which names what was opened last.
     rules_fragment: Signal<String>,
     rules_opened: Signal<bool>,
+    compound: Signal<Option<Compound>>,
 }
 
 impl Navigation {
-    /// Reads the tab and what it details from the page address, as in `#rule=secologanin-unit`, `#class=lignans` or `#rules`.
+    /// Shows what the page address names, as in `#rule=secologanin-unit`, `#class=lignans`, `#rules` or `#smiles=CCO`.
     fn from_address() -> Self {
+        let navigation = Self {
+            tab: Signal::new(Tab::Classify),
+            rule: Signal::new(None),
+            class: Signal::new(None),
+            rules_fragment: Signal::new("rules".to_owned()),
+            rules_opened: Signal::new(false),
+            compound: Signal::new(None),
+        };
+        navigation.follow_address();
+        navigation
+    }
+
+    /// Shows what the page address names, after the reader changed it.
+    fn follow_address(mut self) {
         let fragment = address::fragment();
-        let rule = fragment.strip_prefix("rule=").and_then(|name| {
-            biosynthesizer::rules()
-                .iter()
-                .map(Rule::name)
-                .find(|known| *known == name)
-        });
-        let class = fragment
-            .strip_prefix("class=")
-            .and_then(|name| name.parse().ok());
-        let on_rules = rule.is_some() || class.is_some() || fragment == "rules";
-        Self {
-            tab: Signal::new(if on_rules { Tab::Rules } else { Tab::Classify }),
-            rule: Signal::new(rule),
-            class: Signal::new(class),
-            rules_fragment: Signal::new(if on_rules {
-                fragment
-            } else {
-                "rules".to_owned()
-            }),
-            rules_opened: Signal::new(on_rules),
+        match Destination::from_fragment(&fragment) {
+            Destination::Classify => self.tab.set(Tab::Classify),
+            Destination::Rules { rule, class } => {
+                self.rule.set(rule);
+                self.class.set(class);
+                self.rules_fragment.set(fragment);
+                self.rules_opened.set(true);
+                self.tab.set(Tab::Rules);
+            }
+            Destination::Compound(compound) => {
+                self.compound.set(Some(compound));
+                self.tab.set(Tab::Compound);
+            }
         }
     }
 
@@ -89,7 +152,8 @@ impl Navigation {
     /// Shows the Rules tab with this class detailed.
     pub(crate) fn open_class(mut self, class: Class) {
         self.class.set(Some(class));
-        self.rules_fragment.set(format!("class={class}"));
+        self.rules_fragment
+            .set(format!("class={}", address::escape(class.name())));
         self.show(Tab::Rules);
     }
 
@@ -101,6 +165,11 @@ impl Navigation {
                 address::set_fragment(&self.rules_fragment.peek());
                 self.rules_opened.set(true);
             }
+            Tab::Compound => {
+                if let Some(compound) = &*self.compound.peek() {
+                    address::set_fragment(&compound.fragment());
+                }
+            }
             Tab::Classify | Tab::Atlas => address::set_fragment(""),
         }
     }
@@ -109,10 +178,22 @@ impl Navigation {
 #[component]
 fn App() -> Element {
     use_context_provider(|| Rc::new(Attributor::new()));
+    atlas::use_atlas_loader();
     let navigation = use_context_provider(Navigation::from_address);
+    use_hook(|| {
+        Rc::new(address::FragmentListener::new(move || {
+            navigation.follow_address();
+        }))
+    });
     let tab = navigation.tab;
+    let compound = navigation.compound.read().clone();
     let mut atlas_opened = use_signal(|| false);
+    let title = match (&compound, tab()) {
+        (Some(compound), Tab::Compound) => format!("{} · biosynthesizer", compound.title()),
+        _ => "biosynthesizer".to_owned(),
+    };
     rsx! {
+        document::Title { {title} }
         // A rule named in the address is laid out before the stylesheet arrives, so it is brought into view again after.
         document::Stylesheet {
             href: STYLESHEET,
@@ -146,6 +227,18 @@ fn App() -> Element {
                     onclick: move |_| navigation.show(Tab::Rules),
                     "Building blocks and rules"
                 }
+                if let Some(compound) = &compound {
+                    button {
+                        class: if tab() == Tab::Compound { "active" },
+                        onclick: move |_| navigation.show(Tab::Compound),
+                        {compound.title()}
+                    }
+                }
+            }
+            if let Some(compound) = compound {
+                div { hidden: tab() != Tab::Compound,
+                    compound::Detail { compound, standalone: true }
+                }
             }
             div { hidden: tab() != Tab::Classify, classify::Classifier {} }
             if atlas_opened() {
@@ -162,5 +255,68 @@ fn App() -> Element {
             "Structures are attributed in this browser and are not sent anywhere. "
             a { href: "https://github.com/commons-research/biosynthesizer", "Source" }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fragment_with_a_smiles_string_opens_the_page_of_its_compound() {
+        assert_eq!(
+            Destination::from_fragment("smiles=CCO&name=ethanol"),
+            Destination::Compound(Compound {
+                smiles: "CCO".to_owned(),
+                name: "ethanol".to_owned(),
+                wikidata: String::new(),
+            })
+        );
+    }
+
+    #[test]
+    fn rule_and_class_fragments_open_the_rules_tab_and_any_other_fragment_the_classify_tab() {
+        let rule = biosynthesizer::rules()[0].name();
+        assert_eq!(
+            Destination::from_fragment(&format!("rule={rule}")),
+            Destination::Rules {
+                rule: Some(rule),
+                class: None
+            }
+        );
+        assert_eq!(
+            Destination::from_fragment("rules"),
+            Destination::Rules {
+                rule: None,
+                class: None
+            }
+        );
+        for fragment in [
+            "",
+            "rule=no-such-rule",
+            "class=no%20such%20class",
+            "atlas",
+            "smiles=",
+        ] {
+            assert_eq!(
+                Destination::from_fragment(fragment),
+                Destination::Classify,
+                "{fragment}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_class_fragment_written_by_the_page_reads_back_as_its_class() {
+        let class = Class::TerpenoidIndoleAlkaloids;
+        let fragment = format!("class={}", address::escape(class.name()));
+        assert_eq!(fragment, "class=terpenoid%20indole%20alkaloids");
+        assert_eq!(
+            Destination::from_fragment(&fragment),
+            Destination::Rules {
+                rule: None,
+                class: Some(class)
+            }
+        );
     }
 }

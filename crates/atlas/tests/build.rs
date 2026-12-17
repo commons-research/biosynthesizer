@@ -1,8 +1,11 @@
 //! Builds an atlas from a six-row table and checks the two hierarchies and the queries over them.
 
+use std::collections::BTreeMap;
+
 use biosynthesizer_atlas::{
     Atlas,
-    build::{Provenance, Record, build},
+    build::{Built, Provenance, Record, build},
+    wikidata_shard,
 };
 
 const NARINGENIN: &str = "O=C1CC(c2ccc(O)cc2)Oc2cc(O)cc(O)c12";
@@ -48,7 +51,7 @@ fn record(
     }
 }
 
-fn atlas() -> Atlas {
+fn built() -> Built {
     let mint = ("Q156037", "Mentha piperita");
     let grapefruit = ("Q21552830", "Citrus paradisi");
     let records = [
@@ -72,11 +75,6 @@ fn atlas() -> Atlas {
         licence: "CC0".to_owned(),
     };
     let built = build(&records, provenance, 2);
-    let pair_bytes: Vec<u8> = built
-        .pairs
-        .iter()
-        .flat_map(|&structure| u32::try_from(structure).expect("index fits").to_le_bytes())
-        .collect();
     assert_eq!(
         built
             .details
@@ -97,6 +95,16 @@ fn atlas() -> Atlas {
         built.details[4].class, "alkaloids > purine alkaloids",
         "caffeine carries its class lineage"
     );
+    built
+}
+
+fn atlas() -> Atlas {
+    let built = built();
+    let pair_bytes: Vec<u8> = built
+        .pairs
+        .iter()
+        .flat_map(|&structure| u32::try_from(structure).expect("index fits").to_le_bytes())
+        .collect();
     Atlas::new(built.index, &pair_bytes, built.shares).expect("built files fit together")
 }
 
@@ -254,6 +262,41 @@ fn a_taxon_filter_recounts_every_origin() {
     assert_eq!(
         atlas.origin_counts(Some(taxon(&atlas, "Citrus"))),
         [1, 1, 1, 1, 1, 1, 1, 0, 0, 0]
+    );
+}
+
+#[test]
+fn every_structure_is_found_by_its_wikidata_identifier_in_its_shard() {
+    let built = built();
+    let shards = built.index.wikidata_shards;
+    assert_eq!(built.wikidata.len(), shards);
+    for (position, detail) in built.details.iter().enumerate() {
+        let shard = wikidata_shard(&detail.wikidata, shards).expect("a structure names an item");
+        assert_eq!(
+            built.wikidata[shard].get(&detail.wikidata),
+            Some(&position),
+            "{}",
+            detail.wikidata
+        );
+    }
+    assert_eq!(
+        built.wikidata.iter().map(BTreeMap::len).sum::<usize>(),
+        built.details.len()
+    );
+}
+
+#[test]
+fn the_organisms_of_a_structure_are_the_organisms_it_was_reported_in_in_taxonomic_order() {
+    let atlas = atlas();
+    let limonene = 2;
+    assert_eq!(
+        names(&atlas, atlas.organisms(limonene)),
+        ["Mentha piperita", "Citrus paradisi"]
+    );
+    let caffeine = 4;
+    assert_eq!(
+        names(&atlas, atlas.organisms(caffeine)),
+        ["Unknownus mysticus"]
     );
 }
 

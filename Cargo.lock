@@ -267,6 +267,7 @@ dependencies = [
  "gloo-net 0.8.0",
  "gloo-timers",
  "js-sys",
+ "percent-encoding",
  "thiserror 2.0.21",
  "wasm-bindgen",
  "web-sys",
