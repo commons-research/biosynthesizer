@@ -68,8 +68,9 @@ pub struct PathwayShare {
 }
 
 /// Building blocks found in one structure.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Attribution {
+    molecule: Smiles,
     class: Option<Class>,
     units: Vec<Unit>,
     carbon_atoms: Vec<usize>,
@@ -77,6 +78,12 @@ pub struct Attribution {
 }
 
 impl Attribution {
+    /// The structure whose atom ids the units index: the canonical tautomer of the input, explicit hydrogens folded.
+    #[must_use]
+    pub const fn molecule(&self) -> &Smiles {
+        &self.molecule
+    }
+
     /// Class of the structure after Dewick, absent when no row of the class table holds.
     #[must_use]
     pub const fn class(&self) -> Option<Class> {
@@ -260,7 +267,13 @@ impl Attributor {
         if smiles.is_empty() {
             return Err(Error::EmptySmiles);
         }
-        let target = PreparedTarget::new(Smiles::from_str(smiles)?);
+        // A hydrogen moving on or off carbon is an isomerisation, which would rewrite sugars and stereocentres.
+        let molecule = tautome_rs::canonical(
+            Smiles::from_str(smiles)?,
+            tautome_rs::HydrogenShifts::BetweenHeteroatoms,
+        );
+        // The attribution keeps the molecule its atom ids index.
+        let target = PreparedTarget::new(molecule.clone());
         let mut workspace = Workspace::new(&target);
         for compiled in &self.rules {
             workspace.apply(compiled);
@@ -268,7 +281,7 @@ impl Attributor {
         let class = self
             .classifier
             .classify(&target, &workspace.units, &workspace.core_carbons());
-        Ok(workspace.finish(class))
+        Ok(workspace.finish(molecule, class))
     }
 }
 
@@ -428,8 +441,9 @@ impl<'a> Workspace<'a> {
         core
     }
 
-    fn finish(self, class: Option<Class>) -> Attribution {
+    fn finish(self, molecule: Smiles, class: Option<Class>) -> Attribution {
         Attribution {
+            molecule,
             class,
             units: self.units,
             carbon_atoms: self

@@ -3,14 +3,14 @@
 use std::rc::Rc;
 
 use biosynthesizer::{Attribution, Attributor, Class};
-use biosynthesizer_depict::{HighlightGroup, depict, render_svg};
+use biosynthesizer_depict::{DepictError, HighlightGroup, depict_molecule, render_svg};
 use dioxus::prelude::*;
 
 use crate::bar::pathway_class;
 
-/// Draws `attribution` over the structure written as `smiles`, or says why it cannot.
-fn drawing(smiles: &str, attribution: &Attribution) -> Result<String, String> {
-    let depiction = depict(smiles).map_err(|error| error.to_string())?;
+/// Draws `attribution` over the molecule it attributes, or says why it cannot.
+fn drawing(attribution: &Attribution) -> Result<String, DepictError> {
+    let depiction = depict_molecule(attribution.molecule())?;
     let classes: Vec<String> = attribution
         .units()
         .iter()
@@ -36,7 +36,7 @@ pub(crate) fn StructureThumbnail(smiles: String) -> Element {
     let svg = attributor
         .attribute(&smiles)
         .map_err(|error| error.to_string())
-        .and_then(|attribution| drawing(&smiles, &attribution));
+        .and_then(|attribution| drawing(&attribution).map_err(|error| error.to_string()));
     match svg {
         Ok(svg) => rsx! {
             div { class: "structure-drawing thumbnail", dangerous_inner_html: svg }
@@ -61,7 +61,7 @@ pub(crate) fn StructureDrawing(smiles: String) -> Element {
     let reference = attribution.class().map(Class::reference);
     rsx! {
         div { class: "structure",
-            match drawing(&smiles, &attribution) {
+            match drawing(&attribution) {
                 Ok(svg) => rsx! {
                     div { class: "structure-drawing", dangerous_inner_html: svg }
                 },

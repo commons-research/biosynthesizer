@@ -143,5 +143,13 @@ pub enum DepictError {
 /// # Errors
 /// Returns an error for invalid SMILES, unsupported molecular graphs or a non-finite layout.
 pub fn depict(smiles: &str) -> Result<Depiction, DepictError> {
-    layout::depict(smiles)
+    layout::depict(&smiles.parse().map_err(DepictError::InvalidSmiles)?)
+}
+
+/// Computes a planar skeletal depiction of a parsed molecule, whose atom ids it keeps.
+///
+/// # Errors
+/// Returns an error for unsupported molecular graphs or a non-finite layout.
+pub fn depict_molecule(molecule: &smiles_rs::Smiles) -> Result<Depiction, DepictError> {
+    layout::depict(molecule)
 }

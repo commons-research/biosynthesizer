@@ -130,3 +130,29 @@ fn unassigned_carbons_are_reported_by_index() {
     assert_eq!(attribution.unassigned_carbons(), vec![0]);
     assert!(attribution.coverage().abs() < f64::EPSILON);
 }
+
+#[test]
+fn a_pyridone_nitrogen_makes_an_alkaloid_whichever_tautomer_is_written() {
+    let attributor = Attributor::new();
+    for smiles in [
+        "Oc1ccccn1",
+        "O=c1cccc[nH]1",
+        "Cc1cnc(O)nc1O",
+        "Cc1c[nH]c(=O)[nH]c1=O",
+    ] {
+        let attribution = attributor.attribute(smiles).expect("pyridone parses");
+        assert_eq!(attribution.class(), Some(Class::Alkaloids), "{smiles}");
+    }
+}
+
+#[test]
+fn a_4_hydroxycoumarin_is_a_coumarin_whichever_tautomer_is_written() {
+    let attributor = Attributor::new();
+    for smiles in ["O=c1cc(O)c2cccc(O)c2o1", "Oc1cc(=O)c2cccc(O)c2o1"] {
+        let attribution = attributor
+            .attribute(smiles)
+            .expect("hydroxycoumarin parses");
+        assert_eq!(attribution.class(), Some(Class::Coumarins), "{smiles}");
+        assert_eq!(attribution.carbons(Pathway::Shikimate), 9, "{smiles}");
+    }
+}

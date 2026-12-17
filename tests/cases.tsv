@@ -46,7 +46,9 @@ lupinine	OCC1CCCN2CCCCC12	amino acid=10	Dewick 2009, ch. 6, quinolizidine alkalo
 coniine	CCCC1CCCCN1	acetate=8	Dewick 2009, ch. 6, alkaloids formed by amination reactions
 caffeine	Cn1cnc2c1c(=O)n(C)c(=O)n2C	nucleotide=5;one-carbon=3	Dewick 2009, ch. 6, purine alkaloids
 penicillin G	CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O	amino acid=8;shikimate=8	Dewick 2009, ch. 7, beta-lactam antibiotics
+penicillin G written as an imidic acid	CC1(C)SC2C(N=C(O)Cc3ccccc3)C(=O)N2C1C(=O)O	amino acid=8;shikimate=8	Dewick 2009, ch. 7, beta-lactam antibiotics
 cyclo(Leu-Pro)	CC(C)CC1NC(=O)C2CCCN2C1=O	amino acid=11	Dewick 2009, ch. 7, peptides
+cyclo(Leu-Pro) written as an imidic acid	CC(C)CC1N=C(O)C2CCCN2C1=O	amino acid=11	Dewick 2009, ch. 7, peptides
 glucose	OCC1OC(O)C(O)C(O)C1O	carbohydrate=6	Dewick 2009, ch. 8, monosaccharides
 sucrose	OCC1OC(OC2(CO)OC(CO)C(O)C2O)C(O)C(O)C1O	carbohydrate=12	Dewick 2009, ch. 8, oligosaccharides
 p-cymene	Cc1ccc(C(C)C)cc1	terpenoid=10	Dewick 2009, ch. 5, monoterpenes

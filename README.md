@@ -24,6 +24,8 @@ assert_eq!(naringenin.class(), Some(Class::FlavonoidsAndStilbenes));
 
 More than one pathway marks a hybrid origin. Each unit names the rule that located it and the chapter of Dewick behind that rule.
 
+A structure is read as its canonical tautomer from [tautome-rs](https://github.com/commons-research/tautome-rs), with hydrogens moving between N, O and S only, so a peptide written with imidic acids gets the answer of its amide form while sugars, enols and stereocentres stay as written. Atom ids of the units index `Attribution::molecule`, the structure that was read.
+
 A class follows the chapters and sections of the book, as in `alkaloids > alkaloids derived from tryptophan > terpenoid indole alkaloids`, and cites its pages. A pathway says where carbon comes from, so an alkaloid keeps its shikimate, terpenoid or acetate carbons and gains its class from the amino acid that supplies its nitrogen.
 
 The `cli` feature builds a command line that attributes one structure or every row of a table.
