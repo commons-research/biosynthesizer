@@ -12,15 +12,15 @@ use crate::{
     Class, Pathway, Unit,
 };
 
-/// A substructure the class table asks for or excludes.
+/// A substructure the class table asks for or excludes, or a packing rule of the unit table takes as a sign.
 #[derive(Clone, Copy)]
 pub(crate) struct Substructure {
     /// What a chemist calls it, written without an article so that it fits after "the marker".
-    name: &'static str,
-    smarts: &'static str,
+    pub(crate) name: &'static str,
+    pub(crate) smarts: &'static str,
 }
 
-const fn substructure(name: &'static str, smarts: &'static str) -> Substructure {
+pub(crate) const fn substructure(name: &'static str, smarts: &'static str) -> Substructure {
     Substructure { name, smarts }
 }
 
@@ -196,7 +196,7 @@ const NITROGEN: Substructure = substructure("nitrogen", "[#7]");
 const RING_NITROGEN: Substructure = substructure("ring nitrogen", "[#7;R;!$([#7]~[#8])]");
 const AROMATIC_LACTAM_NITROGEN: Substructure =
     substructure("pyridone nitrogen", "[n;$(n~c=[OX1])]");
-const STEROID_NUCLEUS: Substructure = substructure(
+pub(crate) const STEROID_NUCLEUS: Substructure = substructure(
     "steroid nucleus",
     "[#6]1~[#6]~[#6]~[#6]2~[#6](~[#6]~1)~[#6]~[#6]~[#6]1~[#6]~2~[#6]~[#6]~[#6]2~[#6]~[#6]~[#6]~[#6]~1~2",
 );

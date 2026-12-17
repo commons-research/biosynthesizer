@@ -295,6 +295,7 @@ enum Matcher {
         positions: Vec<usize>,
         block: BuildingBlock,
         minimum_linked_units: usize,
+        signs: Vec<CompiledQuery>,
     },
     Fragment,
 }
@@ -387,9 +388,13 @@ fn compile(rule: &'static Rule) -> Matcher {
             smarts,
             block,
             minimum_linked_units,
-            ..
+            signs,
         } => {
             let (query, maps) = parse(rule.name, smarts);
+            let signs = signs
+                .iter()
+                .map(|sign| parse(rule.name, sign.smarts).0)
+                .collect();
             let positions = maps
                 .iter()
                 .enumerate()
@@ -400,6 +405,7 @@ fn compile(rule: &'static Rule) -> Matcher {
                 positions,
                 block,
                 minimum_linked_units,
+                signs,
             }
         }
         RuleKind::Fragment { .. } => Matcher::Fragment,
@@ -698,6 +704,7 @@ impl<'a> Workspace<'a> {
                     positions,
                     block,
                     minimum_linked_units,
+                    signs,
                 },
                 _,
             ) => {
@@ -719,12 +726,11 @@ impl<'a> Workspace<'a> {
                         .into_iter()
                         .map(|index| core::mem::take(&mut candidates[index]))
                         .collect();
-                for cluster in self.linked_clusters(&packed) {
-                    if cluster.len() >= *minimum_linked_units {
-                        for index in cluster {
-                            self.claim(compiled.rule, *block, core::mem::take(&mut packed[index]));
-                        }
-                    }
+                let mut clusters = self.linked_clusters(&packed);
+                clusters.retain(|cluster| cluster.len() >= *minimum_linked_units);
+                self.retain_signed(&mut clusters, &packed, signs);
+                for index in clusters.into_iter().flatten() {
+                    self.claim(compiled.rule, *block, core::mem::take(&mut packed[index]));
                 }
             }
             (
@@ -780,6 +786,47 @@ impl<'a> Workspace<'a> {
             anchors.contains(&unit.block)
                 && (located_by.is_empty() || located_by.contains(&unit.rule))
         })
+    }
+
+    /// Keeps the clusters of `packed` units that lie on a carbon skeleton showing one of the `signs`, and all of them when no sign is listed.
+    ///
+    /// A carbon skeleton is every carbon reached through carbon to carbon bonds, whatever unit holds it.
+    /// It shows a sign when a match of the pattern has its first atom in it.
+    fn retain_signed(
+        &self,
+        clusters: &mut Vec<Vec<usize>>,
+        packed: &[Vec<usize>],
+        signs: &[CompiledQuery],
+    ) {
+        if signs.is_empty() {
+            return;
+        }
+        let mut has_sign = vec![false; self.is_carbon.len()];
+        for sign in signs {
+            if clusters
+                .iter()
+                .all(|cluster| has_sign[packed[cluster[0]][0]])
+            {
+                break;
+            }
+            for found in sign.substructure_matches(self.target) {
+                let start = found[0];
+                if has_sign[start] || !self.is_carbon[start] {
+                    continue;
+                }
+                has_sign[start] = true;
+                let mut pending = vec![start];
+                while let Some(atom) = pending.pop() {
+                    for &neighbor in &self.neighbors[atom] {
+                        if self.is_carbon[neighbor] && !has_sign[neighbor] {
+                            has_sign[neighbor] = true;
+                            pending.push(neighbor);
+                        }
+                    }
+                }
+            }
+        }
+        clusters.retain(|cluster| has_sign[packed[cluster[0]][0]]);
     }
 
     fn all_free(&self, atoms: &[usize]) -> bool {
