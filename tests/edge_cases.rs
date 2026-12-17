@@ -253,3 +253,45 @@ fn the_prenyl_lactam_of_a_cyclopiazonic_acid_relative_is_not_an_isoindolone() {
     assert_eq!(speradine.carbons(Pathway::Shikimate), 10);
     assert_eq!(speradine.carbons(Pathway::Terpenoid), 5);
 }
+
+#[test]
+fn a_polyketide_chain_closed_by_an_amino_acid_makes_a_hybrid() {
+    let attributor = Attributor::new();
+    for (name, smiles) in [
+        (
+            "equisetin",
+            "CC=CC1C=CC2CC(C)CCC2C1(C)C(O)=C1C(=O)C(CO)N(C)C1=O",
+        ),
+        (
+            "tenellin",
+            "CCC(C)C=C(C)C=CC(=O)c1c(O)c(-c2ccc(O)cc2)cn(O)c1=O",
+        ),
+        (
+            "cytochalasin B",
+            "C=C1C(C)C2C(Cc3ccccc3)NC(=O)C23OC(=O)C=CC(O)CCCC(C)CC=CC3C1O",
+        ),
+        (
+            "chaetoglobosin A",
+            "CC1=CC(C)CC=CC2C3OC3(C)C(C)C3C(Cc4c[nH]c5ccccc45)NC(=O)C23C(=O)C=CC(=O)C1O",
+        ),
+    ] {
+        let attribution = attributor.attribute(smiles).expect("the hybrid parses");
+        assert_eq!(
+            attribution.class(),
+            Some(Class::PolyketideAminoAcidHybrids),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn a_polyketide_amino_acid_hybrid_is_filed_with_the_polyketides() {
+    assert_eq!(
+        Class::PolyketideAminoAcidHybrids.parent(),
+        Some(Class::FattyAcidsAndPolyketides)
+    );
+    assert_eq!(
+        Class::PolyketideAminoAcidHybrids.name(),
+        "polyketide-amino acid hybrids"
+    );
+}
