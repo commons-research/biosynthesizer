@@ -28,7 +28,7 @@ A structure is read as its canonical tautomer from [tautome-rs](https://github.c
 
 A class follows the chapters and sections of the book, as in `alkaloids > alkaloids derived from tryptophan > terpenoid indole alkaloids`, and cites its pages. A family the book has no section for, such as the polyketide-amino acid hybrids, is a class of its own under the chapter of its skeleton and cites the reviews that define it. A pathway says where carbon comes from, so an alkaloid keeps its shikimate, terpenoid or acetate carbons and gains its class from the amino acid that supplies its nitrogen.
 
-`Attribution::core` is the core skeleton, the largest set of carbons held together by carbon to carbon bonds and amide bonds once sugar and one-carbon units are set aside, with the number of units of each block in it. `Attribution::partners` lists the other skeletons of the molecule, which hang on the core through esters, ethers or sugars, so the acetyl group of an acetylated sterol is a partner and the residues of a peptide form one core.
+`Attribution::core` is the core skeleton, the largest set of carbons held together by carbon to carbon bonds and amide bonds once sugar units and one-carbon units on a heteroatom are set aside, with the number of units of each block in it. `Attribution::partners` lists the other skeletons of the molecule, which hang on the core through esters, ethers or sugars, so the acetyl group of an acetylated sterol is a partner and the residues of a peptide form one core.
 
 The `cli` feature builds a command line that attributes one structure or every row of a table.
 

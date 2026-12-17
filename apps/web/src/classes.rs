@@ -103,7 +103,7 @@ pub(crate) fn Catalogue() -> Element {
                 p { class: "hint",
                     "A class says where Dewick files a compound. The {class_rules().len()} rows are tried in this order, "
                     "and the first row a structure meets in full names its class. "
-                    "The skeleton is the largest set of carbons joined by carbon to carbon bonds once sugar and one-carbon units are set aside."
+                    "The skeleton is the largest set of carbons joined by carbon to carbon bonds once sugar units and one-carbon units on a heteroatom are set aside."
                 }
                 input {
                     r#type: "search",

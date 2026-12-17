@@ -36,6 +36,21 @@ fn the_larger_of_two_ester_linked_skeletons_is_the_core() {
 }
 
 #[test]
+fn a_one_carbon_unit_on_carbon_belongs_to_the_skeleton_it_is_bonded_to() {
+    let ergosterol = attribute("CC(C)C(C)C=CC(C)C1CCC2C3=CC=C4CC(O)CCC4(C)C3CCC12C");
+    assert_eq!(ergosterol.core_summary(), "C1:1;C5:6");
+    let core = ergosterol.core().expect("the ergostane skeleton");
+    assert_eq!(core.carbon_atoms().len(), 28);
+}
+
+#[test]
+fn a_one_carbon_unit_on_oxygen_belongs_to_no_skeleton() {
+    let vanillin = attribute("COc1cc(C=O)ccc1O");
+    assert_eq!(vanillin.core_summary(), "C6C1:1");
+    assert_eq!(vanillin.partner_summary(), "");
+}
+
+#[test]
 fn chain_units_are_counted_from_their_carbons() {
     let cholesteryl_acetate = attribute("CC(C)CCCC(C)C1CCC2C3CC=C4CC(OC(C)=O)CCC4(C)C3CCC12C");
     assert_eq!(cholesteryl_acetate.core_summary(), "C5:6");

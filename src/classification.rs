@@ -148,7 +148,7 @@ impl ClassRule {
 ///
 /// The first row whose requirements a structure all meets names its class. The skeleton a
 /// requirement speaks of is the largest set of carbons joined by carbon to carbon bonds once
-/// sugar and one-carbon units are set aside.
+/// sugar units and one-carbon units on a heteroatom are set aside.
 #[must_use]
 pub const fn class_rules() -> &'static [ClassRule] {
     CLASS_RULES
@@ -727,7 +727,7 @@ impl Classifier {
     /// Names the class of a structure from the units located in it.
     ///
     /// `core` counts, per pathway, the carbons of the largest carbon skeleton left once sugar
-    /// and one-carbon units are set aside. Esters, amides and glycosides therefore do not weigh
+    /// units and one-carbon units on a heteroatom are set aside. Esters, amides and glycosides therefore do not weigh
     /// on the class of the skeleton they decorate.
     pub(crate) fn classify(
         &self,
