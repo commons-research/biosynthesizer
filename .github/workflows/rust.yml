@@ -36,6 +36,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
+      # Compiled dependencies are kept between runs. The crates of the workspace are compiled again.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo test --workspace --all-features --locked
 
   clippy:
@@ -49,6 +57,13 @@ jobs:
         with:
           toolchain: stable
           components: clippy
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
   web:
@@ -63,6 +78,13 @@ jobs:
           toolchain: stable
           targets: wasm32-unknown-unknown
           components: clippy
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo clippy -p biosynthesizer-web --target wasm32-unknown-unknown --locked -- -D warnings
 
   docs:
@@ -75,6 +97,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo doc --workspace --no-deps --all-features --locked
         env:
           RUSTDOCFLAGS: -D warnings
