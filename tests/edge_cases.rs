@@ -125,6 +125,32 @@ fn summaries_list_pathways_by_share_and_blocks_by_appearance() {
 }
 
 #[test]
+fn an_acetyl_group_on_the_nitrogen_of_a_lysine_unit_stays_acetate() {
+    let attribution = Attributor::new()
+        .attribute("O=C1C=CC=C2N1CC3CN(C(=O)C)CC2C3")
+        .expect("N-acetylcytisine parses");
+    assert_eq!(attribution.carbons(Pathway::AminoAcid), 11);
+    assert_eq!(attribution.carbons(Pathway::Acetate), 2);
+}
+
+#[test]
+fn a_formyl_group_on_the_nitrogen_of_a_lysine_unit_is_not_a_lysine_carbon() {
+    let attribution = Attributor::new()
+        .attribute("O=CN1CC2CN3C=CC(=O)CC3C(C2)C1CC=C")
+        .expect("the N-formyl quinolizidine parses");
+    assert_eq!(attribution.carbons(Pathway::AminoAcid), 14);
+    assert_eq!(attribution.unassigned_carbons(), vec![1]);
+}
+
+#[test]
+fn a_lactam_carbon_in_the_ring_of_a_lysine_unit_stays_a_lysine_carbon() {
+    let attribution = Attributor::new()
+        .attribute("O=C1CCCC2C3CCCN4CCCC(CN12)C34")
+        .expect("matrine parses");
+    assert_eq!(attribution.carbons(Pathway::AminoAcid), 15);
+}
+
+#[test]
 fn unassigned_carbons_are_reported_by_index() {
     let attribution = Attributor::new().attribute("C").expect("methane parses");
     assert_eq!(attribution.unassigned_carbons(), vec![0]);

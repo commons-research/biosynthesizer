@@ -66,7 +66,7 @@ fn a_fragment_states_its_size_and_its_anchors() {
     );
     assert_eq!(
         rule("nitrogen-linked-lysine-unit").mechanism(),
-        "4 to 6 unassigned carbons joined by carbon to carbon bonds or through an unassigned nitrogen form one C5N unit when at least 2 bonds link them to atoms of C5N units."
+        "4 to 6 unassigned carbons joined by carbon to carbon bonds or through an unassigned nitrogen, leaving out an acyl group on that nitrogen, form one C5N unit when at least 2 bonds link them to atoms of C5N units."
     );
     assert_eq!(
         rule("hybrid-polyketide-chain").mechanism(),

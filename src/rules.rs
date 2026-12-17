@@ -128,7 +128,7 @@ impl Rule {
                         "them",
                     ),
                     (_, FragmentLinks::CarbonOrFreeNitrogen) => (
-                        "unassigned carbons joined by carbon to carbon bonds or through an unassigned nitrogen form",
+                        "unassigned carbons joined by carbon to carbon bonds or through an unassigned nitrogen, leaving out an acyl group on that nitrogen, form",
                         "them",
                     ),
                 };
@@ -216,6 +216,8 @@ pub(crate) enum FragmentLinks {
     /// Carbon to carbon bonds, so the fragment holds carbons only.
     Carbon,
     /// Carbon to carbon bonds and nitrogens that no unit holds, which then belong to the fragment.
+    ///
+    /// An acyl group on such a nitrogen stays outside, unless a ring holds the bond as in a lactam.
     CarbonOrFreeNitrogen,
 }
 
