@@ -742,7 +742,9 @@ sinalbin	C[N+](C)(C)CCOC(=O)/C=C/C1=CC(=C(C(=C1)OC)O)OC.C1=CC(=CC=C1CC(=NOS(=O)(
 glucoraphanin	CS(=O)CCCC/C(=N\OS(=O)(=O)O)/S[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 479	9548634
 gluconasturtiin	C1=CC=C(C=C1)CCC(=NOS(=O)(=O)O)S[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 479	656555
 progoitrin	C=C[C@@H](CC(=NOS(=O)(=O)O)S[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O)O	glucosinolates	ok	Dewick 2009, p. 479	5281139
-sulforaphane	CS(=O)CCCCN=C=S	glucosinolates	ok	Dewick 2009, p. 479	5350
+sulforaphane	CS(=O)CCCCN=C=S	mustard oils	ok	Dewick 2009, p. 479	5350
+allylisothiocyanate	C=CCN=C=S	mustard oils	ok	Dewick 2009, p. 478	5971
+acrinylisothiocyanate	C1=CC(=CC=C1CN=C=S)O	mustard oils	ok	Dewick 2009, p. 477	160611
 glucobrassicin	C1=CC=C2C(=C1)C(=CN2)CC(=NOS(=O)(=O)O)S[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 478	656506
 desulfoglucosinolate of sinalbin	C1=CC(=CC=C1C/C(=N/O)/S[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O)O	glucosinolates	ok	Dewick 2009, p. 478	46173871
 alliin	C=CC[S@](=O)C[C@@H](C(=O)O)N	cysteine sulfoxides	ok	Dewick 2009, p. 480	9576089
