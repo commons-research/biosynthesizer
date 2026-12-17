@@ -45,7 +45,8 @@ pub enum BuildingBlock {
 }
 
 impl BuildingBlock {
-    pub(crate) const ALL: [Self; 17] = [
+    /// Order in which the building blocks are listed.
+    pub const ALL: [Self; 17] = [
         Self::C1,
         Self::C2,
         Self::C5,
@@ -86,6 +87,58 @@ impl BuildingBlock {
             Self::AminoAcid => "amino acid",
             Self::Sugar => "sugar",
             Self::Purine => "purine",
+        }
+    }
+
+    /// What the block is and where it comes from, as one sentence.
+    #[must_use]
+    pub const fn description(self) -> &'static str {
+        match self {
+            Self::C1 => "Methyl or methylenedioxy carbon from S-adenosylmethionine.",
+            Self::C2 => "Acetate unit, through malonyl-CoA or methylmalonyl-CoA.",
+            Self::C5 => "Isoprene unit.",
+            Self::Secologanin => {
+                "Secologanin fragment of nine or ten carbons found in terpenoid indole alkaloids."
+            }
+            Self::C6C3 => "Phenylpropyl unit from phenylalanine or tyrosine.",
+            Self::C6C2 => "Phenylethyl unit, a shortened phenylpropyl unit.",
+            Self::C6C1 => "Benzyl unit, a shortened phenylpropyl unit.",
+            Self::C6C2N => "Phenylethylamine unit from phenylalanine or tyrosine.",
+            Self::IndoleC2N => "Tryptamine unit from tryptophan.",
+            Self::Anthranilate => "Anthranilic acid unit.",
+            Self::C4N => "Pyrrolidine unit from ornithine.",
+            Self::C5N => "Piperidine unit from lysine.",
+            Self::NicotinicAcid => "Pyridine unit from nicotinic acid.",
+            Self::Histidine => "Imidazole unit with its two side-chain carbons, from histidine.",
+            Self::AminoAcid => "Aliphatic amino acid residue.",
+            Self::Sugar => "Monosaccharide, cyclitol or glycerol unit.",
+            Self::Purine => "Purine ring.",
+        }
+    }
+
+    /// SMILES of the unit on its own, without what a natural product adds to it.
+    ///
+    /// A unit found in a structure may be shorter, longer or rearranged.
+    #[must_use]
+    pub const fn skeleton(self) -> &'static str {
+        match self {
+            Self::C1 => "C",
+            Self::C2 => "CC",
+            Self::C5 => "CC(C)CC",
+            Self::Secologanin => "CCC(C)C(CC)C(C)C",
+            Self::C6C3 => "CCCc1ccccc1",
+            Self::C6C2 => "CCc1ccccc1",
+            Self::C6C1 => "Cc1ccccc1",
+            Self::C6C2N => "NCCc1ccccc1",
+            Self::IndoleC2N => "NCCc1c[nH]c2ccccc12",
+            Self::Anthranilate => "Cc1ccccc1N",
+            Self::C4N => "C1CCNC1",
+            Self::C5N => "C1CCNCC1",
+            Self::NicotinicAcid => "c1ccncc1",
+            Self::Histidine => "CCc1c[nH]cn1",
+            Self::AminoAcid => "NCC=O",
+            Self::Sugar => "OCC1OC(O)C(O)C(O)C1O",
+            Self::Purine => "c1ncc2[nH]cnc2n1",
         }
     }
 

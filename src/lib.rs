@@ -14,3 +14,4 @@ pub use building_block::BuildingBlock;
 pub use class::Class;
 pub use error::Error;
 pub use pathway::Pathway;
+pub use rules::{Rule, rules};

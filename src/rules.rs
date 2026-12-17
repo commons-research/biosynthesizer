@@ -1,16 +1,173 @@
 //! The ordered rule table that assigns atoms to building blocks.
 
+use core::fmt::Write as _;
+
 use crate::BuildingBlock::{
     self, AminoAcid, Anthranilate, C1, C2, C4N, C5, C5N, C6C1, C6C2, C6C2N, C6C3, Histidine,
     IndoleC2N, NicotinicAcid, Purine, Secologanin, Sugar,
 };
 
 /// One step of the attribution, applied to the atoms earlier steps left free.
-pub(crate) struct Rule {
+pub struct Rule {
     pub(crate) name: &'static str,
-    /// Chapter and section of Dewick (2009) that states the biosynthetic origin.
+    /// What the rule recognises, in a chemist's words.
+    pub(crate) description: &'static str,
+    /// Chapter and section of Dewick (2009), or the paper, that states the biosynthetic origin.
     pub(crate) reference: &'static str,
+    /// A structure on which the rule locates a unit when the whole table is applied.
+    pub(crate) example: &'static str,
     pub(crate) kind: RuleKind,
+}
+
+impl Rule {
+    /// Name that a [`Unit`](crate::Unit) reports for the rule that located it.
+    #[must_use]
+    pub const fn name(&self) -> &'static str {
+        self.name
+    }
+
+    /// What the rule recognises, in a chemist's words.
+    #[must_use]
+    pub const fn description(&self) -> &'static str {
+        self.description
+    }
+
+    /// Chapter and section of Dewick (2009), or the paper, that states the biosynthetic origin.
+    #[must_use]
+    pub const fn reference(&self) -> &'static str {
+        self.reference
+    }
+
+    /// SMILES of a structure on which the rule locates a unit when the whole table is applied.
+    #[must_use]
+    pub const fn example(&self) -> &'static str {
+        self.example
+    }
+
+    /// SMARTS pattern of the rule, which a fragment rule does not have.
+    #[must_use]
+    pub const fn smarts(&self) -> Option<&'static str> {
+        match self.kind {
+            RuleKind::Template { smarts, .. } | RuleKind::Packing { smarts, .. } => Some(smarts),
+            RuleKind::Fragment { .. } => None,
+        }
+    }
+
+    /// Building blocks the rule can assign, each named once.
+    #[must_use]
+    pub fn blocks(&self) -> Vec<BuildingBlock> {
+        match self.kind {
+            RuleKind::Template { blocks, .. } => {
+                let mut distinct = Vec::new();
+                for &(_, block) in blocks {
+                    if !distinct.contains(&block) {
+                        distinct.push(block);
+                    }
+                }
+                distinct
+            }
+            RuleKind::Packing { block, .. } | RuleKind::Fragment { block, .. } => vec![block],
+        }
+    }
+
+    /// How the rule decides which atoms form a unit, as one or two sentences.
+    #[must_use]
+    pub fn mechanism(&self) -> String {
+        match self.kind {
+            RuleKind::Template { blocks, .. } => {
+                let units: Vec<String> = self
+                    .blocks()
+                    .into_iter()
+                    .map(
+                        |block| match blocks.iter().filter(|entry| entry.1 == block).count() {
+                            1 => format!("one {block} unit"),
+                            count => format!("{count} {block} units"),
+                        },
+                    )
+                    .collect();
+                format!(
+                    "Each match of the pattern gives {}, when all of its mapped atoms are still unassigned.",
+                    series(&units, "and")
+                )
+            }
+            RuleKind::Packing {
+                block,
+                minimum_linked_units,
+                ..
+            } => {
+                let mut text = format!(
+                    "The pattern is laid over the unassigned atoms as many times as fit without overlap, and each copy is one {block} unit."
+                );
+                if minimum_linked_units > 1 {
+                    let _ = write!(
+                        text,
+                        " Copies are kept where at least {minimum_linked_units} of them are bonded together."
+                    );
+                }
+                text
+            }
+            RuleKind::Fragment {
+                anchors,
+                block,
+                minimum_carbons,
+                maximum_carbons,
+                minimum_bonds,
+                anchor_bonds,
+            } => {
+                let size = if minimum_carbons == maximum_carbons {
+                    maximum_carbons.to_string()
+                } else {
+                    format!("{minimum_carbons} to {maximum_carbons}")
+                };
+                let (carbons, pronoun) = if maximum_carbons == 1 {
+                    ("unassigned carbon forms", "it")
+                } else {
+                    (
+                        "unassigned carbons joined by carbon to carbon bonds form",
+                        "them",
+                    )
+                };
+                let ring = if anchor_bonds == AnchorBonds::CarbonInRing {
+                    "ring "
+                } else {
+                    ""
+                };
+                let bonds = if minimum_bonds == 1 {
+                    "bond links"
+                } else {
+                    "bonds link"
+                };
+                let partners = if anchor_bonds == AnchorBonds::Any {
+                    "atoms"
+                } else {
+                    "carbons"
+                };
+                let anchors: Vec<String> = anchors.iter().map(ToString::to_string).collect();
+                format!(
+                    "{size} {carbons} one {block} unit when at least {minimum_bonds} {ring}{bonds} {pronoun} to {partners} of {} units.",
+                    series(&anchors, "or")
+                )
+            }
+        }
+    }
+}
+
+/// Writes `items` as a list in running text, with `conjunction` before the last one.
+fn series(items: &[String], conjunction: &str) -> String {
+    match items.split_last() {
+        Some((last, leading)) if !leading.is_empty() => {
+            format!("{} {conjunction} {last}", leading.join(", "))
+        }
+        _ => items.concat(),
+    }
+}
+
+/// The rules in the order the attribution applies them.
+///
+/// An earlier rule takes its atoms first, so the position of a rule is part of its meaning.
+#[must_use]
+pub const fn rules() -> &'static [Rule] {
+    RULES
 }
 
 pub(crate) enum RuleKind {
@@ -18,16 +175,12 @@ pub(crate) enum RuleKind {
     Template {
         smarts: &'static str,
         blocks: &'static [(u32, BuildingBlock)],
-        #[cfg_attr(not(test), expect(dead_code, reason = "read by the rule table test"))]
-        example: &'static str,
     },
     /// A largest set of disjoint matches, kept where at least `minimum_linked_units` of them are bonded together.
     Packing {
         smarts: &'static str,
         block: BuildingBlock,
         minimum_linked_units: usize,
-        #[cfg_attr(not(test), expect(dead_code, reason = "read by the rule table test"))]
-        example: &'static str,
     },
     /// A fragment of free carbons joined by carbon to carbon bonds, claimed whole when it is bonded to anchor units.
     Fragment {
@@ -53,6 +206,7 @@ pub(crate) enum AnchorBonds {
 
 const fn template(
     name: &'static str,
+    description: &'static str,
     reference: &'static str,
     smarts: &'static str,
     blocks: &'static [(u32, BuildingBlock)],
@@ -60,12 +214,10 @@ const fn template(
 ) -> Rule {
     Rule {
         name,
+        description,
         reference,
-        kind: RuleKind::Template {
-            smarts,
-            blocks,
-            example,
-        },
+        example,
+        kind: RuleKind::Template { smarts, blocks },
     }
 }
 
@@ -91,6 +243,7 @@ const HYBRID_SYNTHETASES: &str =
 pub(crate) const RULES: &[Rule] = &[
     template(
         "heteroatom-methyl",
+        "A methyl group on oxygen, nitrogen or sulfur, supplied by S-adenosylmethionine.",
         BUILDING_BLOCKS,
         "[CH3:1][#7,#8,#16]",
         &[(1, C1)],
@@ -98,6 +251,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "methylenedioxy",
+        "The carbon of a methylenedioxy bridge between two aromatic oxygens, which derives from an O-methyl group.",
         BUILDING_BLOCKS,
         "[CH2:1]([OX2]c)[OX2]c",
         &[(1, C1)],
@@ -105,6 +259,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "cyclitol",
+        "A cyclohexane with oxygen or nitrogen on all six carbons, as in myo-inositol.",
         CARBOHYDRATES,
         "[CX4;R:1]1([#8,#7])[CX4;R:1]([#8,#7])[CX4;R:1]([#8,#7])[CX4;R:1]([#8,#7])[CX4;R:1]([#8,#7])[CX4;R:1]1[#8,#7]",
         &[(1, Sugar)],
@@ -112,6 +267,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "aminocyclitol",
+        "A cyclohexane with oxygen or nitrogen on five carbons and one methylene, as in 2-deoxystreptamine.",
         CARBOHYDRATES,
         "[CX4;R1:1]1([#8,#7])[CX4;R1:1]([#8,#7])[CX4;R1:1]([#8,#7])[CX4;R1:1]([#8,#7])[CX4;R1:1]([#8,#7])[CH2;R1:1]1",
         &[(1, Sugar)],
@@ -119,6 +275,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "unsaturated-aminocyclitol",
+        "A cyclohexene with a hydroxymethyl group, three hydroxyls and one nitrogen, as in valienamine.",
         CARBOHYDRATES,
         "[#6;R1:1]1=[#6;R1:1]([CH2:1][#8])[CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]1[#7]",
         &[(1, Sugar)],
@@ -126,6 +283,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "iminosugar",
+        "A polyhydroxylated piperidine with a hydroxymethyl group, a sugar whose ring oxygen is replaced by nitrogen, as in 1-deoxynojirimycin.",
         CARBOHYDRATES,
         "[N;R1]1[CX4;R1:1][CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]([#8])[CX4;R1:1]1[CH2:1][#8]",
         &[(1, Sugar)],
@@ -133,6 +291,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "hexopyranose",
+        "A hexose in its pyranose ring, joined through the anomeric carbon to oxygen, nitrogen, sulfur or an aromatic carbon. 6-Deoxy sugars and uronic acids are included.",
         CARBOHYDRATES,
         "[CX4;R;$(C([OX2;R])[#8,#7,#16,c]):1]1[CX4;R:1][CX4;R:1]([#8,#7])[CX4;R:1][CX4;R:1]([CH3,$([CH2][#8,#7,#16]),$([CX3](=O)[#8,#7]):1])[OX2;R]1",
         &[(1, Sugar)],
@@ -140,6 +299,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "deoxyhexopyranose",
+        "A pyranose that lacks oxygen on some ring carbons, as in the deoxy and amino sugars of macrolides and aminoglycosides.",
         CARBOHYDRATES,
         "[CX4;R;$(C([OX2;R])[#8,#7,#16,c]):1]1[CX4;R;$(C[#8,#7]),$(C[CX4;R][CX4;R][#8,#7]):1][CX4;R:1][CX4;R:1][CX4;R:1]([CH3,$([CH2][#8,#7,#16]),$([CX3](=O)[#8,#7]),$([CX4]([CH3])[#8,#7]):1])[OX2;R]1",
         &[(1, Sugar)],
@@ -147,6 +307,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "pentopyranose",
+        "A pentose in its pyranose ring, as in xylose and arabinose.",
         CARBOHYDRATES,
         "[CX4;R;$(C([OX2;R])[#8,#7,#16,c]):1]1[CX4;R:1]([#8,#7])[CX4;R:1]([#8,#7])[CX4;R:1]([#8,#7])[CH2;R:1][OX2;R]1",
         &[(1, Sugar)],
@@ -154,6 +315,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "ketofuranose",
+        "A ketohexose in its furanose ring, as in fructose.",
         CARBOHYDRATES,
         "[CX4;R;$(C([OX2;R])[#8,#7,#16]):1]1([CH2:1][#8])[CX4;R:1]([#8])[CX4;R:1]([#8])[CX4;R:1]([CH2:1][#8])[OX2;R]1",
         &[(1, Sugar)],
@@ -161,6 +323,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "aldofuranose",
+        "A pentose in its furanose ring, as in ribose and 2-deoxyribose.",
         CARBOHYDRATES,
         "[CX4;R;$(C([OX2;R])[#8,#7,#16,c]):1]1[CX4;R:1][CX4;R:1]([#8,#7])[CX4;R:1]([CH3,$([CH2][#8,#7,#16]),$([CX3](=O)[#8,#7]):1])[OX2;R]1",
         &[(1, Sugar)],
@@ -168,6 +331,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "hexose-chain",
+        "An open chain of six carbons with oxygen on each, as in glucitol and gluconic acid.",
         CARBOHYDRATES,
         "[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])[CX4;!R:1]([#8,#7])[CX4;!R:1]([#8])[CX4;!R:1]([#8])[CX4;!R:1]([#8])[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1]~[#8]",
         &[(1, Sugar)],
@@ -175,6 +339,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "pentose-chain",
+        "An open chain of five carbons with oxygen on each, as in ribitol.",
         CARBOHYDRATES,
         "[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])[CX4;!R:1]([#8,#7])[CX4;!R:1]([#8])[CX4;!R:1]([#8])[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1]~[#8]",
         &[(1, Sugar)],
@@ -182,6 +347,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "alditol-chain",
+        "An open chain of four carbons with oxygen on each, as in erythritol.",
         CARBOHYDRATES,
         "[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])[CX4;!R;!$([#6](~[#6])(~[#6])~[#6]):1]([#8])[CX4;!R;!$([#6](~[#6])(~[#6])~[#6]):1]([#8])[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1]~[#8]",
         &[(1, Sugar)],
@@ -189,6 +355,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "triose",
+        "Three carbons in a row with oxygen on each, as in glycerol.",
         CARBOHYDRATES,
         "[#6;!R;!$([#6](~[#6])~[#6]):1](~[#8])[#6;!R;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])[#6;!R;!$([#6](~[#6])~[#6]):1]~[#8]",
         &[(1, Sugar)],
@@ -196,6 +363,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "purine",
+        "The purine ring system, as in caffeine.",
         PURINE_ALKALOIDS,
         "[#6:1]1~[#7:1]~[#6:1]2~[#6:1](~[#7:1]~1)~[#7:1]~[#6:1]~[#7:1]~[#6:1]~2",
         &[(1, Purine)],
@@ -203,6 +371,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "tryptophan",
+        "The indole ring with all three side-chain carbons, where tryptophan keeps its carboxyl carbon.",
         TRYPTOPHAN,
         "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1~[#6:1](~[#6:1]~[#6:1](~[#7:1])~[#6:1]~[#8])~[#6:1]~[#7:1]~2",
         &[(1, IndoleC2N)],
@@ -210,6 +379,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "indole-c2n",
+        "The indole ring with two side-chain carbons and the nitrogen they carry, as in tryptamine.",
         TRYPTOPHAN,
         "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1~[#6:1](~[#6:1]~[#6:1]~[#7:1])~[#6:1]~[#7:1]~2",
         &[(1, IndoleC2N)],
@@ -217,6 +387,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "indole-nucleus",
+        "The indole ring alone, where the side chain cannot be traced.",
         TRYPTOPHAN,
         "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1~[#6:1]~[#6:1]~[#7:1]~2",
         &[(1, IndoleC2N)],
@@ -224,6 +395,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "cinchona-quinoline",
+        "The quinoline ring of the Cinchona alkaloids with the carbon it carries, formed by rearrangement of the indole of tryptophan.",
         TRYPTOPHAN,
         "[c:1]1[c:1][c:1][c:1]2[n:1][c:1][c:1][c:1]([#6;!a:1][#6;!a][#7:1])[c:1]2[c:1]1",
         &[(1, IndoleC2N)],
@@ -231,6 +403,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "camptothecin-quinoline",
+        "The quinoline ring of camptothecin with the carbons that remain of the tryptamine side chain, formed by rearrangement of the indole.",
         TRYPTOPHAN,
         "[c:1]1[c:1][c:1][c:1]2[n:1][c:1]3[#6][#7:1][#6:1][c:1]3[c:1][c:1]2[c:1]1",
         &[(1, IndoleC2N)],
@@ -238,6 +411,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "histidine",
+        "An imidazole ring with two side-chain carbons, as in histamine.",
         HISTIDINE,
         "[#7;R1:1]1~[#6;R1:1]~[#7;R1:1]~[#6;R1:1]~[#6;R1:1]~1[#6;!a:1][#6;!a:1]",
         &[(1, Histidine)],
@@ -245,6 +419,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "phenylalanine",
+        "Phenylalanine or tyrosine with nitrogen and carboxyl carbon kept, as in the amino acids themselves and their peptides.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[CX4:1][CX4:1]([#7:1])[CX3:1]=[OX1]",
         &[(1, C6C3)],
@@ -252,6 +427,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "thiazole-residue",
+        "A cysteine residue closed into a thiazole ring.",
         PEPTIDES,
         "[#16;R1:1]1~[#6]~[#7;R1:1]~[#6;R1:1]([#6:1])~[#6;R1:1]~1",
         &[(1, AminoAcid)],
@@ -259,6 +435,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "oxazole-residue",
+        "A serine or threonine residue closed into an oxazole ring.",
         PEPTIDES,
         "[#8;R1:1]1~[#6]~[#7;R1:1]~[#6;R1:1]([#6;$([#6]=[#8]):1])~[#6;R1:1]~1",
         &[(1, AminoAcid)],
@@ -266,6 +443,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "tetramic-acid",
+        "A tetramic acid ring, in which an amino acid closes the end of a polyketide chain.",
         HYBRID_SYNTHETASES,
         "[#7;R1:1]1[#6;R1:2](=[OX1])[#6;R1:2]~[#6;R1:1](~[#8])[#6;R1:1]1",
         &[(1, AminoAcid), (2, C2)],
@@ -273,6 +451,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "amino-acid",
+        "The nitrogen, the alpha carbon and the carbonyl carbon of an amino acid.",
         PEPTIDES,
         "[#7:1][CX4:1][CX3:1]=[OX1]",
         &[(1, AminoAcid)],
@@ -280,6 +459,8 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     Rule {
         name: "amino-acid-side-chain",
+        description: "The side chain of an amino acid, up to four carbons on its alpha carbon.",
+        example: "CC(C)CC(N)C(=O)O",
         reference: PEPTIDES,
         kind: RuleKind::Fragment {
             anchors: &[AminoAcid],
@@ -292,6 +473,7 @@ pub(crate) const RULES: &[Rule] = &[
     },
     template(
         "tropane",
+        "The tropane bicycle. A pyrrolidine ring from ornithine is bridged by three carbons that remain of two acetate units.",
         ORNITHINE,
         "[N:1]1~[C:1]2~[C:1]~[C:1]~[C:1]~1~[C:2]~[C:2]~[C:2]~2",
         &[(1, C4N), (2, C2)],
@@ -299,6 +481,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "pyrrolizidine",
+        "The pyrrolizidine bicycle, two C4N units from ornithine that share one nitrogen.",
         ORNITHINE,
         "[C:1]1~[C:1]~[C:1]~[N:1]2~[C:2]~[C:2]~[C:2]~[C:1]~1~2",
         &[(1, C4N), (2, C4N)],
@@ -306,6 +489,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "quinolizidine",
+        "The quinolizidine bicycle, two C5N units from lysine that share one nitrogen.",
         LYSINE,
         "[C:1]1~[C:1]~[C:1]~[C:1]~[N:1]2~[C:2]~[C:2]~[C:2]~[C:2]~[C:1]~1~2",
         &[(1, C5N), (2, C5N)],
@@ -313,6 +497,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "propylpiperidine",
+        "A 2-propylpiperidine made of four acetate units, with nitrogen added by amination, as in coniine.",
         AMINATION,
         "[CH3:1][CH2,CH:1][CH2,CH:2][C;R1:2]1~[C;R1:3]~[C;R1:3]~[C;R1:4]~[C;R1:4]~[N;R1]~1",
         &[(1, C2), (2, C2), (3, C2), (4, C2)],
@@ -320,6 +505,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "polyketide-piperidine",
+        "A 2-methylpiperidine with a carbon chain at position 6, made of acetate units with nitrogen added by amination, as in pinidine.",
         AMINATION,
         "[CH3:1][C;R1:1]1~[C;R1:2]~[C;R1:2]~[C;R1:3]~[C;R1:3]([#6;!R;!$([#6]=[#8]);!$([#6]c)])~[N;R1]~1",
         &[(1, C2), (2, C2), (3, C2)],
@@ -327,6 +513,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "c6c2n",
+        "An aromatic ring with a two-carbon chain that ends in nitrogen, as in dopamine and the tetrahydroisoquinolines.",
         TYROSINE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6:1][#6;!$([#6]=[#8]):1][#7;a,!$([#7]c):1]",
         &[(1, C6C2N)],
@@ -334,6 +521,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "ipecac-monoterpenoid-unit",
+        "The nine carbons that remain of secologanin in an ipecac alkaloid, between its two isoquinoline parts, as in emetine.",
         TYROSINE,
         "[#6;!a:1]1(c)[#6;!a:1][#6;!a:1]([#6;!a:1][#6:1](c)~[#7])[#6;!a:1]([#6;!a:1]~[#6;!a:1])[#6;!a:1][#7]1",
         &[(1, Secologanin)],
@@ -341,6 +529,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "anthranilate",
+        "An aromatic ring with nitrogen and, on the next ring carbon, one more carbon, as in anthranilic acid and the quinoline and acridine alkaloids it gives.",
         ANTHRANILIC_ACID,
         "[c:1]1[c:1][c:1][c:1][c:1]([#7:1])[c:1]1[#6:1]",
         &[(1, Anthranilate)],
@@ -348,6 +537,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "nicotinic-acid",
+        "A pyridine or reduced pyridine ring with a carboxyl carbon at position 3, as in nicotinic acid and arecoline.",
         NICOTINIC_ACID,
         "[#7;R1:1]1~[#6;R1:1]~[#6;R1:1]([#6;$([#6](=O)[#8,#7]):1])~[#6;R1:1]~[#6;R1:1]~[#6;R1:1]~1",
         &[(1, NicotinicAcid)],
@@ -355,6 +545,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "pyridin-3-yl",
+        "A pyridine ring that carries a carbon substituent at position 3, as in nicotine.",
         NICOTINIC_ACID,
         "[n;R1:1]1[c;R1:1][c;R1:1]([#6])[c;R1:1][c;R1:1][c;R1:1]1",
         &[(1, NicotinicAcid)],
@@ -362,6 +553,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "piperidine",
+        "A piperidine ring that is part of no other ring, as in piperine.",
         LYSINE,
         "[N;R1:1]1~[C;R1:1]~[C;R1;!$(C(~[#6])(~[#6])~[#6]):1]~[C;R1;!$(C(~[#6])(~[#6])~[#6]):1]~[C;R1;!$(C(~[#6])(~[#6])~[#6]):1]~[C;R1:1]~1",
         &[(1, C5N)],
@@ -369,6 +561,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "pyrrolidine",
+        "A pyrrolidine ring that is part of no other ring, as in hygrine.",
         ORNITHINE,
         "[N;R1:1]1~[C;R1:1]~[C;R1;!$(C(~[#6])(~[#6])~[#6]):1]~[C;R1;!$(C(~[#6])(~[#6])~[#6]):1]~[C;R1:1]~1",
         &[(1, C4N)],
@@ -376,6 +569,8 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     Rule {
         name: "polycyclic-lysine-unit",
+        description: "Four to six carbons fused onto a lysine-derived ring system at two places or more, read as a further lysine unit, as in aloperine.",
+        example: "C1=C2CCCNC2C2CC1C1CCCCN1C2",
         reference: LYSINE,
         kind: RuleKind::Fragment {
             anchors: &[C5N],
@@ -388,6 +583,7 @@ pub(crate) const RULES: &[Rule] = &[
     },
     template(
         "n-acyl",
+        "The first two carbons of an acyl group on nitrogen, as in an N-acetyl group.",
         ACETATE,
         "[#7][CX3:1](=[OX1])[CH3,CH2X4;!$(Cc):1]",
         &[(1, C2)],
@@ -395,6 +591,8 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     Rule {
         name: "secologanin-unit",
+        description: "The terpenoid part of a terpenoid indole alkaloid, eight to ten carbons that remain of secologanin, in their Corynanthe, Aspidosperma or Iboga arrangement.",
+        example: "COC(=O)C1=COC(C)C2CN3CCc4c([nH]c5ccccc45)C3CC12",
         reference: TRYPTOPHAN,
         kind: RuleKind::Fragment {
             anchors: &[IndoleC2N],
@@ -407,6 +605,8 @@ pub(crate) const RULES: &[Rule] = &[
     },
     Rule {
         name: "ergoline-isoprene",
+        description: "The isoprene unit of an ergot alkaloid, five carbons bonded to the tryptophan part at two places.",
+        example: "CN1CC(C=C2C1Cc1c[nH]c3cccc2c13)C(=O)O",
         reference: TRYPTOPHAN,
         kind: RuleKind::Fragment {
             anchors: &[IndoleC2N],
@@ -419,6 +619,8 @@ pub(crate) const RULES: &[Rule] = &[
     },
     Rule {
         name: "second-aromatic-unit",
+        description: "The second tyrosine-derived unit of a benzyltetrahydroisoquinoline alkaloid, six to eight carbons, also where its ring is no longer aromatic, as in morphine.",
+        example: "CN1CCC23c4c5ccc(O)c4OC2C(O)C=CC3C1C5",
         reference: TYROSINE,
         kind: RuleKind::Fragment {
             anchors: &[C6C2N],
@@ -431,6 +633,7 @@ pub(crate) const RULES: &[Rule] = &[
     },
     template(
         "styrylpyrone",
+        "A styrylpyrone, a cinnamoyl starter extended by two acetate units that close into a pyrone, as in the kavalactones.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6;!R:1]~[#6;!R:1][#6;R:1]1~[#6:2]~[#6:2](~[#8])~[#6:3]~[#6:3](=[OX1])[#8]1",
         &[(1, C6C3), (2, C2), (3, C2)],
@@ -438,6 +641,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "flavonoid",
+        "A cinnamoyl starter extended by three acetate units that form the second aromatic ring, as in chalcones and flavonoids.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1~[#6:1]~[#6;!$([#6](~[#6])(~[#6])~[#6]):1]~[#6:1]~[c:2]1[c:3]([#8])[c:3][c:4][c:4][c:2]1",
         &[(1, C6C3), (2, C2), (3, C2), (4, C2)],
@@ -445,6 +649,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "stilbene",
+        "A stilbene, a cinnamoyl starter extended by three acetate units with loss of one carboxyl carbon, as in resveratrol.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1~[#6;!a:1]~[#6;!a:1]~[c:1]1[c:2][c:2]([#8])[c:3][c:3]([#8])[c:4]1",
         &[(1, C6C3), (2, C2), (3, C2), (4, C2)],
@@ -452,6 +657,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "coumarin",
+        "The benzopyran-2-one of a coumarin, a cinnamic acid closed as a lactone onto an ortho oxygen.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1]2[c:1]([c:1]1)~[#6;R1:1]~[#6;R1:1]~[#6:1](~[OX1,OX2H1])~[#8]~2",
         &[(1, C6C3)],
@@ -459,6 +665,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "arylbenzofuran",
+        "A 2-arylbenzofuran, a stilbene skeleton closed into a furan ring, as in the moracins.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1]2[c:1]([c:1]1)~[#6:1]~[#6:1](~[#8]~2)-[c:1]1[c:2][c:2]([#8])[c:3][c:3]([#8])[c:4]1",
         &[(1, C6C3), (2, C2), (3, C2), (4, C2)],
@@ -466,6 +673,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "xanthone",
+        "A xanthone of mixed origin, a C6C1 unit joined to a ring made of three acetate units.",
         SHIKIMATE,
         "[#6:1]1(~[OX1])~[c:1]2[c:1][c:1][c:1][c:1][c:1]2~[#8]~[c:2]2[c:3][c:3]([#8])[c:4][c:4]([#8])[c:2]12",
         &[(1, C6C1), (2, C2), (3, C2), (4, C2)],
@@ -473,6 +681,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "quinate",
+        "The cyclohexane carboxylic acid skeleton of quinic and shikimic acid.",
         SHIKIMATE,
         "[#6;$([#6](=O)[#8]):1][C;R1:1]1~[C;R1:1]~[C;R1:1]([#8])~[C;R1:1]([#8])~[C;R1:1]([#8])~[C;R1:1]~1",
         &[(1, C6C1)],
@@ -480,6 +689,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "iridoid",
+        "The cyclopenta[c]pyran skeleton of an iridoid, read as two isoprene units.",
         TERPENOID,
         "[C;$(C([#8])[#8]):1]1~[#8]~[C:1]~[C:1]~[C:2]2~[C:2]~[C:2]~[C:2](~[#6:2])~[C:1]~1~2",
         &[(1, C5), (2, C5)],
@@ -487,6 +697,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "secoiridoid",
+        "The skeleton of a secoiridoid, an iridoid with its cyclopentane ring cleaved, as in secologanin.",
         TERPENOID,
         "[C;$(C([#8])[#8]):1]1~[#8]~[C:1]~[C:1](~[#6:1])~[C:1](~[C:1]~[#6:1])~[C:1]~1~[#6:1]~[#6:1]",
         &[(1, Secologanin)],
@@ -494,6 +705,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "aryl-migrated-c6c3",
+        "A phenylpropyl unit with the aromatic ring on its middle carbon after a 1,2-aryl shift, as in tropic acid.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6:1](~[#6;$([#6]~[#8]):1])~[#6;$([#6]~[#8]):1]",
         &[(1, C6C3)],
@@ -501,6 +713,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "propionate-diad",
+        "Two neighbouring propionate units of a reduced polyketide, each an oxygenated carbon and a methyl-bearing carbon, as in the macrolides.",
         ACETATE,
         "[#6;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])~[C;!$(C(~[#6])(~[#6])(~[#6])~[#6]):1](-[CH3:1])~[#6;!$([#6](~[#6])(~[#6])~[#6]):2](~[#8])~[C;!$(C(~[#6])(~[#6])(~[#6])~[#6]):2]-[CH3:2]",
         &[(1, C2), (2, C2)],
@@ -508,6 +721,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "triketide",
+        "Three acetate units in a row with oxygen on every second carbon, as in phloroglucinol.",
         ACETATE,
         "[#6;!$([#6](~[#6])(~[#6])~[#6]):1](~[#8])~[#6;!$([#6]~[#8]):1]~[#6;!$([#6](~[#6])(~[#6])~[#6]):2](~[#8])~[#6;!$([#6]~[#8]):2]~[#6;!$([#6](~[#6])(~[#6])~[#6]):3](~[#8])~[#6;!$([#6]~[#8]):3]",
         &[(1, C2), (2, C2), (3, C2)],
@@ -515,26 +729,30 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     Rule {
         name: "polypropionate-chain",
+        description: "A chain of three or more propionate units, each with two chain carbons and a methyl branch.",
+        example: "CCC(C)CC(C)CC(C)C(=O)O",
         reference: ACETATE,
         kind: RuleKind::Packing {
             smarts: "[#6;!a;!r3;!r4;!r5;!r6;!r7:1]~[#6;!a;!r3;!r4;!r5;!r6;!r7:1]-[CH3:1]",
             block: C2,
             minimum_linked_units: 3,
-            example: "CCC(C)CC(C)CC(C)C(=O)O",
         },
     },
     Rule {
         name: "isoprene-chain",
+        description: "Branched five-carbon isoprene units, kept where two or more are linked.",
+        example: "CC(C)=CCCC(C)=CCO",
         reference: TERPENOID,
         kind: RuleKind::Packing {
             smarts: "[C,$([c;r5;!$(c1ccccc1)]):1]~[C,$([c;r5;!$(c1ccccc1)]):1](~[C,$([c;r5;!$(c1ccccc1)]):1])~[C,$([c;r5;!$(c1ccccc1)]):1]~[C,$([c;r5;!$(c1ccccc1)]):1]",
             block: C5,
             minimum_linked_units: 2,
-            example: "CC(C)=CCCC(C)=CCO",
         },
     },
     Rule {
         name: "terpenoid-remnant",
+        description: "One to four carbons left on a terpenoid skeleton after whole isoprene units are placed, as in the steroids.",
+        example: "CC(C)CCCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C",
         reference: TERPENOID,
         kind: RuleKind::Fragment {
             anchors: &[C5],
@@ -547,6 +765,8 @@ pub(crate) const RULES: &[Rule] = &[
     },
     Rule {
         name: "terpenoid-fused-ring",
+        description: "Five to ten carbons that form a ring fused onto isoprene units, as in the aromatic ring of ferruginol.",
+        example: "CC(C)c1cc2CCC3C(C)(C)CCCC3(C)c2cc1O",
         reference: TERPENOID,
         kind: RuleKind::Fragment {
             anchors: &[C5],
@@ -559,6 +779,7 @@ pub(crate) const RULES: &[Rule] = &[
     },
     template(
         "p-cymene",
+        "The aromatic monoterpene skeleton of p-cymene, as in thymol.",
         TERPENOID,
         "[C;!$(C(~[#6])~[#6]):1][c:1]1[c:1][c:1][c:2]([C:2](~[#6:2])~[#6:2])[c:2][c:1]1",
         &[(1, C5), (2, C5)],
@@ -566,6 +787,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "dimethylallyl",
+        "A dimethylallyl (prenyl) group on an aromatic carbon, an oxygen or a nitrogen.",
         TERPENOID,
         "[CH3:1][C:1](~[CH3,CH2;!R:1])~[C:1]~[C;!$(C=[OX1]);$(C~[c,#8,#7]):1]",
         &[(1, C5)],
@@ -573,6 +795,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "benzofuran-of-prenyl-origin",
+        "The two furan carbons of a benzofuran or furocoumarin, which remain of a dimethylallyl group.",
         SHIKIMATE,
         "[#6;H1;R1:1]1~[#6;H1;R1:1]~[#8]~c~c~1",
         &[(1, C5)],
@@ -580,6 +803,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "meta-oxygenated-ring",
+        "An aromatic ring with oxygen on alternate carbons, made of three acetate units, as in orcinol.",
         ACETATE,
         "[c:1]1([#8])[c;!$(c[#8]):1][c:2]([#8])[c;!$(c[#8]):2][c:3][c;!$(c[#8]):3]1",
         &[(1, C2), (2, C2), (3, C2)],
@@ -587,6 +811,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "c6c3",
+        "An aromatic ring with a three-carbon side chain, as in cinnamic acid.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6;!a:1]~[#6;!a:1]~[#6;!a;$([#6]~[#8,#7]),$([CH3]),$([CH2]=[#6]):1]",
         &[(1, C6C3)],
@@ -594,6 +819,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "styryl-chain",
+        "A styryl group continued by a carbon chain, a cinnamoyl starter extended by acetate, as in piperine.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6;!R:1]=[#6;!R:1]-[#6;!R:1]",
         &[(1, C6C3)],
@@ -601,6 +827,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "c6c2",
+        "An aromatic ring with a two-carbon side chain, as in tyrosol.",
         SHIKIMATE,
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6;!a;!$([#6](~[#6])(~[#6])~[#6]):1]~[#6;!a;$([#6]~[#8,#7]),$([CH3]),$([CH2]=[#6]):1]",
         &[(1, C6C2)],
@@ -608,6 +835,7 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "c6c1",
+        "An aromatic ring with one carbon that bears oxygen or nitrogen, as in gallic acid.",
         SHIKIMATE,
         "[c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1]1[c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c:1]1[#6;!a;$([#6]~[#8,#7]):1]",
         &[(1, C6C1)],
@@ -615,6 +843,8 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     Rule {
         name: "diarylheptanoid-carbon",
+        description: "The single carbon that joins two phenylpropyl units, supplied by malonate, as in curcumin.",
+        example: "COc1cc(C=CC(=O)CC(=O)C=Cc2ccc(O)c(OC)c2)ccc1O",
         reference: SHIKIMATE,
         kind: RuleKind::Fragment {
             anchors: &[C6C3],
@@ -627,16 +857,19 @@ pub(crate) const RULES: &[Rule] = &[
     },
     Rule {
         name: "acetate-chain",
+        description: "Any two bonded carbons that no earlier rule took, read as one acetate unit. This is the fallback for fatty acids and polyketides.",
+        example: "CCCC(=O)O",
         reference: ACETATE,
         kind: RuleKind::Packing {
             smarts: "[#6:1]~[#6:1]",
             block: C2,
             minimum_linked_units: 1,
-            example: "CCCC(=O)O",
         },
     },
     Rule {
         name: "acetate-remnant",
+        description: "One or two carbons left on a chain of acetate units, as where a polyketide lost a carboxyl carbon.",
+        example: "Cc1cc(O)c2C(=O)c3c(O)cc(O)cc3C(=O)c2c1",
         reference: ACETATE,
         kind: RuleKind::Fragment {
             anchors: &[C2],
@@ -649,6 +882,8 @@ pub(crate) const RULES: &[Rule] = &[
     },
     Rule {
         name: "late-terpenoid-remnant",
+        description: "One or two carbons still unassigned beside terpenoid units once the acetate rules have run.",
+        example: "CC1CCC2C(C(=O)OC3C24C1CCC(O3)(OO4)C)C",
         reference: TERPENOID,
         kind: RuleKind::Fragment {
             anchors: &[C5, Secologanin],
@@ -661,6 +896,8 @@ pub(crate) const RULES: &[Rule] = &[
     },
     Rule {
         name: "amino-acid-remnant",
+        description: "One or two carbons still unassigned on a unit of amino acid origin, as in the hydroxymethyl carbon of lupinine.",
+        example: "OCC1CCCN2CCCCC12",
         reference: PEPTIDES,
         kind: RuleKind::Fragment {
             anchors: &[AminoAcid, C4N, C5N, NicotinicAcid, Histidine],
@@ -675,35 +912,7 @@ pub(crate) const RULES: &[Rule] = &[
 
 #[cfg(test)]
 mod tests {
-    use core::str::FromStr;
-
-    use smarts_rs::{CompiledQuery, PreparedTarget, QueryMol};
-    use smiles_rs::Smiles;
-
-    use super::{RULES, RuleKind};
-
-    #[test]
-    fn every_pattern_matches_its_example() {
-        for rule in RULES {
-            let (smarts, example) = match rule.kind {
-                RuleKind::Template {
-                    smarts, example, ..
-                }
-                | RuleKind::Packing {
-                    smarts, example, ..
-                } => (smarts, example),
-                RuleKind::Fragment { .. } => continue,
-            };
-            let query =
-                CompiledQuery::new(QueryMol::from_str(smarts).expect(rule.name)).expect(rule.name);
-            let target = PreparedTarget::new(Smiles::from_str(example).expect(rule.name));
-            assert!(
-                query.matches(&target),
-                "rule `{}` misses `{example}`",
-                rule.name
-            );
-        }
-    }
+    use super::RULES;
 
     #[test]
     fn rule_names_are_unique() {

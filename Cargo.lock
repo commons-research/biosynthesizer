@@ -3291,7 +3291,7 @@ checksum = "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
 [[package]]
 name = "tautome-rs"
 version = "0.1.0"
-source = "git+https://github.com/commons-research/tautome-rs?branch=main#ca37b999f4fe7aee6de6edddf57609478a9c1edc"
+source = "git+https://github.com/commons-research/tautome-rs?branch=main#9778fba7a573ce54918d2035b86b547f2ef9aeaf"
 dependencies = [
  "elements_rs",
  "smiles-rs",
