@@ -43,6 +43,8 @@ hyoscyamine	CN1C2CCC1CC(C2)OC(=O)C(CO)c1ccccc1	amino acid=4;acetate=3;shikimate=
 cocaine	COC(=O)C1C(OC(=O)c2ccccc2)CC2CCC1N2C	amino acid=4;acetate=4;shikimate=7;one-carbon=2	Dewick 2009, ch. 6, tropane alkaloids
 piperine	O=C(C=CC=Cc1ccc2OCOc2c1)N1CCCCC1	shikimate=9;acetate=2;amino acid=5;one-carbon=1	Dewick 2009, ch. 6, alkaloids derived from lysine
 lupinine	OCC1CCCN2CCCCC12	amino acid=10	Dewick 2009, ch. 6, quinolizidine alkaloids
+sparteine	C1CCN2CC3CC(C2C1)CN4C3CCCC4	amino acid=15	Dewick 2009, ch. 6, quinolizidine alkaloids
+lupanine	C1CCN2CC3CC(C2C1)CN4C3CCCC4=O	amino acid=15	Dewick 2009, ch. 6, quinolizidine alkaloids
 coniine	CCCC1CCCCN1	acetate=8	Dewick 2009, ch. 6, alkaloids formed by amination reactions
 caffeine	Cn1cnc2c1c(=O)n(C)c(=O)n2C	nucleotide=5;one-carbon=3	Dewick 2009, ch. 6, purine alkaloids
 penicillin G	CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O	amino acid=8;shikimate=8	Dewick 2009, ch. 7, beta-lactam antibiotics
