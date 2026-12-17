@@ -255,6 +255,7 @@ const SHIKIMATE: &str = "Dewick 2009, ch. 4, the shikimate pathway";
 const TERPENOID: &str =
     "Dewick 2009, ch. 5, the mevalonate and methylerythritol phosphate pathways";
 const STEROL_SIDE_CHAIN: &str = "Dewick 2009, ch. 5, steroids, side-chain alkylation of sterols";
+const REVERSE_PRENYL: &str = "Williams and Cox 2003, Acc. Chem. Res. 36, 127, brevianamides and paraherquamides; McIntosh et al. 2013, ACS Chem. Biol. 8, 877, cyanobactins";
 const ORNITHINE: &str = "Dewick 2009, ch. 6, alkaloids derived from ornithine";
 const LYSINE: &str = "Dewick 2009, ch. 6, alkaloids derived from lysine";
 const NICOTINIC_ACID: &str = "Dewick 2009, ch. 6, alkaloids derived from nicotinic acid";
@@ -307,6 +308,14 @@ pub(crate) const RULES: &[Rule] = &[
         "[#6;$([#6]1~[#6]~[#6]~[#6]~[#6]~1)][#6;!R]([#6;!R])~[#6]~[#6]~[#6;!$([#6]1~[#6]~[#6]~[#6]~[#6]~1);!$([#6]1~[#6]~[#6]~[#6]~[#6]~[#6]~1)](-,=[CH2,CH;!R:1][CH3:2])~[#6;!a](~[#6])~[#6]",
         &[(1, C1), (2, C1)],
         "CCC(CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C)C(C)C",
+    ),
+    template(
+        "reverse-prenyl",
+        "A reverse prenyl (1,1-dimethylallyl) group, bonded through its branched carbon to an aromatic carbon, a ring carbon beside an aromatic ring, an oxygen or a nitrogen.",
+        REVERSE_PRENYL,
+        "[CH2:1]=[CH:1][CX4:1]([CH3:1])([CH3:1])[c,#7,#8,$([CX4;R]c)]",
+        &[(1, C5)],
+        "C=CC(C)(C)c1[nH]c2ccccc2c1CC1NC(=O)C2CCCN2C1=O",
     ),
     template(
         "cyclitol",
@@ -504,7 +513,7 @@ pub(crate) const RULES: &[Rule] = &[
         "histidine",
         "An imidazole ring with two side-chain carbons, as in histamine.",
         HISTIDINE,
-        "[#7;R1:1]1~[#6;R1:1]~[#7;R1:1]~[#6;R1:1]~[#6;R1:1]~1[#6;!a:1][#6;!a:1]",
+        "[#7;R1:1]1~[#6;R1:1]~[#7;R1:1]~[#6;R1:1]~[#6;R1:1]~1[#6;!a:1]~[#6;!a:1]",
         &[(1, Histidine)],
         "NCCc1c[nH]cn1",
     ),
