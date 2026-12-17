@@ -46,6 +46,12 @@ lupinine	OCC1CCCN2CCCCC12	amino acid=10	Dewick 2009, ch. 6, quinolizidine alkalo
 sparteine	C1CCN2CC3CC(C2C1)CN4C3CCCC4	amino acid=15	Dewick 2009, ch. 6, quinolizidine alkaloids
 lupanine	C1CCN2CC3CC(C2C1)CN4C3CCCC4=O	amino acid=15	Dewick 2009, ch. 6, quinolizidine alkaloids
 cytisine	C1C2CNCC1C3=CC=CC(=O)N3C2	amino acid=11	Dewick 2009, ch. 6, quinolizidine alkaloids
+lycopodine	CC1CC2CC(=O)C3CCCN4C3(C1)C2CCC4	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
+fawcettimine	CC1CC2CC(=O)C3C24CCCN(C4(C1)O)CCC3	amino acid=10;acetate=6	Ma and Gang 2004, Nat. Prod. Rep. 21, 752; Nett et al. 2023, Nature 624, 182
+phlegmarine	CC1CC(C2CCCNC2C1)CC3CCCCN3	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
+lycodine	CC1CC2CC3=C(C=CC=N3)C4(C1)C2CCCN4	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
+huperzine B	CC1=CC2CC3=C(C=CC(=O)N3)C4(C1)C2CCCN4	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
+huperzine A	CC=C1C2CC3=C(C1(CC(=C2)C)N)C=CC(=O)N3	amino acid=9;acetate=6	Nett et al. 2023, Nature 624, 182; Payer et al. 2025, J. Am. Chem. Soc. 147, 20265
 coniine	CCCC1CCCCN1	acetate=8	Dewick 2009, ch. 6, alkaloids formed by amination reactions
 caffeine	Cn1cnc2c1c(=O)n(C)c(=O)n2C	nucleotide=5;one-carbon=3	Dewick 2009, ch. 6, purine alkaloids
 penicillin G	CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O	amino acid=8;shikimate=8	Dewick 2009, ch. 7, beta-lactam antibiotics

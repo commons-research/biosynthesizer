@@ -438,6 +438,12 @@ lupinine	C1CCN2CCC[C@H]([C@H]2C1)CO	quinolizidine alkaloids	ok	Dewick 2009, p. 3
 sparteine	C1CCN2C[C@@H]3C[C@H]([C@H]2C1)CN4[C@H]3CCCC4	quinolizidine alkaloids	ok	Dewick 2009, p. 328	644020
 cytisine	C1[C@H]2CNC[C@@H]1C3=CC=CC(=O)N3C2	quinolizidine alkaloids	ok	Dewick 2009, p. 328	10235
 lupanine	C1CCN2C[C@@H]3C[C@H]([C@@H]2C1)CN4[C@@H]3CCCC4=O	quinolizidine alkaloids	ok	Dewick 2009, p. 328	91471
+huperzine A	C/C=C/1\[C@@H]2CC3=C([C@]1(CC(=C2)C)N)C=CC(=O)N3	Lycopodium alkaloids	ok	Nett et al. 2023, Nature 624, 182	854026
+huperzine B	CC1=C[C@H]2CC3=C(C=CC(=O)N3)[C@@]4(C1)[C@@H]2CCCN4	Lycopodium alkaloids	ok	Nett et al. 2023, Nature 624, 182	5462442
+lycodine	C[C@@H]1C[C@H]2CC3=C(C=CC=N3)[C@@]4(C1)[C@@H]2CCCN4	Lycopodium alkaloids	ok	Nett et al. 2023, Nature 624, 182	5462443
+lycopodine	C[C@@H]1C[C@H]2CC(=O)[C@H]3CCCN4[C@]3(C1)[C@@H]2CCC4	Lycopodium alkaloids	ok	Nett et al. 2023, Nature 624, 182	5462445
+fawcettimine	C[C@@H]1C[C@H]2CC(=O)[C@@H]3[C@]24CCCN([C@@]4(C1)O)CCC3	Lycopodium alkaloids	ok	Ma and Gang 2004, Nat. Prod. Rep. 21, 752	442475
+phlegmarine	C[C@@H]1C[C@H]([C@H]2CCCN[C@@H]2C1)C[C@@H]3CCCCN3	Lycopodium alkaloids	ok	Nett et al. 2023, Nature 624, 182	442494
 swainsonine	C1C[C@H]([C@@H]2[C@@H]([C@@H](CN2C1)O)O)O	indolizidine alkaloids	ok	Dewick 2009, p. 330	51683
 castanospermine	C1CN2C[C@@H]([C@H]([C@@H]([C@H]2[C@H]1O)O)O)O	indolizidine alkaloids	ok	Dewick 2009, p. 330	54445
 nicotine	CN1CCC[C@H]1C2=CN=CC=C2	pyridine alkaloids	ok	Dewick 2009, p. 331	89594

@@ -158,6 +158,24 @@ fn unassigned_carbons_are_reported_by_index() {
 }
 
 #[test]
+fn fawcettimine_reads_alike_as_carbinolamine_and_as_keto_amine() {
+    let attributor = Attributor::new();
+    for smiles in [
+        "CC1CC2CC(=O)C3C24CCCN(C4(C1)O)CCC3",
+        "CC1CC2CC(=O)C3C2(CCCNCCC3)C(=O)C1",
+    ] {
+        let attribution = attributor.attribute(smiles).expect("fawcettimine parses");
+        assert_eq!(
+            attribution.class(),
+            Some(Class::LycopodiumAlkaloids),
+            "{smiles}"
+        );
+        assert_eq!(attribution.carbons(Pathway::AminoAcid), 10, "{smiles}");
+        assert_eq!(attribution.carbons(Pathway::Acetate), 6, "{smiles}");
+    }
+}
+
+#[test]
 fn a_pyridone_nitrogen_makes_an_alkaloid_whichever_tautomer_is_written() {
     let attributor = Attributor::new();
     for smiles in [

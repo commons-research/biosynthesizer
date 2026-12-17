@@ -96,6 +96,7 @@ classes! {
     PiperidineAlkaloids: "piperidine alkaloids", Some(Self::LysineAlkaloids), "Dewick 2009, ch. 6, p. 326-328";
     QuinolizidineAlkaloids: "quinolizidine alkaloids", Some(Self::LysineAlkaloids), "Dewick 2009, ch. 6, p. 328-330";
     IndolizidineAlkaloids: "indolizidine alkaloids", Some(Self::LysineAlkaloids), "Dewick 2009, ch. 6, p. 330-331";
+    LycopodiumAlkaloids: "Lycopodium alkaloids", Some(Self::LysineAlkaloids), "Ma and Gang 2004, Nat. Prod. Rep. 21, 752; Nett et al. 2023, Nature 624, 182";
     NicotinicAcidAlkaloids: "alkaloids derived from nicotinic acid", Some(Self::Alkaloids), "Dewick 2009, ch. 6, p. 331-336";
     PyridineAlkaloids: "pyridine alkaloids", Some(Self::NicotinicAcidAlkaloids), "Dewick 2009, ch. 6, p. 331-336";
     TyrosineAlkaloids: "alkaloids derived from tyrosine", Some(Self::Alkaloids), "Dewick 2009, ch. 6, p. 336-366";
