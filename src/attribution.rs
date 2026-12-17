@@ -58,8 +58,10 @@ impl Unit {
 
 /// Carbons held together by carbon to carbon bonds, by amide bonds or by a shared unit.
 ///
-/// Sugar and one-carbon units belong to no skeleton, so an ester, an ether or a glycosidic bond
-/// separates two skeletons, while the residues of a peptide form one.
+/// Sugar units and one-carbon units on a heteroatom belong to no skeleton, so an ester, an ether
+/// or a glycosidic bond separates two skeletons, while the residues of a peptide form one. A
+/// one-carbon unit bonded to carbon, as the C-24 methyl of ergosterol is, belongs to the skeleton
+/// that carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Skeleton {
     carbon_atoms: Vec<usize>,
@@ -211,7 +213,7 @@ impl Attribution {
         entries.join(";")
     }
 
-    /// The largest skeleton of the structure, absent when every carbon is in a sugar or one-carbon unit.
+    /// The largest skeleton of the structure, absent when every carbon is in a sugar unit or in a one-carbon unit on a heteroatom.
     ///
     /// Of two skeletons of the same size, the one written first in the SMILES string is the core.
     #[must_use]
@@ -490,7 +492,7 @@ impl<'a> Workspace<'a> {
         }
     }
 
-    /// Carbons per pathway in the largest carbon skeleton, with sugar and one-carbon units set aside.
+    /// Carbons per pathway in the largest carbon skeleton, with sugar units and one-carbon units on a heteroatom set aside.
     ///
     /// A skeleton is a set of carbons joined by carbon to carbon bonds, so an ester, an amide or a
     /// glycosidic bond separates two skeletons. The class table is written against this skeleton,
@@ -498,13 +500,7 @@ impl<'a> Workspace<'a> {
     fn core_carbons(&self) -> [usize; Pathway::ALL.len()] {
         let pathway_of =
             |atom: usize| self.unit_of_atom[atom].map(|unit| self.units[unit].block.pathway());
-        let in_skeleton = |atom: usize| {
-            self.is_carbon[atom]
-                && !matches!(
-                    pathway_of(atom),
-                    Some(Pathway::Carbohydrate | Pathway::OneCarbon)
-                )
-        };
+        let in_skeleton = |atom: usize| self.is_skeleton_carbon(atom);
         let mut visited = vec![false; self.is_carbon.len()];
         let mut core = [0; Pathway::ALL.len()];
         let mut core_size = 0;
@@ -539,17 +535,9 @@ impl<'a> Workspace<'a> {
     /// Splits the carbons into skeletons and returns the largest, then the others of its molecule by falling size.
     ///
     /// Two carbons share a skeleton when a carbon to carbon bond, the nitrogen of an amide or a
-    /// unit joins them. The carbons of sugar and one-carbon units are left out.
+    /// unit joins them. The carbons of sugar units and of one-carbon units on a heteroatom are left out.
     fn skeletons(&self) -> Vec<Skeleton> {
-        let in_skeleton = |atom: usize| {
-            self.is_carbon[atom]
-                && self.unit_of_atom[atom].is_none_or(|unit| {
-                    !matches!(
-                        self.units[unit].block.pathway(),
-                        Pathway::Carbohydrate | Pathway::OneCarbon
-                    )
-                })
-        };
+        let in_skeleton = |atom: usize| self.is_skeleton_carbon(atom);
         let mut visited = vec![false; self.is_carbon.len()];
         let mut is_unit_counted = vec![false; self.units.len()];
         let mut skeletons: Vec<Skeleton> = Vec::new();
@@ -631,6 +619,20 @@ impl<'a> Workspace<'a> {
         });
         skeletons.append(&mut partners);
         skeletons
+    }
+
+    /// Whether `atom` is a carbon that counts towards a skeleton.
+    ///
+    /// A sugar carbon does not, and a one-carbon unit does only when it is bonded to carbon.
+    fn is_skeleton_carbon(&self, atom: usize) -> bool {
+        self.is_carbon[atom]
+            && match self.unit_of_atom[atom].map(|unit| self.units[unit].block.pathway()) {
+                Some(Pathway::Carbohydrate) => false,
+                Some(Pathway::OneCarbon) => self.neighbors[atom]
+                    .iter()
+                    .any(|&neighbor| self.is_carbon[neighbor]),
+                _ => true,
+            }
     }
 
     /// Whether `atom` is a nitrogen bonded to a carbon that carries a doubly bonded oxygen.
