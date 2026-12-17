@@ -478,6 +478,26 @@ a.button {
   text-decoration: none;
 }
 
+.lineage button.link {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.requirements {
+  margin: 0.2rem 0;
+  padding-left: 1.2rem;
+}
+
+.requirements li {
+  margin: 0.3rem 0;
+}
+
+.requirements code.smarts {
+  margin-top: 0.2rem;
+}
+
 .rule-card h3 {
   margin: 1rem 0 0.2rem;
   font-size: 1rem;

@@ -4,6 +4,7 @@ mod address;
 mod atlas;
 mod bar;
 mod batch;
+mod classes;
 mod classify;
 mod dendrogram;
 mod download;
@@ -14,7 +15,7 @@ mod structure;
 
 use std::rc::Rc;
 
-use biosynthesizer::{Attributor, Rule};
+use biosynthesizer::{Attributor, Class, Rule};
 use dioxus::prelude::*;
 
 const STYLESHEET: Asset = asset!("/assets/main.css");
@@ -30,16 +31,19 @@ enum Tab {
     Rules,
 }
 
-/// The tab on show and the rule the Rules tab details, shared so that a unit of a result can open its rule.
+/// The tab on show and the rule and the class the Rules tab details, shared so that a result can open them.
 #[derive(Clone, Copy)]
 pub(crate) struct Navigation {
     tab: Signal<Tab>,
     rule: Signal<Option<&'static str>>,
+    class: Signal<Option<Class>>,
+    /// Address fragment of the Rules tab, which names what was opened last.
+    rules_fragment: Signal<String>,
     rules_opened: Signal<bool>,
 }
 
 impl Navigation {
-    /// Reads the tab and the rule from the page address, as in `#rule=secologanin-unit` or `#rules`.
+    /// Reads the tab and what it details from the page address, as in `#rule=secologanin-unit`, `#class=lignans` or `#rules`.
     fn from_address() -> Self {
         let fragment = address::fragment();
         let rule = fragment.strip_prefix("rule=").and_then(|name| {
@@ -48,10 +52,19 @@ impl Navigation {
                 .map(Rule::name)
                 .find(|known| *known == name)
         });
-        let on_rules = rule.is_some() || fragment == "rules";
+        let class = fragment
+            .strip_prefix("class=")
+            .and_then(|name| name.parse().ok());
+        let on_rules = rule.is_some() || class.is_some() || fragment == "rules";
         Self {
             tab: Signal::new(if on_rules { Tab::Rules } else { Tab::Classify }),
             rule: Signal::new(rule),
+            class: Signal::new(class),
+            rules_fragment: Signal::new(if on_rules {
+                fragment
+            } else {
+                "rules".to_owned()
+            }),
             rules_opened: Signal::new(on_rules),
         }
     }
@@ -61,22 +74,34 @@ impl Navigation {
         (self.rule)()
     }
 
+    /// Class the Rules tab details.
+    pub(crate) fn class(self) -> Option<Class> {
+        (self.class)()
+    }
+
     /// Shows the Rules tab with the rule of this name detailed.
     pub(crate) fn open_rule(mut self, name: &'static str) {
         self.rule.set(Some(name));
+        self.rules_fragment.set(format!("rule={name}"));
+        self.show(Tab::Rules);
+    }
+
+    /// Shows the Rules tab with this class detailed.
+    pub(crate) fn open_class(mut self, class: Class) {
+        self.class.set(Some(class));
+        self.rules_fragment.set(format!("class={class}"));
         self.show(Tab::Rules);
     }
 
     /// Shows `tab` and writes it to the page address.
     fn show(mut self, tab: Tab) {
         self.tab.set(tab);
-        match (tab, *self.rule.peek()) {
-            (Tab::Rules, Some(name)) => address::set_fragment(&format!("rule={name}")),
-            (Tab::Rules, None) => address::set_fragment("rules"),
-            (Tab::Classify | Tab::Atlas, _) => address::set_fragment(""),
-        }
-        if tab == Tab::Rules {
-            self.rules_opened.set(true);
+        match tab {
+            Tab::Rules => {
+                address::set_fragment(&self.rules_fragment.peek());
+                self.rules_opened.set(true);
+            }
+            Tab::Classify | Tab::Atlas => address::set_fragment(""),
         }
     }
 }
@@ -89,7 +114,10 @@ fn App() -> Element {
     let mut atlas_opened = use_signal(|| false);
     rsx! {
         // A rule named in the address is laid out before the stylesheet arrives, so it is brought into view again after.
-        document::Stylesheet { href: STYLESHEET, onload: address::scroll_script(&rules::REVEALED) }
+        document::Stylesheet {
+            href: STYLESHEET,
+            onload: address::scroll_script(&[rules::REVEALED, classes::REVEALED].concat()),
+        }
         header { class: "site-header",
             h1 { "biosynthesizer" }
             p {
@@ -124,7 +152,10 @@ fn App() -> Element {
                 div { hidden: tab() != Tab::Atlas, atlas::Explorer {} }
             }
             if (navigation.rules_opened)() {
-                div { hidden: tab() != Tab::Rules, rules::Catalogue {} }
+                div { hidden: tab() != Tab::Rules,
+                    rules::Catalogue {}
+                    classes::Catalogue {}
+                }
             }
         }
         footer { class: "site-footer",

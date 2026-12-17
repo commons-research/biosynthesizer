@@ -12,7 +12,20 @@ use crate::{
     Class, Pathway, Unit,
 };
 
+/// A substructure the class table asks for or excludes.
+#[derive(Clone, Copy)]
+pub(crate) struct Substructure {
+    /// What a chemist calls it, written without an article so that it fits after "the marker".
+    name: &'static str,
+    smarts: &'static str,
+}
+
+const fn substructure(name: &'static str, smarts: &'static str) -> Substructure {
+    Substructure { name, smarts }
+}
+
 /// One requirement a structure meets or fails.
+#[derive(Clone, Copy)]
 pub(crate) enum Condition {
     /// At least this many units of the block were located.
     Units(BuildingBlock, usize),
@@ -20,10 +33,10 @@ pub(crate) enum Condition {
     NoUnit(BuildingBlock),
     /// A unit was located by the named rule of the unit table.
     Rule(&'static str),
-    /// The SMARTS pattern matches the structure.
-    Marker(&'static str),
-    /// The SMARTS pattern does not match the structure.
-    NoMarker(&'static str),
+    /// The substructure is found in the structure.
+    Marker(Substructure),
+    /// The substructure is not found in the structure.
+    NoMarker(Substructure),
     /// The pathway supplies a number of carbons within the inclusive bounds.
     Carbons(Pathway, usize, usize),
     /// The pathway supplies more skeleton carbons than any other.
@@ -35,10 +48,110 @@ pub(crate) enum Condition {
     TerpenoidSize(usize, usize),
 }
 
-/// A class and the requirements that assign it.
-pub(crate) struct ClassRule {
+impl Condition {
+    /// States the requirement as a sentence, with the rule or the pattern it rests on.
+    fn requirement(self) -> Requirement {
+        let plain = |text: String| Requirement {
+            text,
+            rule: None,
+            smarts: None,
+        };
+        match self {
+            Self::Units(block, 1) => plain(format!("At least one {block} unit is found.")),
+            Self::Units(block, minimum) => {
+                plain(format!("At least {minimum} {block} units are found."))
+            }
+            Self::NoUnit(block) => plain(format!("No {block} unit is found.")),
+            Self::Rule(name) => Requirement {
+                text: format!("A unit is located by the rule {name}."),
+                rule: Some(name),
+                smarts: None,
+            },
+            Self::Marker(marker) => Requirement {
+                text: format!("The structure has the marker {}.", marker.name),
+                rule: None,
+                smarts: Some(marker.smarts),
+            },
+            Self::NoMarker(marker) => Requirement {
+                text: format!("The structure lacks the marker {}.", marker.name),
+                rule: None,
+                smarts: Some(marker.smarts),
+            },
+            Self::Carbons(pathway, minimum, usize::MAX) => plain(format!(
+                "The {pathway} pathway supplies at least {minimum} carbons of the skeleton."
+            )),
+            Self::Carbons(pathway, minimum, maximum) => plain(format!(
+                "The {pathway} pathway supplies {minimum} to {maximum} carbons of the skeleton."
+            )),
+            Self::Leading(pathway) => plain(format!(
+                "The {pathway} pathway supplies more carbons of the skeleton than any other."
+            )),
+            Self::TerpenoidSize(minimum, maximum) => plain(format!(
+                "The terpenoid skeleton holds {minimum} to {maximum} carbons."
+            )),
+        }
+    }
+}
+
+/// One requirement of a row of the class table.
+pub struct Requirement {
+    text: String,
+    rule: Option<&'static str>,
+    smarts: Option<&'static str>,
+}
+
+impl Requirement {
+    /// The requirement as a sentence.
+    #[must_use]
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    /// Name of the unit rule the requirement asks for, when it asks for one.
+    #[must_use]
+    pub const fn rule(&self) -> Option<&'static str> {
+        self.rule
+    }
+
+    /// SMARTS pattern of the marker the requirement asks for or excludes, when it names one.
+    #[must_use]
+    pub const fn smarts(&self) -> Option<&'static str> {
+        self.smarts
+    }
+}
+
+/// One row of the class table, a class and the requirements that assign it.
+pub struct ClassRule {
     pub(crate) class: Class,
     pub(crate) conditions: &'static [Condition],
+}
+
+impl ClassRule {
+    /// Class a structure is filed under when it meets every requirement of the row.
+    #[must_use]
+    pub const fn class(&self) -> Class {
+        self.class
+    }
+
+    /// The requirements of the row, which a structure must all meet.
+    #[must_use]
+    pub fn requirements(&self) -> Vec<Requirement> {
+        self.conditions
+            .iter()
+            .copied()
+            .map(Condition::requirement)
+            .collect()
+    }
+}
+
+/// The rows of the class table in the order they are tried.
+///
+/// The first row whose requirements a structure all meets names its class. The skeleton a
+/// requirement speaks of is the largest set of carbons joined by carbon to carbon bonds once
+/// sugar and one-carbon units are set aside.
+#[must_use]
+pub const fn class_rules() -> &'static [ClassRule] {
+    CLASS_RULES
 }
 
 const fn rule(class: Class, conditions: &'static [Condition]) -> ClassRule {
@@ -48,66 +161,167 @@ const fn rule(class: Class, conditions: &'static [Condition]) -> ClassRule {
 use Condition::{Carbons, Leading, Marker, NoMarker, NoUnit, Rule, TerpenoidSize, Units};
 use Pathway::{Acetate, Carbohydrate, Shikimate, Terpenoid};
 
-const BETA_LACTAM: &str = "[#7;R]1~[#6;R](=[OX1])~[#6;R]~[#6;R]~1";
-const GLUCOSINOLATE: &str = "[#6][#6](=[#7][#8][#16](~[#8])(~[#8])~[#8])[#16][#6]";
-const DESULFOGLUCOSINOLATE: &str = "[#6][#6](=[#7][OX2H,OX1-])[#16][CX4;R][OX2;R]";
-const CYANOHYDRIN_GLYCOSIDE: &str = "[#7]#[#6][CX4][OX2][CX4;R][OX2;R]";
-const CYSTEINE_SULFOXIDE: &str = "[#6][#16X3](~[OX1])[CH2][CX4]([#7])[CX3](=[OX1])[#8]";
-const THIOSULFINATE: &str = "[#6][#16X3](~[OX1])[#16X2][#6]";
-const ALLYL_SULFIDE: &str = "[CH2]=[CH][CH2][#16][#16,$([CH2][CH]=[CH2])]";
-const RING: &str = "[R]";
-const AROMATIC: &str = "a";
-const DIAMINE: &str =
-    "[NX3;!$(N~[#6]=[#8])][CH2][CH2][CH2][CH2,$([CH2][CH2])][NX3;!$(N~[#6]=[#8])]";
-const BASIC_NITROGEN: &str = "[#7;!$([#7]~[#6]=[#8]);!$([#7]~[#16]);!$([#7]~[#8]);!$([#7]#[#6]);!$([#7]=[#7]);!$([#7]~[#7])]";
-const NITROGEN: &str = "[#7]";
-const RING_NITROGEN: &str = "[#7;R;!$([#7]~[#8])]";
-const AROMATIC_LACTAM_NITROGEN: &str = "[n;$(n~c=[OX1])]";
-const STEROID_NUCLEUS: &str = "[#6]1~[#6]~[#6]~[#6]2~[#6](~[#6]~1)~[#6]~[#6]~[#6]1~[#6]~2~[#6]~[#6]~[#6]2~[#6]~[#6]~[#6]~[#6]~1~2";
-const C_NOR_D_HOMO_STEROID: &str = "[#6]1~[#6]~[#6]~[#6]2~[#6](~[#6]~1)~[#6]~[#6]~[#6]1~[#6]~2~[#6]~[#6]2~[#6]~1~[#6]~[#6]~[#6]~[#6]~2";
-const SECOSTEROID: &str = "[#6]=[#6]1~[#6]~[#6]~[#6]~[#6]~[#6]~1=[#6][#6]=[#6]1~[#6]~[#6]~[#6]~[#6]2~[#6]~1~[#6]~[#6]~[#6]~2";
-const RING_GEM_DIMETHYL: &str = "[CH3][CX4;R]([CH3])([#6;R])[#6;R]";
-const BETA_CARBOLINE: &str = "[#6]1~[#6]~[#7]~[#6]~c2[n]c3ccccc3c12";
-const ERGOLINE_TRICYCLE: &str = "c1ccc2[#6]~[#6]~[#6]~c3c[nX3]c1c23";
-const PYRROLOINDOLE: &str = "c1ccc2c(c1)[CX4]1[#6][#6][#7,#8][CX4]1[#7]2";
-const QUINAZOLINE: &str = "c1ccc2c(c1)~[#6]~[#7]~[#6]~[#7]~2";
-const INDOLIZIDINE: &str = "[C]1~[C]~[C]~[N]2~[C]~[C]~[C]~[C]~[C]~1~2";
-const EPHEDRINE: &str = "c1ccccc1[#6;!R](~[#8])[CX4;!R]([CH3])[NX3]";
-const CAPSAICINOID: &str = "c[CH2][NX3;H1][CX3](=[OX1])[CH2][CH2]";
-const PEPTIDE_BOND: &str = "[#7][CX4][CX3](=[OX1])[#7][CX4][CX3]=[OX1]";
-const AMINO_SUGAR: &str = "[CX4;R]([NX3,NX4+])[CX4;R][#8]";
-const ISOFLAVONOID: &str = "a~[#6;R]1~[#6;R]~[#8;R]~c2ccccc2~[#6;R]~1";
-const LIGNAN: &str = "c~[#6;!a]~[#6;!a](~[#6;!a])~[#6;!a](~[#6;!a])~[#6;!a]~c";
-const BENZODIOXANE_LIGNAN: &str = "[#6;R]1(c)[#6;R]([CH2][#8])[#8]c2ccccc2[#8]1";
-const BENZOFURAN_LIGNAN: &str = "[#6;R]1(c)[#6;R]([CH2][#8])c2ccccc2[#8]1";
-const ALLYLBENZENE: &str = "c[CH2][CH]=[CH2]";
-const PROPENYLBENZENE: &str = "c[CH]=[CH][CH3]";
-const CINNAMALDEHYDE: &str = "c[CH]=[CH][CH1]=[OX1]";
-const CHROMANOL: &str = "[#8]c1cc2[CH2][CH2][CX4]([CH3])([CH2])[OX2]c2cc1";
-const PRENYL_QUINONE: &str =
-    "[#6]1(=[OX1])[#6]~[#6][#6](=[OX1])[#6]([CH2][CH]=[#6]([CH3])[CH2,CH3])~[#6]1";
-const MACROCYCLE: &str = "[#6;R](=[OX1])[#8,#7;R;!r3;!r4;!r5;!r6;!r7;!r8;!r9;!r10;!r11]";
-const POLYETHER: &str = "[CX4;R]([OX2;R])[CX4;R][OX2;R]";
-const SPIROKETAL: &str = "[CX4;R]([OX2;R])([OX2;R])([#6;R])[#6;R]";
-const PROSTANOID: &str = "[#6;R]1(~[#6]~[#6]~[#6])~[#6;R](~[#6;!R]~[#6;!R]~[#6;!R](~[#8])~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R])~[#6;R]~[#6;R]~[#6;R]~1";
-const THROMBOXANE: &str = "[#6;R]1(~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R])~[#6;R](~[#6;!R]~[#6;!R]~[#6;!R](~[#8])~[#6;!R]~[#6;!R])~[#8;R]~[#6;R]~[#6;R]~[#6;R]~1";
-const LEUKOTRIENE: &str = "[#8][#6](=[OX1])[CH2][CH2][CH2][CX4]([#8])[#6;$([#6]=[#6][#6]=[#6][#6]=[#6]),$([CX4]([#8,#16])[#6]=[#6][#6]=[#6][#6]=[#6])]";
-const UNBRANCHED_CHAIN: &str =
-    "[CH2,CH,CH3;!R]~[CH2,CH;!R]~[CH2,CH;!R]~[CH2,CH;!R]~[CH2,CH;!R]~[CH2,CH;!R]";
-const CHRYSANTHEMATE: &str = "[#6]1([CH3])([CH3])[#6]([#6]=[#6]([CH3])[#6])[#6]1[#6](=[OX1])[#8]";
-const ISOTHIOCYANATE: &str = "[#6][NX2]=[CX2]=[SX1]";
-const AMARYLLIDACEAE: &str =
-    "c[CH2][NX3][CH2][CH2][#6;R;!a]1~[#6;!a]~[#6;!a]~[#6;!a]~[#6;!a]~[#6;!a]~1";
-const NORBELLADINE: &str = "c[CH2][NX3;!R][CH2][CH2]c1ccc([OX2])cc1";
-const TROPOLONE: &str =
-    "[#6;r7]1(=[OX1])~[#6;r7](~[#8,#16,#7])~[#6;r7]~[#6;r7]~[#6;r7]~[#6;r7]~[#6;r7]~1";
-const IRIDANE: &str =
-    "[CH3,CH2][#6;r5]1~[#6;r5]~[#6;r5]~[#6;r5]([#6]([#6])~[#6]~[#8])~[#6;r5]~1[#6]~[#8]";
-const POLYENE_HEAD_TO_TAIL: &str =
-    "[CH3][CX3;!R](~[CX3;!R]~[CX3;!R]~[CX3;!R]~[CX3;!R]([CH3])~[CX3;!R])~[CX3]";
-const POLYENE_TAIL_TO_TAIL: &str =
-    "[CH3][CX3;!R](~[CX3;!R]~[CX3;!R]~[CX3;!R]~[CX3;!R]~[CX3;!R]([CH3])~[CX3])~[CX3]";
-const FREE_AMINO_ACID: &str = "[NX3;H2,H1;!$(N[#6]=[#8])][CX4][CX3](=[OX1])[OX2H,OX1-]";
+const BETA_LACTAM: Substructure =
+    substructure("beta-lactam ring", "[#7;R]1~[#6;R](=[OX1])~[#6;R]~[#6;R]~1");
+const GLUCOSINOLATE: Substructure = substructure(
+    "glucosinolate group",
+    "[#6][#6](=[#7][#8][#16](~[#8])(~[#8])~[#8])[#16][#6]",
+);
+const DESULFOGLUCOSINOLATE: Substructure = substructure(
+    "desulfoglucosinolate group",
+    "[#6][#6](=[#7][OX2H,OX1-])[#16][CX4;R][OX2;R]",
+);
+const CYANOHYDRIN_GLYCOSIDE: Substructure =
+    substructure("cyanohydrin glycoside", "[#7]#[#6][CX4][OX2][CX4;R][OX2;R]");
+const CYSTEINE_SULFOXIDE: Substructure = substructure(
+    "cysteine sulfoxide",
+    "[#6][#16X3](~[OX1])[CH2][CX4]([#7])[CX3](=[OX1])[#8]",
+);
+const THIOSULFINATE: Substructure = substructure("thiosulfinate", "[#6][#16X3](~[OX1])[#16X2][#6]");
+const ALLYL_SULFIDE: Substructure = substructure(
+    "allyl sulfide",
+    "[CH2]=[CH][CH2][#16][#16,$([CH2][CH]=[CH2])]",
+);
+const RING: Substructure = substructure("ring", "[R]");
+const AROMATIC: Substructure = substructure("aromatic atom", "a");
+const DIAMINE: Substructure = substructure(
+    "diamine with a chain of four or five carbons",
+    "[NX3;!$(N~[#6]=[#8])][CH2][CH2][CH2][CH2,$([CH2][CH2])][NX3;!$(N~[#6]=[#8])]",
+);
+const BASIC_NITROGEN: Substructure = substructure(
+    "basic nitrogen",
+    "[#7;!$([#7]~[#6]=[#8]);!$([#7]~[#16]);!$([#7]~[#8]);!$([#7]#[#6]);!$([#7]=[#7]);!$([#7]~[#7])]",
+);
+const NITROGEN: Substructure = substructure("nitrogen", "[#7]");
+const RING_NITROGEN: Substructure = substructure("ring nitrogen", "[#7;R;!$([#7]~[#8])]");
+const AROMATIC_LACTAM_NITROGEN: Substructure =
+    substructure("pyridone nitrogen", "[n;$(n~c=[OX1])]");
+const STEROID_NUCLEUS: Substructure = substructure(
+    "steroid nucleus",
+    "[#6]1~[#6]~[#6]~[#6]2~[#6](~[#6]~1)~[#6]~[#6]~[#6]1~[#6]~2~[#6]~[#6]~[#6]2~[#6]~[#6]~[#6]~[#6]~1~2",
+);
+const C_NOR_D_HOMO_STEROID: Substructure = substructure(
+    "C-nor-D-homo steroid nucleus",
+    "[#6]1~[#6]~[#6]~[#6]2~[#6](~[#6]~1)~[#6]~[#6]~[#6]1~[#6]~2~[#6]~[#6]2~[#6]~1~[#6]~[#6]~[#6]~[#6]~2",
+);
+const SECOSTEROID: Substructure = substructure(
+    "secosteroid triene",
+    "[#6]=[#6]1~[#6]~[#6]~[#6]~[#6]~[#6]~1=[#6][#6]=[#6]1~[#6]~[#6]~[#6]~[#6]2~[#6]~1~[#6]~[#6]~[#6]~2",
+);
+const RING_GEM_DIMETHYL: Substructure = substructure(
+    "geminal dimethyl group on a ring",
+    "[CH3][CX4;R]([CH3])([#6;R])[#6;R]",
+);
+const BETA_CARBOLINE: Substructure =
+    substructure("beta-carboline", "[#6]1~[#6]~[#7]~[#6]~c2[n]c3ccccc3c12");
+const ERGOLINE_TRICYCLE: Substructure =
+    substructure("ergoline tricycle", "c1ccc2[#6]~[#6]~[#6]~c3c[nX3]c1c23");
+const PYRROLOINDOLE: Substructure = substructure(
+    "pyrroloindole",
+    "c1ccc2c(c1)[CX4]1[#6][#6][#7,#8][CX4]1[#7]2",
+);
+const QUINAZOLINE: Substructure = substructure("quinazoline", "c1ccc2c(c1)~[#6]~[#7]~[#6]~[#7]~2");
+const INDOLIZIDINE: Substructure =
+    substructure("indolizidine", "[C]1~[C]~[C]~[N]2~[C]~[C]~[C]~[C]~[C]~1~2");
+const EPHEDRINE: Substructure = substructure(
+    "ephedrine skeleton",
+    "c1ccccc1[#6;!R](~[#8])[CX4;!R]([CH3])[NX3]",
+);
+const CAPSAICINOID: Substructure = substructure(
+    "capsaicinoid amide",
+    "c[CH2][NX3;H1][CX3](=[OX1])[CH2][CH2]",
+);
+const PEPTIDE_BOND: Substructure = substructure(
+    "peptide bond between two amino acid residues",
+    "[#7][CX4][CX3](=[OX1])[#7][CX4][CX3]=[OX1]",
+);
+const AMINO_SUGAR: Substructure = substructure("amino sugar", "[CX4;R]([NX3,NX4+])[CX4;R][#8]");
+const ISOFLAVONOID: Substructure = substructure(
+    "isoflavonoid skeleton",
+    "a~[#6;R]1~[#6;R]~[#8;R]~c2ccccc2~[#6;R]~1",
+);
+const LIGNAN: Substructure = substructure(
+    "lignan linkage between two side chains",
+    "c~[#6;!a]~[#6;!a](~[#6;!a])~[#6;!a](~[#6;!a])~[#6;!a]~c",
+);
+const BENZODIOXANE_LIGNAN: Substructure = substructure(
+    "benzodioxane of a flavonolignan",
+    "[#6;R]1(c)[#6;R]([CH2][#8])[#8]c2ccccc2[#8]1",
+);
+const BENZOFURAN_LIGNAN: Substructure = substructure(
+    "dihydrobenzofuran of a flavonolignan",
+    "[#6;R]1(c)[#6;R]([CH2][#8])c2ccccc2[#8]1",
+);
+const ALLYLBENZENE: Substructure = substructure("allylbenzene", "c[CH2][CH]=[CH2]");
+const PROPENYLBENZENE: Substructure = substructure("propenylbenzene", "c[CH]=[CH][CH3]");
+const CINNAMALDEHYDE: Substructure = substructure("cinnamaldehyde", "c[CH]=[CH][CH1]=[OX1]");
+const CHROMANOL: Substructure = substructure(
+    "chromanol of the tocopherols",
+    "[#8]c1cc2[CH2][CH2][CX4]([CH3])([CH2])[OX2]c2cc1",
+);
+const PRENYL_QUINONE: Substructure = substructure(
+    "prenylated quinone",
+    "[#6]1(=[OX1])[#6]~[#6][#6](=[OX1])[#6]([CH2][CH]=[#6]([CH3])[CH2,CH3])~[#6]1",
+);
+const MACROCYCLE: Substructure = substructure(
+    "lactone or lactam in a ring of twelve atoms or more",
+    "[#6;R](=[OX1])[#8,#7;R;!r3;!r4;!r5;!r6;!r7;!r8;!r9;!r10;!r11]",
+);
+const POLYETHER: Substructure = substructure(
+    "two neighbouring ring carbons with ring oxygen",
+    "[CX4;R]([OX2;R])[CX4;R][OX2;R]",
+);
+const SPIROKETAL: Substructure =
+    substructure("spiroketal", "[CX4;R]([OX2;R])([OX2;R])([#6;R])[#6;R]");
+const PROSTANOID: Substructure = substructure(
+    "prostanoid skeleton",
+    "[#6;R]1(~[#6]~[#6]~[#6])~[#6;R](~[#6;!R]~[#6;!R]~[#6;!R](~[#8])~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R])~[#6;R]~[#6;R]~[#6;R]~1",
+);
+const THROMBOXANE: Substructure = substructure(
+    "thromboxane skeleton",
+    "[#6;R]1(~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R])~[#6;R](~[#6;!R]~[#6;!R]~[#6;!R](~[#8])~[#6;!R]~[#6;!R])~[#8;R]~[#6;R]~[#6;R]~[#6;R]~1",
+);
+const LEUKOTRIENE: Substructure = substructure(
+    "leukotriene chain",
+    "[#8][#6](=[OX1])[CH2][CH2][CH2][CX4]([#8])[#6;$([#6]=[#6][#6]=[#6][#6]=[#6]),$([CX4]([#8,#16])[#6]=[#6][#6]=[#6][#6]=[#6])]",
+);
+const UNBRANCHED_CHAIN: Substructure = substructure(
+    "unbranched chain of six carbons",
+    "[CH2,CH,CH3;!R]~[CH2,CH;!R]~[CH2,CH;!R]~[CH2,CH;!R]~[CH2,CH;!R]~[CH2,CH;!R]",
+);
+const CHRYSANTHEMATE: Substructure = substructure(
+    "chrysanthemic acid skeleton",
+    "[#6]1([CH3])([CH3])[#6]([#6]=[#6]([CH3])[#6])[#6]1[#6](=[OX1])[#8]",
+);
+const ISOTHIOCYANATE: Substructure = substructure("isothiocyanate", "[#6][NX2]=[CX2]=[SX1]");
+const AMARYLLIDACEAE: Substructure = substructure(
+    "Amaryllidaceae alkaloid skeleton",
+    "c[CH2][NX3][CH2][CH2][#6;R;!a]1~[#6;!a]~[#6;!a]~[#6;!a]~[#6;!a]~[#6;!a]~1",
+);
+const NORBELLADINE: Substructure = substructure(
+    "norbelladine skeleton",
+    "c[CH2][NX3;!R][CH2][CH2]c1ccc([OX2])cc1",
+);
+const TROPOLONE: Substructure = substructure(
+    "tropolone ring",
+    "[#6;r7]1(=[OX1])~[#6;r7](~[#8,#16,#7])~[#6;r7]~[#6;r7]~[#6;r7]~[#6;r7]~[#6;r7]~1",
+);
+const IRIDANE: Substructure = substructure(
+    "iridane skeleton",
+    "[CH3,CH2][#6;r5]1~[#6;r5]~[#6;r5]~[#6;r5]([#6]([#6])~[#6]~[#8])~[#6;r5]~1[#6]~[#8]",
+);
+const POLYENE_HEAD_TO_TAIL: Substructure = substructure(
+    "carotenoid polyene joined head to tail",
+    "[CH3][CX3;!R](~[CX3;!R]~[CX3;!R]~[CX3;!R]~[CX3;!R]([CH3])~[CX3;!R])~[CX3]",
+);
+const POLYENE_TAIL_TO_TAIL: Substructure = substructure(
+    "carotenoid polyene joined tail to tail",
+    "[CH3][CX3;!R](~[CX3;!R]~[CX3;!R]~[CX3;!R]~[CX3;!R]~[CX3;!R]([CH3])~[CX3])~[CX3]",
+);
+const FREE_AMINO_ACID: Substructure = substructure(
+    "free amino acid group",
+    "[NX3;H2,H1;!$(N[#6]=[#8])][CX4][CX3](=[OX1])[OX2H,OX1-]",
+);
 
 /// The class table. The first rule whose conditions all hold names the class.
 pub(crate) const CLASS_RULES: &[ClassRule] = &[
@@ -463,12 +677,12 @@ impl Classifier {
                         Condition::Units(block, minimum) => Check::Units(block, minimum),
                         Condition::NoUnit(block) => Check::NoUnit(block),
                         Condition::Rule(name) => Check::Rule(name),
-                        Condition::Marker(pattern) => Check::Marker {
-                            marker: marker_index(pattern),
+                        Condition::Marker(marker) => Check::Marker {
+                            marker: marker_index(marker.smarts),
                             present: true,
                         },
-                        Condition::NoMarker(pattern) => Check::Marker {
-                            marker: marker_index(pattern),
+                        Condition::NoMarker(marker) => Check::Marker {
+                            marker: marker_index(marker.smarts),
                             present: false,
                         },
                         Condition::Carbons(pathway, minimum, maximum) => {
