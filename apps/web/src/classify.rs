@@ -7,9 +7,11 @@ use dioxus::prelude::*;
 use gloo_timers::future::TimeoutFuture;
 
 use crate::{
+    Navigation,
     bar::{Legend, Segment, ShareBar, pathway_class},
     batch::{Row, attribute_entry, parse_entries, results_table},
     download::save_table,
+    proposal::proposal_address,
     structure::StructureDrawing,
 };
 
@@ -230,6 +232,7 @@ pub(crate) fn Classifier() -> Element {
 #[component]
 fn Detail(smiles: String) -> Element {
     let attributor = use_context::<Rc<Attributor>>();
+    let navigation = use_context::<Navigation>();
     let attribution = match attributor.attribute(&smiles) {
         Ok(attribution) => attribution,
         Err(error) => {
@@ -245,6 +248,21 @@ fn Detail(smiles: String) -> Element {
     let shares = attribution.pathways();
     let carbon_count = attribution.carbon_count();
     let unassigned = attribution.unassigned_carbons().len();
+    let report = proposal_address(
+        "Rule proposal: ",
+        &[
+            ("structure", &smiles),
+            (
+                "reported",
+                &format!(
+                    "class: {}\npathways: {}\nunits: {}",
+                    attribution.class_summary(),
+                    attribution.pathway_summary(),
+                    attribution.block_summary()
+                ),
+            ),
+        ],
+    );
     rsx! {
         section { class: "card",
             h2 { "Structure" }
@@ -304,7 +322,17 @@ fn Detail(smiles: String) -> Element {
                                 "{unit.block().pathway()}"
                             }
                             td { "{unit.carbons()}" }
-                            td { "{unit.rule()}" }
+                            td {
+                                button {
+                                    class: "link",
+                                    title: "Show this rule",
+                                    onclick: {
+                                        let rule = unit.rule();
+                                        move |_| navigation.open_rule(rule)
+                                    },
+                                    {unit.rule()}
+                                }
+                            }
                             td { "{unit.reference()}" }
                             td { class: "atoms",
                                 {unit.atoms().iter().map(ToString::to_string).collect::<Vec<_>>().join(" ")}
@@ -314,6 +342,11 @@ fn Detail(smiles: String) -> Element {
                 }
             }
             p { class: "hint", "Atoms are numbered from zero in the order the SMILES string writes them." }
+            p {
+                "Is a unit wrong? "
+                a { href: report, target: "_blank", rel: "noopener", "Report this attribution" }
+                ", or select the rule of a unit to see what it takes."
+            }
         }
     }
 }
