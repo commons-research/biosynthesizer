@@ -29,5 +29,9 @@ required-features = ["build"]
 name = "build"
 required-features = ["build"]
 
+[[test]]
+name = "assemble"
+required-features = ["build"]
+
 [lints]
 workspace = true

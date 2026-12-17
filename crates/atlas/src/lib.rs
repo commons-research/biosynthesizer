@@ -7,6 +7,8 @@
 //! Structure details are split into `structures/<chunk>.json` files, each a list of [`Detail`].
 
 #[cfg(feature = "build")]
+pub mod assemble;
+#[cfg(feature = "build")]
 pub mod build;
 
 use core::ops::Range;
@@ -21,8 +23,8 @@ pub const PATHWAY_COUNT: usize = 7;
 pub struct Source {
     /// Title of the dataset.
     pub title: String,
-    /// Digital object identifier of the dataset.
-    pub doi: String,
+    /// Address of a page that describes the dataset.
+    pub link: String,
     /// Licence the dataset is distributed under.
     pub licence: String,
     /// Number of distinct structure-organism pairs.
@@ -381,7 +383,7 @@ mod tests {
         let index = Index {
             source: Source {
                 title: String::new(),
-                doi: String::new(),
+                link: String::new(),
                 licence: String::new(),
                 pairs: 4,
                 organisms: 2,

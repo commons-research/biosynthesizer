@@ -697,7 +697,7 @@ mod tests {
         let index = Index {
             source: Source {
                 title: String::new(),
-                doi: String::new(),
+                link: String::new(),
                 licence: String::new(),
                 pairs: pair_count,
                 organisms: 0,

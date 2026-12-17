@@ -32,15 +32,19 @@ cargo run --release --features cli -- table --input structures.tsv --smiles-colu
 
 `apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`. It draws each structure with its units shaded in the colour of their pathway. `crates/depict` makes the drawing from the layout of `chematic-depict`.
 
-Its second tab explores LOTUS as a circular tree of life, a tree of Dewick classes and a taxonomy list. Selecting a node in one recounts the others. `crates/atlas` builds the files it reads from the [LOTUS frozen metadata](https://doi.org/10.5281/zenodo.5794106) (CC BY 4.0).
+Its second tab explores LOTUS as a circular tree of life, a tree of Dewick classes and a taxonomy list. Selecting a node in one recounts the others. `crates/atlas` builds the files it reads from the [LOTUS](https://doi.org/10.7554/eLife.70780) structure-organism pairs in Wikidata (CC0). `pull.sh` asks the Wikidata endpoint of [QLever](https://qlever.dev/wikidata) the queries in `crates/atlas/queries` and fetches the Open Tree of Life lineage table of the [LOTUS exporter](https://github.com/Adafede/marimo), `assemble` joins them into one table, and `build` makes the atlas.
 
 ```sh
-cargo run --release -p biosynthesizer-atlas --features build -- --input 260413_frozen_metadata.csv.gz \
-  --output atlas --title "LOTUS frozen metadata of 2026-04-13" --doi 10.5281/zenodo.19360665 --licence "CC BY 4.0"
+crates/atlas/pull.sh answers
+cargo run --release -p biosynthesizer-atlas --features build -- assemble --answers answers --output lotus_wikidata.csv.gz
+cargo run --release -p biosynthesizer-atlas --features build -- build --input lotus_wikidata.csv.gz --output atlas \
+  --title "LOTUS pairs in Wikidata" --link https://www.wikidata.org/wiki/Wikidata:WikiProject_Chemistry/Natural_products --licence CC0
 ```
+
+The public page is built from one such table, pinned by its SHA-256 in `.github/workflows/pages.yml` and kept as a release asset of this repository. A table with the columns of a LOTUS frozen metadata file from Zenodo is read as well.
 
 `tests/cases.tsv` holds structures with carbon counts from the literature. `tests/classes.tsv` holds compounds that Dewick names inside a section, with the structure PubChem gives for the name, and the section is the expected class. Its rows marked `miss` are known disagreements.
 
 An aromatic ring that no template recognises is attributed to acetate, and reduced polyketides with methyl branches can lose carbons to the terpenoid rule. Terpene size classes follow the carbon count of the skeleton, so a degraded terpenoid is filed with the smaller class.
 
-The LOTUS freeze of 2026-04-13 writes `\\` where SMILES has `\`, a fault it inherits from the PubChem RDF dump. Its 29 604 affected structures (13 %) do not parse and are listed under `unreadable structure` in the atlas. This is open and to be revisited.
+An organism is placed in the taxonomy when the lineage table has a row with its name and the Open Tree of Life identifier Wikidata gives it, or a row with its name when Wikidata gives none. The others are listed under `Unplaced organisms`.

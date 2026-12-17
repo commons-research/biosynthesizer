@@ -1,0 +1,13 @@
+# Canonical SMILES of the structures of the LOTUS pairs.
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX pr: <http://www.wikidata.org/prop/reference/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT DISTINCT ?compound ?smiles WHERE {
+  ?compound wdt:P235 ?inchikey .
+  ?compound p:P703 ?statement .
+  ?statement ps:P703 ?taxon .
+  ?statement prov:wasDerivedFrom/pr:P248 ?reference .
+  ?compound wdt:P233 ?smiles .
+}

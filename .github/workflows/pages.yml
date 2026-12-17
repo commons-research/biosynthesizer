@@ -14,9 +14,10 @@ concurrency:
 
 env:
   DIOXUS_CLI_VERSION: 0.7.10
-  LOTUS_RECORD: "19360665"
-  LOTUS_FILE: 260413_frozen_metadata.csv.gz
-  LOTUS_MD5: b17048b3b77daae9ab1e480b6591aabd
+  # Table that `crates/atlas/pull.sh` and `biosynthesizer-atlas assemble` made, kept as a release asset.
+  LOTUS_RELEASE: lotus-wikidata-2026-12-17
+  LOTUS_FILE: lotus_wikidata.csv.gz
+  LOTUS_SHA256: e76470e0f224d86ce7b37d14e8df04822896ccd4d61c45fb36c8d8e040e7ca53
   SITE: target/dx/biosynthesizer-web/release/web/public
 
 jobs:
@@ -47,18 +48,18 @@ jobs:
         uses: actions/cache@v6
         with:
           path: lotus
-          key: lotus-${{ env.LOTUS_MD5 }}
+          key: lotus-${{ env.LOTUS_SHA256 }}
       - if: steps.lotus.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p lotus
-          curl --fail --location --retry 3 --output "lotus/$LOTUS_FILE" \
-            "https://zenodo.org/records/$LOTUS_RECORD/files/$LOTUS_FILE?download=1"
-      - run: echo "$LOTUS_MD5  lotus/$LOTUS_FILE" | md5sum --check
+        run: gh release download "$LOTUS_RELEASE" --repo "$GITHUB_REPOSITORY" --pattern "$LOTUS_FILE" --dir lotus
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: echo "$LOTUS_SHA256  lotus/$LOTUS_FILE" | sha256sum --check
       - run: |
-          cargo run --release --locked --package biosynthesizer-atlas --features build -- \
+          cargo run --release --locked --package biosynthesizer-atlas --features build -- build \
             --input "lotus/$LOTUS_FILE" --output "$SITE/atlas" \
-            --title "LOTUS frozen metadata of 2026-04-13" \
-            --doi "10.5281/zenodo.$LOTUS_RECORD" --licence "CC BY 4.0" --threads 4
+            --title "LOTUS pairs in Wikidata on 2026-12-17, with lineages from Open Tree of Life" \
+            --link "https://www.wikidata.org/wiki/Wikidata:WikiProject_Chemistry/Natural_products" \
+            --licence "CC0" --threads 4
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ env.SITE }}
