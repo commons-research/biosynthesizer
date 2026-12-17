@@ -295,3 +295,41 @@ fn a_polyketide_amino_acid_hybrid_is_filed_with_the_polyketides() {
         "polyketide-amino acid hybrids"
     );
 }
+
+#[test]
+fn a_reverse_prenyl_group_on_oxygen_is_an_isoprene_unit() {
+    let trunkamide_a = Attributor::new()
+        .attribute("C=CC(C)(C)OCC1NC(=O)C(C(C)OC(C)(C)C=C)NC(=O)C2CSC(=N2)C(Cc2ccccc2)NC(=O)C2CCCN2C(=O)C(C)NC(=O)C(C(C)CC)NC1=O")
+        .expect("trunkamide A parses");
+    assert_eq!(trunkamide_a.carbons(Pathway::Terpenoid), 10);
+}
+
+#[test]
+fn a_reverse_prenyl_group_on_a_ring_carbon_beside_an_aromatic_ring_is_an_isoprene_unit() {
+    let roquefortine_c = Attributor::new()
+        .attribute("C=CC(C)(C)C12CC3C(=O)NC(=Cc4cnc[nH]4)C(=O)N3C1Nc1ccccc12")
+        .expect("roquefortine C parses");
+    assert_eq!(roquefortine_c.carbons(Pathway::Terpenoid), 5);
+}
+
+#[test]
+fn an_irregular_monoterpene_keeps_both_of_its_isoprene_units() {
+    let artemisia_ketone = Attributor::new()
+        .attribute("C=CC(C)(C)C(=O)C=C(C)C")
+        .expect("artemisia ketone parses");
+    assert_eq!(artemisia_ketone.carbons(Pathway::Terpenoid), 10);
+}
+
+#[test]
+fn a_dehydrohistidine_beside_a_reverse_prenyl_group_stays_a_histidine() {
+    let attributor = Attributor::new();
+    let aurantiamine = attributor
+        .attribute("C=CC(C)(C)c1[nH]cnc1C=C1NC(=O)C(C(C)C)NC1=O")
+        .expect("aurantiamine parses");
+    assert_eq!(aurantiamine.carbons(Pathway::Terpenoid), 5);
+    assert_eq!(aurantiamine.carbons(Pathway::AminoAcid), 11);
+    let roquefortine_c = attributor
+        .attribute("C=CC(C)(C)C12CC3C(=O)NC(=Cc4cnc[nH]4)C(=O)N3C1Nc1ccccc12")
+        .expect("roquefortine C parses");
+    assert_eq!(roquefortine_c.carbons(Pathway::AminoAcid), 6);
+}
