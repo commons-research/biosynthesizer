@@ -1,12 +1,12 @@
-name: Rule or building block proposal
-description: Report a wrong attribution, or propose a new or changed rule or building block.
+name: Rule, building block or class proposal
+description: Report a wrong attribution or class, or propose a new or changed rule, building block or class.
 title: "Rule proposal: "
 labels: ["rule proposal"]
 body:
   - type: markdown
     attributes:
       value: |
-        The building blocks and the rules are shown at <https://commons-research.github.io/biosynthesizer/#rules>.
+        The building blocks, the rules and the classes are shown at <https://commons-research.github.io/biosynthesizer/#rules>.
 
         Dewick, *Medicinal Natural Products*, 3rd edition (2009) is the default reference. A proposal may depart from it when primary literature supports it.
 
@@ -14,18 +14,20 @@ body:
   - type: input
     id: subject
     attributes:
-      label: Rule or building block
-      description: Its name as the page shows it, for example `secologanin-unit` or `C6C3`. Leave empty for a new one.
+      label: Rule, building block or class
+      description: Its name as the page shows it, for example `secologanin-unit`, `C6C3` or `quinolizidine alkaloids`. Leave empty for a new one.
   - type: dropdown
     id: kind
     attributes:
       label: Kind of proposal
       options:
         - A structure gets a wrong attribution
+        - A structure is filed under the wrong class
         - A rule takes atoms it should not take
         - A rule misses a structure it should cover
         - New rule
         - New or changed building block
+        - New or changed class
         - Order of the rules
     validations:
       required: true

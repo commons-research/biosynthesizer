@@ -6,7 +6,7 @@ use biosynthesizer::{Attribution, Attributor, BuildingBlock, Class, Unit};
 use biosynthesizer_depict::{DepictError, HighlightGroup, depict, depict_molecule, render_svg};
 use dioxus::prelude::*;
 
-use crate::bar::pathway_class;
+use crate::{Navigation, bar::pathway_class};
 
 /// Style class that shades a unit in the colour of its pathway.
 fn pathway_shade(unit: &Unit) -> String {
@@ -116,10 +116,8 @@ pub(crate) fn StructureDrawing(smiles: String) -> Element {
     let Ok(attribution) = attributor.attribute(&smiles) else {
         return rsx! {};
     };
-    let lineage: Vec<&str> = attribution
-        .class()
-        .map(|class| class.lineage().into_iter().map(Class::name).collect())
-        .unwrap_or_default();
+    let navigation = use_context::<Navigation>();
+    let lineage = attribution.class().map(Class::lineage).unwrap_or_default();
     let reference = attribution.class().map(Class::reference);
     rsx! {
         div { class: "structure",
@@ -136,8 +134,15 @@ pub(crate) fn StructureDrawing(smiles: String) -> Element {
                     span { class: "hint", "No class of Dewick fits this structure." }
                 } else {
                     ol { class: "lineage",
-                        for name in lineage {
-                            li { {name} }
+                        for class in lineage {
+                            li {
+                                button {
+                                    class: "link",
+                                    title: "Show this class",
+                                    onclick: move |_| navigation.open_class(class),
+                                    {class.name()}
+                                }
+                            }
                         }
                     }
                     if let Some(reference) = reference {

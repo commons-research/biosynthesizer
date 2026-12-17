@@ -1,13 +1,14 @@
-//! The part of the page address after `#`, which names the rule on show, and scrolling within the page.
+//! The part of the page address after `#`, which names the rule or the class on show, and scrolling within the page.
 
 use wasm_bindgen::JsValue;
 use web_sys::{ScrollIntoViewOptions, ScrollLogicalPosition};
 
-/// Returns the address fragment without its `#`.
+/// Returns the address fragment without its `#`, with escaped characters such as spaces restored.
 pub(crate) fn fragment() -> String {
     web_sys::window()
         .and_then(|window| window.location().hash().ok())
-        .map(|hash| hash.trim_start_matches('#').to_owned())
+        .and_then(|hash| js_sys::decode_uri_component(hash.trim_start_matches('#')).ok())
+        .map(String::from)
         .unwrap_or_default()
 }
 
@@ -25,7 +26,7 @@ pub(crate) fn set_fragment(fragment: &str) {
     let mut address = format!("{path}{query}");
     if !fragment.is_empty() {
         address.push('#');
-        address.push_str(fragment);
+        address.push_str(&String::from(js_sys::encode_uri(fragment)));
     }
     // A browser that refuses leaves the address as it was, and the page works without it.
     let _ = history.replace_state_with_url(&JsValue::NULL, "", Some(&address));
