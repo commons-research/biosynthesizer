@@ -294,6 +294,9 @@ const HYBRID_CYTOCHALASANS: &str =
     "Boettger and Hertweck 2013, ChemBioChem 14, 28, cytochalasans of fungal PKS-NRPS hybrids";
 const HYBRID_CHAIN: &str =
     "Fisch 2013, RSC Adv. 3, 18228, polyketide chains of iterative hybrid PKS-NRPS";
+const AROMATIC_C_METHYL: &str = "Ahuja et al. 2012, J. Am. Chem. Soc. 134, 8212, fig. 2, 3-methylorsellinic acid; Dewick 2009, ch. 4, p. 183, anthraquinones of the o-succinylbenzoate route; Dewick 2009, ch. 3, p. 88, ansamycins";
+const CYCLOPROPANE_FATTY_ACIDS: &str =
+    "Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids";
 
 const TERPENOID_SIGNS: &[Substructure] = &[
     substructure(
@@ -1042,6 +1045,22 @@ pub(crate) const RULES: &[Rule] = &[
         "[c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1]1[c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c:1]1[#6;!a;$([#6]~[#8,#7]):1]",
         &[(1, C6C1)],
         "OC(=O)c1cc(O)c(O)c(O)c1",
+    ),
+    template(
+        "aromatic-c-methyl",
+        "A methyl on a benzene ring carbon whose two ring neighbours both carry oxygen, added by S-adenosylmethionine, as in 3-methylorsellinic acid. Anthraquinones are left out, where this methyl belongs to an isoprene unit, and so are ring systems with an acylated nitrogen, where the ansamycins take it from propionate.",
+        AROMATIC_C_METHYL,
+        "[CH3:1][c;$(c1ccccc1);!$([#6]1~[#6]~[#6]~[#6]2~[#6](~[#8])~[#6]3~[#6]~[#6]~[#6]~[#6]~[#6]~3~[#6](~[#8])~[#6]~2~[#6]~1);!$([#6]@[#6]@[#6]@[#6;!X4][#7][CX3]=[OX1]);!$([#6]@[#6]@[#6]@[#6]@[#6;!X4][#7][CX3]=[OX1]);!$([#6]@[#6]@[#6]@[#6]@[#6]@[#6;!X4][#7][CX3]=[OX1])](c[#8])c[#8]",
+        &[(1, C1)],
+        "Cc1cc(O)c(C)c(O)c1C(=O)O",
+    ),
+    template(
+        "cyclopropane-fatty-acid-methylene",
+        "The ring methylene of a cyclopropane or cyclopropene fatty acid, added across a double bond of the chain by S-adenosylmethionine, as in dihydrosterculic and sterculic acids.",
+        CYCLOPROPANE_FATTY_ACIDS,
+        "[CH2;r3:1]1[CX4H1,CX3H0;r3]([CH2][CH2])-,=[CX4H1,CX3H0;r3]1[CH2][CH2]",
+        &[(1, C1)],
+        "CCCCCCCCC1CC1CCCCCCCC(=O)O",
     ),
     Rule {
         name: "diarylheptanoid-carbon",

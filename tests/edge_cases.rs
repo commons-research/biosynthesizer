@@ -412,3 +412,73 @@ fn an_isothiocyanate_outside_a_glucosinolate_side_chain_is_no_mustard_oil() {
         assert_ne!(class, Some(Class::Glucosinolates), "{name}");
     }
 }
+
+#[test]
+fn the_starter_methyl_of_orsellinic_acid_stays_with_the_chain() {
+    let orsellinic_acid = Attributor::new()
+        .attribute("Cc1cc(O)cc(O)c1C(=O)O")
+        .expect("orsellinic acid parses");
+    assert_eq!(orsellinic_acid.carbons(Pathway::OneCarbon), 0);
+    assert_eq!(orsellinic_acid.carbons(Pathway::Acetate), 8);
+}
+
+#[test]
+fn both_c_methyls_of_a_flavanone_are_one_carbon_units() {
+    let farrerol = Attributor::new()
+        .attribute("Cc1c(O)c(C)c2c(c1O)C(=O)CC(c1ccc(O)cc1)O2")
+        .expect("farrerol parses");
+    assert_eq!(farrerol.carbons(Pathway::OneCarbon), 2);
+    assert_eq!(farrerol.carbons(Pathway::Shikimate), 9);
+    assert_eq!(farrerol.carbons(Pathway::Acetate), 6);
+}
+
+#[test]
+fn the_ring_methyl_of_a_rubia_anthraquinone_is_not_a_one_carbon_unit() {
+    let rubiadin = Attributor::new()
+        .attribute("Cc1c(O)cc2c(c1O)C(=O)c1ccccc1C2=O")
+        .expect("rubiadin parses");
+    assert_eq!(rubiadin.carbons(Pathway::OneCarbon), 0);
+}
+
+#[test]
+fn the_ring_methyl_of_an_ansamycin_is_not_a_one_carbon_unit() {
+    let rifamycin_sv = Attributor::new()
+        .attribute(
+            "COC1C=COC2(C)Oc3c(C)c(O)c4c(O)c(cc(O)c4c3C2=O)NC(=O)C(C)=CC=CC(C)C(O)C(C)C(O)C(C)C(OC(C)=O)C1C",
+        )
+        .expect("rifamycin SV parses");
+    assert_eq!(rifamycin_sv.carbons(Pathway::OneCarbon), 1);
+}
+
+#[test]
+fn the_ring_methyl_of_an_oxygenated_p_cymene_stays_a_terpenoid_carbon() {
+    let trihydroxy_p_cymene = Attributor::new()
+        .attribute("Cc1c(O)cc(C(C)C)c(O)c1O")
+        .expect("the trihydroxy-p-cymene parses");
+    assert_eq!(trihydroxy_p_cymene.carbons(Pathway::Terpenoid), 10);
+}
+
+#[test]
+fn the_ring_methyl_of_a_pyrone_stays_with_the_chain() {
+    let pyrone = Attributor::new()
+        .attribute("Cc1cc(O)c(C)c(=O)o1")
+        .expect("4-hydroxy-3,6-dimethyl-2-pyrone parses");
+    assert_eq!(pyrone.carbons(Pathway::OneCarbon), 0);
+}
+
+#[test]
+fn the_cyclopropane_methylene_of_a_triterpene_stays_a_terpenoid_carbon() {
+    let cycloartenol = Attributor::new()
+        .attribute("CC(C)=CCCC(C)C1CCC2(C)C3CCC4C(C)(C)C(O)CCC45CC35CCC12C")
+        .expect("cycloartenol parses");
+    assert_eq!(cycloartenol.carbons(Pathway::Terpenoid), 30);
+}
+
+#[test]
+fn a_c_methyl_keeps_its_ring_the_larger_skeleton_beside_a_geranyl_ether() {
+    let geranyl_ether = Attributor::new()
+        .attribute("CC(C)=CCCC(C)=CCOc1cc(O)c(C(=O)C(C)C)c(O)c1C")
+        .expect("the geranyl ether of a C-methyl acylphloroglucinol parses");
+    assert_eq!(geranyl_ether.carbons(Pathway::OneCarbon), 1);
+    assert_eq!(geranyl_ether.class(), Some(Class::AromaticPolyketides));
+}
