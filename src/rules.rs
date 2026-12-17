@@ -996,9 +996,9 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "c6c1",
-        "An aromatic ring with one carbon that bears oxygen or nitrogen, as in gallic acid.",
+        "An aromatic ring with one carbon that bears oxygen or nitrogen, as in gallic acid. The ring may carry a C-glycosidic sugar, as in salmochelin S4 and bergenin.",
         SHIKIMATE,
-        "[c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1]1[c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-C);!$(c(:c)(:c):c):1][c:1]1[#6;!a;$([#6]~[#8,#7]):1]",
+        "[c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1]1[c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c;!$(c(:c)(:c)-[C;!$([CX4;R](-[O;R;$(O([CX4])[CX4])])-[CX4;R](-[OX2])-[CX4;R]-[OX2])]);!$(c(:c)(:c):c):1][c:1]1[#6;!a;$([#6]~[#8,#7]):1]",
         &[(1, C6C1)],
         "OC(=O)c1cc(O)c(O)c(O)c1",
     ),
