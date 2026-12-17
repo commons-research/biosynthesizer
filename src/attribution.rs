@@ -8,7 +8,7 @@ use crate::{
     BuildingBlock, Class, Error, Pathway,
     classification::Classifier,
     packing::largest_disjoint_subset,
-    rules::{AnchorBonds, RULES, Rule, RuleKind},
+    rules::{AnchorBonds, FragmentLinks, RULES, Rule, RuleKind},
 };
 
 /// Largest number of free carbons that may separate two packed units of one chain.
@@ -357,6 +357,7 @@ struct Workspace<'a> {
     target: &'a PreparedTarget,
     neighbors: Vec<Vec<usize>>,
     is_carbon: Vec<bool>,
+    is_nitrogen: Vec<bool>,
     unit_of_atom: Vec<Option<usize>>,
     units: Vec<Unit>,
 }
@@ -379,18 +380,21 @@ impl<'a> Workspace<'a> {
                     .collect()
             })
             .collect();
-        let is_carbon = (0..atom_count)
-            .map(|atom| {
-                target
-                    .atom(atom)
-                    .and_then(smiles_rs::atom::Atom::element)
-                    .is_some_and(|element| element == Element::C)
-            })
-            .collect();
+        let atoms_of = |wanted: Element| {
+            (0..atom_count)
+                .map(|atom| {
+                    target
+                        .atom(atom)
+                        .and_then(smiles_rs::atom::Atom::element)
+                        .is_some_and(|element| element == wanted)
+                })
+                .collect()
+        };
         Self {
             target,
             neighbors,
-            is_carbon,
+            is_carbon: atoms_of(Element::C),
+            is_nitrogen: atoms_of(Element::N),
             unit_of_atom: vec![None; atom_count],
             units: Vec::new(),
         }
@@ -520,10 +524,15 @@ impl<'a> Workspace<'a> {
                     maximum_carbons,
                     minimum_bonds,
                     anchor_bonds,
+                    links,
                 },
             ) => {
-                for fragment in self.free_carbon_fragments() {
-                    if fragment.len() < *minimum_carbons || fragment.len() > *maximum_carbons {
+                for fragment in self.free_fragments(*links) {
+                    let carbons = fragment
+                        .iter()
+                        .filter(|&&atom| self.is_carbon[atom])
+                        .count();
+                    if carbons < *minimum_carbons || carbons > *maximum_carbons {
                         continue;
                     }
                     let bonds = fragment
@@ -634,10 +643,16 @@ impl<'a> Workspace<'a> {
         reached
     }
 
-    /// Returns the free carbon atoms grouped by carbon to carbon connectivity.
-    fn free_carbon_fragments(&self) -> Vec<Vec<usize>> {
+    /// Returns the sets of free atoms that `links` holds together, each grown from a free carbon.
+    fn free_fragments(&self, links: FragmentLinks) -> Vec<Vec<usize>> {
         let is_free_carbon =
             |atom: usize| self.is_carbon[atom] && self.unit_of_atom[atom].is_none();
+        let belongs = |atom: usize| {
+            is_free_carbon(atom)
+                || (links == FragmentLinks::CarbonOrFreeNitrogen
+                    && self.is_nitrogen[atom]
+                    && self.unit_of_atom[atom].is_none())
+        };
         let mut visited = vec![false; self.is_carbon.len()];
         let mut fragments = Vec::new();
         for start in 0..self.is_carbon.len() {
@@ -649,7 +664,7 @@ impl<'a> Workspace<'a> {
             let mut pending = vec![start];
             while let Some(atom) = pending.pop() {
                 for &neighbor in &self.neighbors[atom] {
-                    if !visited[neighbor] && is_free_carbon(neighbor) {
+                    if !visited[neighbor] && belongs(neighbor) {
                         visited[neighbor] = true;
                         fragment.push(neighbor);
                         pending.push(neighbor);

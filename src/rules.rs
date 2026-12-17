@@ -113,19 +113,23 @@ impl Rule {
                 maximum_carbons,
                 minimum_bonds,
                 anchor_bonds,
+                links,
             } => {
                 let size = if minimum_carbons == maximum_carbons {
                     maximum_carbons.to_string()
                 } else {
                     format!("{minimum_carbons} to {maximum_carbons}")
                 };
-                let (carbons, pronoun) = if maximum_carbons == 1 {
-                    ("unassigned carbon forms", "it")
-                } else {
-                    (
+                let (carbons, pronoun) = match (maximum_carbons, links) {
+                    (1, _) => ("unassigned carbon forms", "it"),
+                    (_, FragmentLinks::Carbon) => (
                         "unassigned carbons joined by carbon to carbon bonds form",
                         "them",
-                    )
+                    ),
+                    (_, FragmentLinks::CarbonOrFreeNitrogen) => (
+                        "unassigned carbons joined by carbon to carbon bonds or through an unassigned nitrogen form",
+                        "them",
+                    ),
                 };
                 let ring = if anchor_bonds == AnchorBonds::CarbonInRing {
                     "ring "
@@ -182,7 +186,7 @@ pub(crate) enum RuleKind {
         block: BuildingBlock,
         minimum_linked_units: usize,
     },
-    /// A fragment of free carbons joined by carbon to carbon bonds, claimed whole when it is bonded to anchor units.
+    /// A fragment of free atoms held together as `links` says, claimed whole when it is bonded to anchor units.
     Fragment {
         anchors: &'static [BuildingBlock],
         block: BuildingBlock,
@@ -190,7 +194,17 @@ pub(crate) enum RuleKind {
         maximum_carbons: usize,
         minimum_bonds: usize,
         anchor_bonds: AnchorBonds,
+        links: FragmentLinks,
     },
+}
+
+/// What holds the atoms of a fragment together.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FragmentLinks {
+    /// Carbon to carbon bonds, so the fragment holds carbons only.
+    Carbon,
+    /// Carbon to carbon bonds and nitrogens that no unit holds, which then belong to the fragment.
+    CarbonOrFreeNitrogen,
 }
 
 /// Which bonds from a fragment to an anchor unit count towards `minimum_bonds`.
@@ -469,6 +483,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 4,
             minimum_bonds: 1,
             anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
         },
     },
     template(
@@ -579,6 +594,22 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 6,
             minimum_bonds: 2,
             anchor_bonds: AnchorBonds::Any,
+            links: FragmentLinks::Carbon,
+        },
+    },
+    Rule {
+        name: "nitrogen-linked-lysine-unit",
+        description: "Four to six carbons held together by the nitrogen they bring and fused onto a lysine-derived ring system at two places or more, read as a further lysine unit, as in the outer ring of sparteine.",
+        example: "C1CCN2CC3CC(C2C1)CN4C3CCCC4",
+        reference: LYSINE,
+        kind: RuleKind::Fragment {
+            anchors: &[C5N],
+            block: C5N,
+            minimum_carbons: 4,
+            maximum_carbons: 6,
+            minimum_bonds: 2,
+            anchor_bonds: AnchorBonds::Any,
+            links: FragmentLinks::CarbonOrFreeNitrogen,
         },
     },
     template(
@@ -601,6 +632,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 10,
             minimum_bonds: 2,
             anchor_bonds: AnchorBonds::Any,
+            links: FragmentLinks::Carbon,
         },
     },
     Rule {
@@ -615,6 +647,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 5,
             minimum_bonds: 2,
             anchor_bonds: AnchorBonds::Any,
+            links: FragmentLinks::Carbon,
         },
     },
     Rule {
@@ -629,6 +662,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 8,
             minimum_bonds: 2,
             anchor_bonds: AnchorBonds::Any,
+            links: FragmentLinks::Carbon,
         },
     },
     template(
@@ -761,6 +795,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 4,
             minimum_bonds: 1,
             anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
         },
     },
     Rule {
@@ -775,6 +810,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 10,
             minimum_bonds: 2,
             anchor_bonds: AnchorBonds::CarbonInRing,
+            links: FragmentLinks::Carbon,
         },
     },
     template(
@@ -853,6 +889,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 1,
             minimum_bonds: 2,
             anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
         },
     },
     Rule {
@@ -878,6 +915,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 2,
             minimum_bonds: 1,
             anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
         },
     },
     Rule {
@@ -892,6 +930,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 2,
             minimum_bonds: 1,
             anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
         },
     },
     Rule {
@@ -906,6 +945,7 @@ pub(crate) const RULES: &[Rule] = &[
             maximum_carbons: 2,
             minimum_bonds: 1,
             anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
         },
     },
 ];
