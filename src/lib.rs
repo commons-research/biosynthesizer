@@ -9,7 +9,7 @@ mod packing;
 mod pathway;
 mod rules;
 
-pub use attribution::{Attribution, Attributor, PathwayShare, Unit};
+pub use attribution::{Attribution, Attributor, PathwayShare, Skeleton, Unit};
 pub use building_block::BuildingBlock;
 pub use class::Class;
 pub use error::Error;
