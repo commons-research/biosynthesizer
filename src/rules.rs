@@ -2,9 +2,12 @@
 
 use core::fmt::Write as _;
 
-use crate::BuildingBlock::{
-    self, AminoAcid, Anthranilate, C1, C2, C4N, C5, C5N, C6C1, C6C2, C6C2N, C6C3, Histidine,
-    IndoleC2N, NicotinicAcid, Purine, Secologanin, Sugar,
+use crate::{
+    BuildingBlock::{
+        self, AminoAcid, Anthranilate, C1, C2, C4N, C5, C5N, C6C1, C6C2, C6C2N, C6C3, Histidine,
+        IndoleC2N, NicotinicAcid, Purine, Secologanin, Sugar,
+    },
+    classification::{STEROID_NUCLEUS, Substructure, substructure},
 };
 
 /// One step of the attribution, applied to the atoms earlier steps left free.
@@ -93,6 +96,7 @@ impl Rule {
             RuleKind::Packing {
                 block,
                 minimum_linked_units,
+                signs,
                 ..
             } => {
                 let mut text = format!(
@@ -102,6 +106,17 @@ impl Rule {
                     let _ = write!(
                         text,
                         " Copies are kept where at least {minimum_linked_units} of them are bonded together."
+                    );
+                }
+                if !signs.is_empty() {
+                    let names: Vec<String> = signs
+                        .iter()
+                        .map(|sign| format!("a {}", sign.name))
+                        .collect();
+                    let _ = write!(
+                        text,
+                        " They are kept only on a carbon skeleton that shows {}.",
+                        series(&names, "or")
                     );
                 }
                 text
@@ -189,10 +204,14 @@ pub(crate) enum RuleKind {
         blocks: &'static [(u32, BuildingBlock)],
     },
     /// A largest set of disjoint matches, kept where at least `minimum_linked_units` of them are bonded together.
+    ///
+    /// When `signs` is not empty, a group of linked matches is kept only where the carbon skeleton it
+    /// lies on shows one of them.
     Packing {
         smarts: &'static str,
         block: BuildingBlock,
         minimum_linked_units: usize,
+        signs: &'static [Substructure],
     },
     /// A fragment of free atoms held together as `links` says, claimed whole when it is bonded to anchor units.
     ///
@@ -275,6 +294,26 @@ const HYBRID_CYTOCHALASANS: &str =
     "Boettger and Hertweck 2013, ChemBioChem 14, 28, cytochalasans of fungal PKS-NRPS hybrids";
 const HYBRID_CHAIN: &str =
     "Fisch 2013, RSC Adv. 3, 18228, polyketide chains of iterative hybrid PKS-NRPS";
+
+const TERPENOID_SIGNS: &[Substructure] = &[
+    substructure(
+        "carbon with two one-carbon ends",
+        "[#6](~[#6;!$([#6](~[#6])~[#6])])~[#6;!$([#6](~[#6])~[#6])]",
+    ),
+    substructure(
+        "methyl on a carbon with four carbon neighbours",
+        "[#6;$([#6](~[#6])(~[#6])(~[#6])~[#6])]~[#6;!$([#6](~[#6])~[#6])]",
+    ),
+    substructure(
+        "run of three methyl branches four bonds apart",
+        "[#6;!$([#6](~[#6])~[#6])]~[#6](~[#6])~[#6]~[#6]~[#6]~[#6](~[#6;!$([#6](~[#6])~[#6])])~[#6]~[#6]~[#6]~[#6](~[#6])~[#6;!$([#6](~[#6])~[#6])]",
+    ),
+    substructure(
+        "pair of methyl branches five bonds apart in an open chain",
+        "[#6;!$([#6](~[#6])~[#6])]~[#6;!R](~[#6])~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R]~[#6;!R](~[#6])~[#6;!$([#6](~[#6])~[#6])]",
+    ),
+    STEROID_NUCLEUS,
+];
 
 pub(crate) const RULES: &[Rule] = &[
     template(
@@ -893,17 +932,19 @@ pub(crate) const RULES: &[Rule] = &[
             smarts: "[#6;!a;!r3;!r4;!r5;!r6;!r7:1]~[#6;!a;!r3;!r4;!r5;!r6;!r7:1]-[CH3:1]",
             block: C2,
             minimum_linked_units: 3,
+            signs: &[],
         },
     },
     Rule {
         name: "isoprene-chain",
-        description: "Branched five-carbon isoprene units, kept where two or more are linked.",
+        description: "Branched five-carbon isoprene units, kept where two or more are linked on a carbon skeleton that shows a sign of a terpenoid, which a methyl-branched polyketide lacks.",
         example: "CC(C)=CCCC(C)=CCO",
         reference: TERPENOID,
         kind: RuleKind::Packing {
             smarts: "[C,$([c;r5;!$(c1ccccc1)]):1]~[C,$([c;r5;!$(c1ccccc1)]):1](~[C,$([c;r5;!$(c1ccccc1)]):1])~[C,$([c;r5;!$(c1ccccc1)]):1]~[C,$([c;r5;!$(c1ccccc1)]):1]",
             block: C5,
             minimum_linked_units: 2,
+            signs: TERPENOID_SIGNS,
         },
     },
     Rule {
@@ -1027,6 +1068,7 @@ pub(crate) const RULES: &[Rule] = &[
             smarts: "[#6:1]~[#6:1]",
             block: C2,
             minimum_linked_units: 1,
+            signs: &[],
         },
     },
     Rule {

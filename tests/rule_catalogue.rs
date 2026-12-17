@@ -43,7 +43,7 @@ fn a_template_states_the_units_one_match_gives() {
 fn a_packing_states_how_many_linked_copies_it_keeps() {
     assert_eq!(
         rule("isoprene-chain").mechanism(),
-        "The pattern is laid over the unassigned atoms as many times as fit without overlap, and each copy is one C5 unit. Copies are kept where at least 2 of them are bonded together."
+        "The pattern is laid over the unassigned atoms as many times as fit without overlap, and each copy is one C5 unit. Copies are kept where at least 2 of them are bonded together. They are kept only on a carbon skeleton that shows a carbon with two one-carbon ends, a methyl on a carbon with four carbon neighbours, a run of three methyl branches four bonds apart, a pair of methyl branches five bonds apart in an open chain or a steroid nucleus."
     );
     assert_eq!(
         rule("acetate-chain").mechanism(),

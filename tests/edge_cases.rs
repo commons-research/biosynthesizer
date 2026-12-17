@@ -333,3 +333,31 @@ fn a_dehydrohistidine_beside_a_reverse_prenyl_group_stays_a_histidine() {
         .expect("roquefortine C parses");
     assert_eq!(roquefortine_c.carbons(Pathway::AminoAcid), 6);
 }
+
+#[test]
+fn a_methyl_branched_azaphilone_holds_no_isoprene_unit() {
+    let chaetoviridin_a = Attributor::new()
+        .attribute("CCC(C)C=CC1=CC2=C(Cl)C(=O)C3(C)OC(=O)C(C(=O)C(C)C(C)O)=C3C2=CO1")
+        .expect("chaetoviridin A parses");
+    assert_eq!(chaetoviridin_a.carbons(Pathway::Terpenoid), 0);
+    assert_eq!(chaetoviridin_a.carbons(Pathway::Acetate), 23);
+}
+
+#[test]
+fn an_apocarotenoid_cut_at_both_ends_keeps_its_isoprene_units() {
+    let bixin = Attributor::new()
+        .attribute("COC(=O)C=CC(C)=CC=CC(C)=CC=CC=C(C)C=CC=C(C)C=CC(=O)O")
+        .expect("bixin parses");
+    assert_eq!(bixin.carbons(Pathway::Terpenoid), 24);
+}
+
+#[test]
+fn a_geranyl_group_on_the_nitrogen_of_an_azaphilone_does_not_lend_it_a_terpenoid_sign() {
+    let n_geranyl_azaphilone = Attributor::new()
+        .attribute(
+            "CCC(C)C=CC1=CC2=C(Cl)C(=O)C3(C)OC(=O)C(C(=O)C(C)C(C)O)=C3C2=CN1CC=C(C)CCC=C(C)C",
+        )
+        .expect("the N-geranyl azaphilone parses");
+    assert_eq!(n_geranyl_azaphilone.carbons(Pathway::Terpenoid), 10);
+    assert_eq!(n_geranyl_azaphilone.carbons(Pathway::Acetate), 23);
+}
