@@ -1,12 +1,15 @@
 //! Data model and queries of an atlas that orders the structures of a structure-organism table
 //! by biosynthetic origin and by taxonomy.
 //!
-//! An atlas is three files. `index.json` holds an [`Index`], `pairs.bin` lists for every taxon the
+//! `index.json` holds an [`Index`], `pairs.bin` lists for every taxon the
 //! structures found in it as little-endian `u32` indices, and `shares.bin` holds [`PATHWAY_COUNT`]
 //! bytes per structure, the fraction of its carbons each pathway supplies scaled to 255.
 //! Structure details are split into `structures/<chunk>.json` files, each a list of [`Detail`].
 //! The structure index of each Wikidata item is split into `wikidata/<shard>.json` files, each an
 //! object from identifier to index, the shard of an item given by [`wikidata_shard`].
+//! When [`Index::has_space`] is set, `space.bin` stores two little-endian `f32` coordinates per
+//! structure, with two `NaN` values for an unplaced structure. `tree.bin` stores two little-endian
+//! `u32` structure indices per branch.
 
 #[cfg(feature = "build")]
 pub mod assemble;
@@ -85,6 +88,9 @@ pub struct Index {
     pub chunk_size: usize,
     /// Number of files the Wikidata lookup is split into.
     pub wikidata_shards: usize,
+    /// Whether the atlas includes `space.bin` and `tree.bin`.
+    #[serde(default)]
+    pub has_space: bool,
 }
 
 /// Number of a Wikidata item identifier, such as 411346 for `Q411346`, or `None` for anything else.
@@ -121,7 +127,7 @@ pub struct Detail {
     pub blocks: String,
 }
 
-/// Reasons the three files of an atlas do not fit together.
+/// Reasons the files of an atlas do not fit together.
 #[derive(Debug, thiserror::Error)]
 pub enum AtlasError {
     /// The pair file does not hold whole `u32` values.
@@ -149,6 +155,102 @@ pub enum AtlasError {
     /// A node of the biosynthetic hierarchy reaches outside its parent or names a parent that does not precede it.
     #[error("origin {0} does not fit the structures or the hierarchy")]
     Origin(usize),
+    /// The position file does not hold two coordinates per structure.
+    #[error("the position file holds {bytes} bytes for {count} structures")]
+    SpaceLength {
+        /// Bytes found.
+        bytes: usize,
+        /// Number of structures in the index.
+        count: usize,
+    },
+    /// The branch file does not hold whole pairs of `u32` indices.
+    #[error("the branch file holds {0} bytes, which is not a multiple of eight")]
+    TreeLength(usize),
+    /// A branch names a structure outside the index.
+    #[error("a branch names structure {structure} of {count}")]
+    UnknownBranchStructure {
+        /// Index read from the branch file.
+        structure: u32,
+        /// Number of structures in the index.
+        count: usize,
+    },
+    /// A branch touches a structure without a position.
+    #[error("a branch touches unplaced structure {0}")]
+    UnplacedBranchStructure(usize),
+}
+
+/// Positions and branches of the chemical-space layout, indexed in atlas order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AtlasSpace {
+    positions: Vec<Option<[f32; 2]>>,
+    branches: Vec<[usize; 2]>,
+}
+
+impl AtlasSpace {
+    /// Loads the chemical-space layout from `space.bin` and `tree.bin`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`AtlasError`] for an incorrect file length or a branch endpoint
+    /// that is outside the index or has no position.
+    pub fn new(
+        count: usize,
+        position_bytes: &[u8],
+        branch_bytes: &[u8],
+    ) -> Result<Self, AtlasError> {
+        let (position_rows, trailing) = position_bytes.as_chunks::<8>();
+        if !trailing.is_empty() || position_rows.len() != count {
+            return Err(AtlasError::SpaceLength {
+                bytes: position_bytes.len(),
+                count,
+            });
+        }
+        let (branch_rows, trailing) = branch_bytes.as_chunks::<8>();
+        if !trailing.is_empty() {
+            return Err(AtlasError::TreeLength(branch_bytes.len()));
+        }
+        let positions: Vec<Option<[f32; 2]>> = position_rows
+            .iter()
+            .map(|row| {
+                let (words, _) = row.as_chunks::<4>();
+                let position = [f32::from_le_bytes(words[0]), f32::from_le_bytes(words[1])];
+                position
+                    .iter()
+                    .all(|coordinate| !coordinate.is_nan())
+                    .then_some(position)
+            })
+            .collect();
+        let mut branches = Vec::with_capacity(branch_rows.len());
+        let endpoint = |word: [u8; 4]| {
+            let structure = u32::from_le_bytes(word);
+            let index = usize::try_from(structure)
+                .ok()
+                .filter(|&index| index < count)
+                .ok_or(AtlasError::UnknownBranchStructure { structure, count })?;
+            positions[index].ok_or(AtlasError::UnplacedBranchStructure(index))?;
+            Ok::<_, AtlasError>(index)
+        };
+        for row in branch_rows {
+            let (words, _) = row.as_chunks::<4>();
+            branches.push([endpoint(words[0])?, endpoint(words[1])?]);
+        }
+        Ok(Self {
+            positions,
+            branches,
+        })
+    }
+
+    /// Coordinates of a structure, or `None` when it has no position.
+    #[must_use]
+    pub fn position(&self, structure: usize) -> Option<[f32; 2]> {
+        self.positions.get(structure).copied().flatten()
+    }
+
+    /// Branches as pairs of structure indices.
+    #[must_use]
+    pub fn branches(&self) -> &[[usize; 2]] {
+        &self.branches
+    }
 }
 
 /// Distinct structures of one taxon and the pathway shares summed over them.
@@ -449,6 +551,7 @@ mod tests {
             structure_count: 3,
             chunk_size: 3,
             wikidata_shards: 1,
+            has_space: false,
         };
         let pairs: Vec<_> = [0_u32, 1, 0, 2]
             .into_iter()

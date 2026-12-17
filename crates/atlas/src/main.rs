@@ -4,7 +4,10 @@ use std::{path::PathBuf, process::ExitCode};
 
 use biosynthesizer_atlas::{
     assemble::{assemble, read_answers},
-    build::{BuildError, Provenance, build, place, read_lotus, write, write_lotus, write_space},
+    build::{
+        BuildError, Provenance, build, place, read_lotus, read_space, write, write_lotus,
+        write_space,
+    },
 };
 use clap::{Args, Parser, Subcommand};
 
@@ -51,6 +54,9 @@ struct BuildArguments {
     /// Directory that receives the atlas files.
     #[arg(long)]
     output: PathBuf,
+    /// Directory containing `positions.tsv` and `edges.tsv`.
+    #[arg(long)]
+    space: Option<PathBuf>,
     /// Title of the dataset, shown with the atlas.
     #[arg(long)]
     title: String,
@@ -142,7 +148,9 @@ fn run_build(arguments: BuildArguments) -> Result<(), CliError> {
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(arguments.threads)
         .build()?;
-    let built = pool.install(|| build(&records, provenance, CHUNK_STRUCTURES));
+    let placement = arguments.space.as_deref().map(read_space).transpose()?;
+    let built =
+        pool.install(|| build(&records, provenance, CHUNK_STRUCTURES, placement.as_ref()))?;
     write(&built, &arguments.output)?;
     let index = &built.index;
     eprintln!(
