@@ -528,6 +528,14 @@ pub(crate) const RULES: &[Rule] = &[
         "C1CCN2CCCCC2C1",
     ),
     template(
+        "pyridone-quinolizidine",
+        "A quinolizidine whose first ring is oxidised to a 2-pyridone, as in cytisine.",
+        LYSINE,
+        "[#6;$([#6]=[OX1]):1]1~[#6;X3:1]~[#6;X3:1]~[#6;X3:1]~[#6;X3:1]2~[#7;X3:1]~1~[CX4:2]~[CX4:2]~[CX4:2]~[CX4:2]~2",
+        &[(1, C5N), (2, C5N)],
+        "C1C2CNCC1C3=CC=CC(=O)N3C2",
+    ),
+    template(
         "propylpiperidine",
         "A 2-propylpiperidine made of four acetate units, with nitrogen added by amination, as in coniine.",
         AMINATION,
