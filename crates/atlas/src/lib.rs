@@ -5,6 +5,8 @@
 //! structures found in it as little-endian `u32` indices, and `shares.bin` holds [`PATHWAY_COUNT`]
 //! bytes per structure, the fraction of its carbons each pathway supplies scaled to 255.
 //! Structure details are split into `structures/<chunk>.json` files, each a list of [`Detail`].
+//! The structure index of each Wikidata item is split into `wikidata/<shard>.json` files, each an
+//! object from identifier to index, the shard of an item given by [`wikidata_shard`].
 
 #[cfg(feature = "build")]
 pub mod assemble;
@@ -77,6 +79,25 @@ pub struct Index {
     pub structure_count: usize,
     /// Number of structures per detail file.
     pub chunk_size: usize,
+    /// Number of files the Wikidata lookup is split into.
+    pub wikidata_shards: usize,
+}
+
+/// Number of a Wikidata item identifier, such as 411346 for `Q411346`, or `None` for anything else.
+#[must_use]
+pub fn wikidata_item_number(identifier: &str) -> Option<u64> {
+    let digits = identifier.strip_prefix('Q')?;
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
+}
+
+/// Lookup file of `identifier` among `shards` files, `None` when it names no Wikidata item or `shards` is zero.
+#[must_use]
+pub fn wikidata_shard(identifier: &str, shards: usize) -> Option<usize> {
+    let shard = wikidata_item_number(identifier)?.checked_rem(u64::try_from(shards).ok()?)?;
+    usize::try_from(shard).ok()
 }
 
 /// What a detail file records about one structure.
@@ -251,6 +272,20 @@ impl Atlas {
         lineage
     }
 
+    /// Positions of the organisms `structure` was reported in, in taxonomic order.
+    #[must_use]
+    pub fn organisms(&self, structure: usize) -> Vec<usize> {
+        self.children
+            .iter()
+            .enumerate()
+            .filter(|&(taxon, children)| {
+                children.is_empty()
+                    && self.pairs[self.index.taxa[taxon].pairs.clone()].contains(&structure)
+            })
+            .map(|(taxon, _)| taxon)
+            .collect()
+    }
+
     /// Summary of the distinct structures of one taxon, counting only structures inside `filter`.
     #[must_use]
     pub fn taxon_summary(&self, taxon: usize, filter: Option<&Range<usize>>) -> TaxonSummary {
@@ -376,7 +411,17 @@ impl Atlas {
 
 #[cfg(test)]
 mod tests {
-    use super::{Atlas, Index, PATHWAY_COUNT, Source, Taxon};
+    use super::{Atlas, Index, PATHWAY_COUNT, Source, Taxon, wikidata_shard};
+
+    #[test]
+    fn a_wikidata_item_falls_in_the_shard_of_its_number_and_anything_else_in_none() {
+        assert_eq!(wikidata_shard("Q411346", 256), Some(411_346 % 256));
+        assert_eq!(wikidata_shard("Q7", 256), Some(7));
+        for identifier in ["P31", "Q", "Q12a", "q7", "Q-1", "Q+7"] {
+            assert_eq!(wikidata_shard(identifier, 256), None, "{identifier}");
+        }
+        assert_eq!(wikidata_shard("Q7", 0), None);
+    }
 
     #[test]
     fn taxon_summary_counts_distinct_structures_and_sums_only_the_filtered_shares() {
@@ -399,6 +444,7 @@ mod tests {
             }],
             structure_count: 3,
             chunk_size: 3,
+            wikidata_shards: 1,
         };
         let pairs: Vec<_> = [0_u32, 1, 0, 2]
             .into_iter()

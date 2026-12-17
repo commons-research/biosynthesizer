@@ -37,7 +37,7 @@ cargo run --release --features cli -- attribute 'CN1CCC[C@H]1c1cccnc1'
 cargo run --release --features cli -- table --input structures.tsv --smiles-column smiles --output attributed.tsv
 ```
 
-`apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`. It draws each structure with its units shaded in the colour of their pathway. `crates/depict` makes the drawing from the layout of `chematic-depict`.
+`apps/web` is a Dioxus page that attributes pasted or uploaded SMILES in the browser, one structure or a batch, with `dx serve --package biosynthesizer-web`. It draws each structure with its units shaded in the colour of their pathway. A structure of the results or of the atlas opens as a page of its own, whose address, such as `#smiles=CN1CCC%5BC%40H%5D1c1cccnc1&name=nicotine`, can be quoted in an issue. The page of a structure of the atlas lists the organisms it was reported in, with their lineages. `crates/depict` makes the drawing from the layout of `chematic-depict`.
 
 Its second tab explores LOTUS as a circular tree of life, a tree of Dewick classes and a taxonomy list. Selecting a node in one recounts the others. `crates/atlas` builds the files it reads from the [LOTUS](https://doi.org/10.7554/eLife.70780) structure-organism pairs in Wikidata (CC0). `pull.sh` asks the Wikidata endpoint of [QLever](https://qlever.dev/wikidata) the queries in `crates/atlas/queries` and fetches the Open Tree of Life lineage table of the [LOTUS exporter](https://github.com/Adafede/marimo), `assemble` joins them into one table, and `build` makes the atlas.
 

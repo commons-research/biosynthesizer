@@ -1,14 +1,18 @@
 //! The page that explores a structure-organism atlas by biosynthetic origin and by taxonomy.
 
 use core::ops::Range;
-use std::{collections::HashSet, rc::Rc};
+use std::{
+    collections::{HashMap, HashSet},
+    rc::Rc,
+};
 
-use biosynthesizer_atlas::{Atlas, AtlasError, Detail, Index, TaxonSummary};
+use biosynthesizer_atlas::{Atlas, AtlasError, Detail, Index, TaxonSummary, wikidata_shard};
 use dioxus::prelude::*;
 use gloo_net::http::Request;
 
 use crate::{
     bar::{Legend, Segment, ShareBar},
+    compound::page_fragment,
     dendrogram::Dendrogram,
     structure::StructureThumbnail,
 };
@@ -16,6 +20,7 @@ use crate::{
 const ROWS_SHOWN: usize = 60;
 const PAGE_STRUCTURES: usize = 25;
 const SEARCH_MATCHES: usize = 20;
+const ORGANISMS_SHOWN: usize = 50;
 pub(crate) const SHARE_SCALE: usize = 255;
 
 #[derive(Debug, thiserror::Error)]
@@ -123,15 +128,154 @@ impl View {
     }
 }
 
+/// The atlas or the reason it could not be loaded, shared by every part of the page that shows it.
+type AtlasLoad = Result<Rc<Atlas>, Rc<LoadError>>;
+
+/// The atlas, fetched once, when the first part of the page that shows it asks for it.
+#[derive(Clone, Copy)]
+pub(crate) struct AtlasLoader {
+    wanted: Signal<bool>,
+    atlas: Resource<Option<AtlasLoad>>,
+}
+
+/// Provides the loader to the components below the caller, without fetching anything yet.
+pub(crate) fn use_atlas_loader() {
+    let wanted = use_signal(|| false);
+    let atlas = use_resource(move || {
+        let wanted = wanted();
+        async move {
+            if !wanted {
+                return None;
+            }
+            Some(load_atlas().await.map(Rc::new).map_err(Rc::new))
+        }
+    });
+    use_context_provider(|| AtlasLoader { wanted, atlas });
+}
+
+/// Asks for the atlas and returns it once it has arrived.
+fn use_atlas() -> Option<AtlasLoad> {
+    let mut loader = use_context::<AtlasLoader>();
+    use_effect(move || {
+        if !*loader.wanted.peek() {
+            loader.wanted.set(true);
+        }
+    });
+    loader.atlas.read().clone().flatten()
+}
+
+/// Looks up the structure the Wikidata item `wikidata` names and returns the organisms it was reported in, or `None` outside the atlas.
+async fn find_organisms(atlas: &Atlas, wikidata: &str) -> Result<Option<Vec<usize>>, LoadError> {
+    let Some(shard) = wikidata_shard(wikidata, atlas.index().wikidata_shards) else {
+        return Ok(None);
+    };
+    let file = format!("atlas/wikidata/{shard}.json");
+    let positions: HashMap<String, usize> = fetch(&file)
+        .await?
+        .json()
+        .await
+        .map_err(|source| LoadError::Fetch { file, source })?;
+    Ok(positions
+        .get(wikidata)
+        .map(|&structure| atlas.organisms(structure)))
+}
+
+/// The organisms the atlas reports the Wikidata item `wikidata` in, each with its lineage.
+#[component]
+pub(crate) fn Organisms(wikidata: String) -> Element {
+    let list = match use_atlas() {
+        None => rsx! {
+            p { class: "hint", "Loading the atlas to find the organisms." }
+        },
+        Some(Err(error)) => rsx! {
+            p { class: "notice", "The atlas could not be loaded. {error}" }
+        },
+        Some(Ok(atlas)) => rsx! {
+            OrganismList { key: "{wikidata}", atlas, wikidata: wikidata.clone() }
+        },
+    };
+    rsx! {
+        h3 { "Organisms" }
+        {list}
+    }
+}
+
+#[component]
+fn OrganismList(atlas: Rc<Atlas>, wikidata: String) -> Element {
+    let mut shown = use_signal(|| ORGANISMS_SHOWN);
+    let organisms = use_resource({
+        let atlas = atlas.clone();
+        move || {
+            let atlas = atlas.clone();
+            let wikidata = wikidata.clone();
+            async move { find_organisms(&atlas, &wikidata).await.map_err(Rc::new) }
+        }
+    });
+    let source = &atlas.index().source;
+    let taxa = &atlas.index().taxa;
+    let lookup = organisms.read();
+    let organisms = match &*lookup {
+        None => {
+            return rsx! {
+                p { class: "hint", "Looking up the organisms." }
+            };
+        }
+        Some(Err(error)) => {
+            return rsx! {
+                p { class: "notice", "The organisms could not be looked up. {error}" }
+            };
+        }
+        Some(Ok(None)) => {
+            return rsx! {
+                p { class: "hint", "This structure is not in the atlas." }
+            };
+        }
+        Some(Ok(Some(organisms))) => organisms,
+    };
+    let hidden = organisms.len().saturating_sub(shown());
+    rsx! {
+        p { class: "hint",
+            "Reported in {organisms.len()} organisms, after "
+            a { href: "{source.link}", target: "_blank", rel: "noopener", "{source.title}" }
+            " ({source.licence})."
+        }
+        ul { class: "organisms",
+            for &taxon in organisms.iter().take(shown()) {
+                li { key: "{taxon}",
+                    if let Some(item) = &taxa[taxon].wikidata {
+                        a {
+                            href: "https://www.wikidata.org/wiki/{item}",
+                            target: "_blank",
+                            rel: "noopener",
+                            "{taxa[taxon].name}"
+                        }
+                    } else {
+                        "{taxa[taxon].name}"
+                    }
+                    span { class: "hint",
+                        {
+                            atlas
+                                .lineage(taxon)
+                                .iter()
+                                .skip(1)
+                                .filter(|&&ancestor| ancestor != taxon)
+                                .map(|&ancestor| taxa[ancestor].name.as_str())
+                                .collect::<Vec<_>>()
+                                .join(" > ")
+                        }
+                    }
+                }
+            }
+        }
+        if hidden > 0 {
+            button { class: "link", onclick: move |_| shown += ORGANISMS_SHOWN, "Show more of {hidden} organisms" }
+        }
+    }
+}
+
 #[component]
 pub(crate) fn Explorer() -> Element {
-    let atlas = use_resource(|| async {
-        load_atlas()
-            .await
-            .map(Rc::new)
-            .map_err(|error| error.to_string())
-    });
-    match &*atlas.read() {
+    match use_atlas() {
         None => rsx! {
             section { class: "card",
                 p { class: "hint", "Loading the atlas." }
@@ -451,6 +595,14 @@ fn TaxonChildren(parent: usize, depth: usize) -> Element {
     }
 }
 
+/// Address of the page of the structure `detail` records.
+fn compound_page(detail: &Detail) -> String {
+    format!(
+        "#{}",
+        page_fragment(&detail.smiles, &detail.name, &detail.wikidata)
+    )
+}
+
 /// Splits a summary such as `shikimate:9;acetate:6` into bar segments.
 fn segments(pathways: &str) -> Vec<Segment> {
     pathways
@@ -517,19 +669,33 @@ fn StructureList() -> Element {
                 Some(Ok(details)) => rsx! {
                     Legend {}
                     div { class: "gallery",
-                        for detail in details.iter().cloned() {
+                        for (detail , page) in details.iter().map(|detail| (detail, compound_page(detail))) {
                             article { key: "{detail.wikidata}", class: "gallery-card",
-                                StructureThumbnail { smiles: detail.smiles.clone() }
+                                a {
+                                    class: "gallery-drawing",
+                                    href: page.as_str(),
+                                    target: "_blank",
+                                    tabindex: "-1",
+                                    StructureThumbnail { smiles: detail.smiles.clone() }
+                                }
                                 a {
                                     class: "gallery-name",
-                                    href: "https://www.wikidata.org/wiki/{detail.wikidata}",
+                                    href: page.as_str(),
                                     target: "_blank",
-                                    title: "{detail.smiles}",
+                                    title: "Open the page of {detail.smiles}",
                                     if detail.name.is_empty() {
                                         {detail.wikidata.clone()}
                                     } else {
                                         {detail.name.clone()}
                                     }
+                                }
+                                a {
+                                    class: "hint",
+                                    href: "https://www.wikidata.org/wiki/{detail.wikidata}",
+                                    target: "_blank",
+                                    rel: "noopener",
+                                    title: "{detail.wikidata} on Wikidata",
+                                    "Wikidata"
                                 }
                                 span { class: "gallery-class", title: "{detail.class}",
                                     {detail.class.rsplit(" > ").next().unwrap_or_default().to_owned()}
