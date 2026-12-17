@@ -1,0 +1,13 @@
+# Open Tree of Life identifier of the organisms of the LOTUS pairs.
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX pr: <http://www.wikidata.org/prop/reference/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT DISTINCT ?taxon ?ott WHERE {
+  ?compound wdt:P235 ?inchikey .
+  ?compound p:P703 ?statement .
+  ?statement ps:P703 ?taxon .
+  ?statement prov:wasDerivedFrom/pr:P248 ?reference .
+  ?taxon wdt:P9157 ?ott .
+}

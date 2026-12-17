@@ -8,7 +8,8 @@ use std::{
 };
 
 use biosynthesizer::{Attribution, Attributor, BuildingBlock, Pathway};
-use flate2::read::MultiGzDecoder;
+use csv::StringRecord;
+use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
 
 use crate::{Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon};
@@ -20,7 +21,17 @@ pub const RANKS: [&str; 7] = [
     "domain", "kingdom", "phylum", "class", "order", "family", "genus",
 ];
 
-const LOTUS_LINEAGE_COLUMNS: [&str; 7] = [
+/// Columns of a LOTUS table that hold a structure, its SMILES and name, an organism and its name.
+const LOTUS_COLUMNS: [&str; 5] = [
+    "structure_wikidata",
+    "structure_smiles",
+    "structure_nameTraditional",
+    "organism_wikidata",
+    "organism_name",
+];
+
+/// Columns of a LOTUS table that hold the lineage of the organism, one per entry of [`RANKS`].
+pub(crate) const LOTUS_LINEAGE_COLUMNS: [&str; 7] = [
     "organism_taxonomy_01domain",
     "organism_taxonomy_02kingdom",
     "organism_taxonomy_03phylum",
@@ -73,8 +84,8 @@ pub struct Record {
 pub struct Provenance {
     /// Title of the dataset.
     pub title: String,
-    /// Digital object identifier of the dataset.
-    pub doi: String,
+    /// Address of a page that describes the dataset.
+    pub link: String,
     /// Licence the dataset is distributed under.
     pub licence: String,
 }
@@ -407,7 +418,7 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
         index: Index {
             source: Source {
                 title: provenance.title,
-                doi: provenance.doi,
+                link: provenance.link,
                 licence: provenance.licence,
                 pairs: pairs.len(),
                 organisms,
@@ -437,9 +448,22 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
     }
 }
 
-fn file_error(path: &Path) -> impl FnOnce(io::Error) -> BuildError {
+pub(crate) fn file_error(path: &Path) -> impl FnOnce(io::Error) -> BuildError {
     let path = path.to_path_buf();
     move |source| BuildError::File { path, source }
+}
+
+/// Position of the column called `name` in the `header` of a table.
+pub(crate) fn column(header: &StringRecord, name: &'static str) -> Result<usize, BuildError> {
+    header
+        .iter()
+        .position(|field| field == name)
+        .ok_or(BuildError::MissingColumn(name))
+}
+
+fn is_gzip(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("gz"))
 }
 
 /// Reads the rows of a LOTUS frozen metadata table, gzip compressed when its name ends in `.gz`.
@@ -449,30 +473,21 @@ fn file_error(path: &Path) -> impl FnOnce(io::Error) -> BuildError {
 /// Returns a [`BuildError`] when the file cannot be read, is not a well-formed table, or lacks a column.
 pub fn read_lotus(path: &Path) -> Result<Vec<Record>, BuildError> {
     let file = BufReader::new(File::open(path).map_err(file_error(path))?);
-    let is_gzip = path
-        .extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("gz"));
-    let source: Box<dyn Read> = if is_gzip {
+    let source: Box<dyn Read> = if is_gzip(path) {
         Box::new(MultiGzDecoder::new(file))
     } else {
         Box::new(file)
     };
     let mut reader = csv::Reader::from_reader(source);
     let header = reader.headers()?.clone();
-    let column = |name: &'static str| {
-        header
-            .iter()
-            .position(|field| field == name)
-            .ok_or(BuildError::MissingColumn(name))
-    };
-    let structure = column("structure_wikidata")?;
-    let smiles = column("structure_smiles")?;
-    let name = column("structure_nameTraditional")?;
-    let organism = column("organism_wikidata")?;
-    let organism_name = column("organism_name")?;
+    let mut columns = [0; 5];
+    for (position, name) in columns.iter_mut().zip(LOTUS_COLUMNS) {
+        *position = column(&header, name)?;
+    }
+    let [structure, smiles, name, organism, organism_name] = columns;
     let mut lineage = [0; 7];
     for (position, name) in lineage.iter_mut().zip(LOTUS_LINEAGE_COLUMNS) {
-        *position = column(name)?;
+        *position = column(&header, name)?;
     }
     let mut records = Vec::new();
     for row in reader.records() {
@@ -493,6 +508,43 @@ pub fn read_lotus(path: &Path) -> Result<Vec<Record>, BuildError> {
         });
     }
     Ok(records)
+}
+
+fn write_rows(records: &[Record], sink: impl Write) -> Result<(), csv::Error> {
+    let mut writer = csv::Writer::from_writer(sink);
+    writer.write_record(LOTUS_COLUMNS.iter().chain(&LOTUS_LINEAGE_COLUMNS))?;
+    for record in records {
+        writer.write_record(
+            [
+                &record.structure,
+                &record.smiles,
+                &record.name,
+                &record.organism,
+                &record.organism_name,
+            ]
+            .into_iter()
+            .chain(&record.lineage),
+        )?;
+    }
+    writer.flush()?;
+    Ok(())
+}
+
+/// Writes `records` as a table that [`read_lotus`] reads back, gzip compressed when the name of `path` ends in `.gz`.
+///
+/// # Errors
+///
+/// Returns a [`BuildError`] when the file cannot be written.
+pub fn write_lotus(records: &[Record], path: &Path) -> Result<(), BuildError> {
+    let mut file = BufWriter::new(File::create(path).map_err(file_error(path))?);
+    if is_gzip(path) {
+        let mut encoder = GzEncoder::new(&mut file, Compression::default());
+        write_rows(records, &mut encoder)?;
+        encoder.finish().map_err(file_error(path))?;
+    } else {
+        write_rows(records, &mut file)?;
+    }
+    file.flush().map_err(file_error(path))
 }
 
 /// Writes the files of the atlas into `directory`, creating it when needed.

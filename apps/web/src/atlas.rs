@@ -167,7 +167,7 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
             h2 { "Chemical tree of life" }
             p { class: "hint",
                 "{index.structure_count} structures found in {source.organisms} organisms, {source.pairs} structure-organism pairs from "
-                a { href: "https://doi.org/{source.doi}", "{source.title}" }
+                a { href: "{source.link}", "{source.title}" }
                 " ({source.licence}). Selecting a node on one side recounts the other side."
             }
             Legend {}

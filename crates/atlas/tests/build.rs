@@ -68,7 +68,7 @@ fn atlas() -> Atlas {
     ];
     let provenance = Provenance {
         title: "six rows".to_owned(),
-        doi: "10.0000/example".to_owned(),
+        link: "https://example.org/six-rows".to_owned(),
         licence: "CC0".to_owned(),
     };
     let built = build(&records, provenance, 2);
