@@ -94,7 +94,9 @@ fn run(command: Command) -> Result<(), CliError> {
 
 fn print_attribution(attribution: &Attribution) -> Result<(), CliError> {
     let mut out = io::stdout().lock();
-    writeln!(out, "class\t{}\n", attribution.class_summary())?;
+    writeln!(out, "class\t{}", attribution.class_summary())?;
+    writeln!(out, "core\t{}", attribution.core_summary())?;
+    writeln!(out, "partners\t{}\n", attribution.partner_summary())?;
     writeln!(out, "pathway\tcarbons\tfraction")?;
     for share in attribution.pathways() {
         writeln!(
@@ -141,7 +143,7 @@ fn is_gzip(path: &Path) -> bool {
 }
 
 struct RowResult {
-    fields: [String; 5],
+    fields: [String; 7],
     failed: bool,
     elapsed: Duration,
 }
@@ -154,6 +156,8 @@ fn attribute_row(attributor: &Attributor, smiles: &str) -> RowResult {
                 attribution.class_summary(),
                 attribution.pathway_summary(),
                 attribution.block_summary(),
+                attribution.core_summary(),
+                attribution.partner_summary(),
                 format!("{:.3}", attribution.coverage()),
                 String::new(),
             ],
@@ -161,6 +165,8 @@ fn attribute_row(attributor: &Attributor, smiles: &str) -> RowResult {
         ),
         Err(error) => (
             [
+                String::new(),
+                String::new(),
                 String::new(),
                 String::new(),
                 String::new(),
@@ -219,6 +225,8 @@ fn attribute_table(
         "biosynthesizer_class",
         "biosynthesizer_pathways",
         "biosynthesizer_blocks",
+        "biosynthesizer_core",
+        "biosynthesizer_partners",
         "biosynthesizer_coverage",
         "biosynthesizer_error",
     ] {

@@ -56,6 +56,43 @@ impl Unit {
     }
 }
 
+/// Carbons held together by carbon to carbon bonds, by amide bonds or by a shared unit.
+///
+/// Sugar and one-carbon units belong to no skeleton, so an ester, an ether or a glycosidic bond
+/// separates two skeletons, while the residues of a peptide form one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Skeleton {
+    carbon_atoms: Vec<usize>,
+    formula: Vec<(BuildingBlock, usize)>,
+}
+
+impl Skeleton {
+    /// Indices of the skeleton's carbon atoms in ascending order.
+    #[must_use]
+    pub fn carbon_atoms(&self) -> &[usize] {
+        &self.carbon_atoms
+    }
+
+    /// Number of units of each block in the skeleton, in the order of [`BuildingBlock`].
+    ///
+    /// Acetate and isoprene units are counted from their carbons, two and five to a unit,
+    /// because the rules also claim the shortened ends of a chain as units.
+    #[must_use]
+    pub fn formula(&self) -> &[(BuildingBlock, usize)] {
+        &self.formula
+    }
+
+    /// The formula as text, such as `C2:3;C6C3:1`.
+    fn summary(&self) -> String {
+        let entries: Vec<String> = self
+            .formula
+            .iter()
+            .map(|(block, count)| format!("{block}:{count}"))
+            .collect();
+        entries.join(";")
+    }
+}
+
 /// Carbon atoms one pathway supplies to a structure.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PathwayShare {
@@ -75,6 +112,8 @@ pub struct Attribution {
     units: Vec<Unit>,
     carbon_atoms: Vec<usize>,
     unit_of_atom: Vec<Option<usize>>,
+    /// The core skeleton, then the partners in its molecule, largest first.
+    skeletons: Vec<Skeleton>,
 }
 
 impl Attribution {
@@ -170,6 +209,36 @@ impl Attribution {
             .map(|(block, count)| format!("{block}:{count}"))
             .collect();
         entries.join(";")
+    }
+
+    /// The largest skeleton of the structure, absent when every carbon is in a sugar or one-carbon unit.
+    ///
+    /// Of two skeletons of the same size, the one written first in the SMILES string is the core.
+    #[must_use]
+    pub fn core(&self) -> Option<&Skeleton> {
+        self.skeletons.first()
+    }
+
+    /// The other skeletons of the molecule that holds the core, largest first.
+    ///
+    /// A partner hangs on the core through an ester or an ether, as an acetyl or a galloyl group
+    /// does, or through a sugar or one-carbon unit.
+    #[must_use]
+    pub fn partners(&self) -> &[Skeleton] {
+        self.skeletons.get(1..).unwrap_or_default()
+    }
+
+    /// Formula of the core skeleton as text, such as `C2:3;C6C3:1`, empty without a core.
+    #[must_use]
+    pub fn core_summary(&self) -> String {
+        self.core().map_or_else(String::new, Skeleton::summary)
+    }
+
+    /// Formula of each partner as text, largest partner first, such as `C6C3:1|C2:1`.
+    #[must_use]
+    pub fn partner_summary(&self) -> String {
+        let entries: Vec<String> = self.partners().iter().map(Skeleton::summary).collect();
+        entries.join("|")
     }
 
     /// Indices of the carbon atoms no rule assigned.
@@ -281,7 +350,8 @@ impl Attributor {
         let class = self
             .classifier
             .classify(&target, &workspace.units, &workspace.core_carbons());
-        Ok(workspace.finish(molecule, class))
+        let skeletons = workspace.skeletons();
+        Ok(workspace.finish(molecule, class, skeletons))
     }
 }
 
@@ -417,7 +487,8 @@ impl<'a> Workspace<'a> {
     /// Carbons per pathway in the largest carbon skeleton, with sugar and one-carbon units set aside.
     ///
     /// A skeleton is a set of carbons joined by carbon to carbon bonds, so an ester, an amide or a
-    /// glycosidic bond separates two skeletons.
+    /// glycosidic bond separates two skeletons. The class table is written against this skeleton,
+    /// which stops at an amide where [`Self::skeletons`] goes on.
     fn core_carbons(&self) -> [usize; Pathway::ALL.len()] {
         let pathway_of =
             |atom: usize| self.unit_of_atom[atom].map(|unit| self.units[unit].block.pathway());
@@ -459,7 +530,133 @@ impl<'a> Workspace<'a> {
         core
     }
 
-    fn finish(self, molecule: Smiles, class: Option<Class>) -> Attribution {
+    /// Splits the carbons into skeletons and returns the largest, then the others of its molecule by falling size.
+    ///
+    /// Two carbons share a skeleton when a carbon to carbon bond, the nitrogen of an amide or a
+    /// unit joins them. The carbons of sugar and one-carbon units are left out.
+    fn skeletons(&self) -> Vec<Skeleton> {
+        let in_skeleton = |atom: usize| {
+            self.is_carbon[atom]
+                && self.unit_of_atom[atom].is_none_or(|unit| {
+                    !matches!(
+                        self.units[unit].block.pathway(),
+                        Pathway::Carbohydrate | Pathway::OneCarbon
+                    )
+                })
+        };
+        let mut visited = vec![false; self.is_carbon.len()];
+        let mut is_unit_counted = vec![false; self.units.len()];
+        let mut skeletons: Vec<Skeleton> = Vec::new();
+        let mut core = 0;
+        for start in 0..self.is_carbon.len() {
+            if visited[start] || !in_skeleton(start) {
+                continue;
+            }
+            visited[start] = true;
+            let mut carbon_atoms = Vec::new();
+            // Units and carbons of each block.
+            let mut blocks: Vec<(BuildingBlock, usize, usize)> = Vec::new();
+            let mut pending = vec![start];
+            while let Some(atom) = pending.pop() {
+                carbon_atoms.push(atom);
+                let unit = self.unit_of_atom[atom]
+                    .filter(|&unit| !core::mem::replace(&mut is_unit_counted[unit], true))
+                    .map(|unit| &self.units[unit]);
+                if let Some(unit) = unit {
+                    match blocks.iter_mut().find(|entry| entry.0 == unit.block) {
+                        Some(entry) => {
+                            entry.1 += 1;
+                            entry.2 += unit.carbons;
+                        }
+                        None => blocks.push((unit.block, 1, unit.carbons)),
+                    }
+                }
+                let same_unit = unit.map_or(&[][..], |unit| &unit.atoms);
+                let across_amides = self.neighbors[atom]
+                    .iter()
+                    .filter(|&&nitrogen| self.is_amide_nitrogen(nitrogen))
+                    .flat_map(|&nitrogen| &self.neighbors[nitrogen]);
+                for &next in self.neighbors[atom]
+                    .iter()
+                    .chain(same_unit)
+                    .chain(across_amides)
+                {
+                    if !visited[next] && in_skeleton(next) {
+                        visited[next] = true;
+                        pending.push(next);
+                    }
+                }
+            }
+            carbon_atoms.sort_unstable();
+            blocks.sort_unstable_by_key(|entry| entry.0);
+            if skeletons
+                .get(core)
+                .is_some_and(|largest| carbon_atoms.len() > largest.carbon_atoms.len())
+            {
+                core = skeletons.len();
+            }
+            skeletons.push(Skeleton {
+                carbon_atoms,
+                formula: blocks
+                    .into_iter()
+                    .map(|(block, units, carbons)| {
+                        let count = match block {
+                            BuildingBlock::C2 => carbons.div_ceil(2),
+                            BuildingBlock::C5 => carbons.div_ceil(5),
+                            _ => units,
+                        };
+                        (block, count)
+                    })
+                    .collect(),
+            });
+        }
+        if skeletons.is_empty() {
+            return skeletons;
+        }
+        skeletons.swap(0, core);
+        let in_core_molecule = self.molecule_of(skeletons[0].carbon_atoms[0]);
+        let mut partners = skeletons.split_off(1);
+        partners.retain(|skeleton| in_core_molecule[skeleton.carbon_atoms[0]]);
+        partners.sort_by_key(|skeleton| {
+            (
+                core::cmp::Reverse(skeleton.carbon_atoms.len()),
+                skeleton.carbon_atoms[0],
+            )
+        });
+        skeletons.append(&mut partners);
+        skeletons
+    }
+
+    /// Whether `atom` is a nitrogen bonded to a carbon that carries a doubly bonded oxygen.
+    fn is_amide_nitrogen(&self, atom: usize) -> bool {
+        self.is_nitrogen[atom]
+            && self.neighbors[atom]
+                .iter()
+                .any(|&carbon| self.is_acyl_carbon[carbon])
+    }
+
+    /// Marks the atoms bonded, directly or not, to `atom`.
+    fn molecule_of(&self, atom: usize) -> Vec<bool> {
+        let mut reached = vec![false; self.neighbors.len()];
+        reached[atom] = true;
+        let mut pending = vec![atom];
+        while let Some(atom) = pending.pop() {
+            for &neighbor in &self.neighbors[atom] {
+                if !reached[neighbor] {
+                    reached[neighbor] = true;
+                    pending.push(neighbor);
+                }
+            }
+        }
+        reached
+    }
+
+    fn finish(
+        self,
+        molecule: Smiles,
+        class: Option<Class>,
+        skeletons: Vec<Skeleton>,
+    ) -> Attribution {
         Attribution {
             molecule,
             class,
@@ -471,6 +668,7 @@ impl<'a> Workspace<'a> {
                 .filter_map(|(atom, &is_carbon)| is_carbon.then_some(atom))
                 .collect(),
             unit_of_atom: self.unit_of_atom,
+            skeletons,
         }
     }
 
