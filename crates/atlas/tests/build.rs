@@ -1,10 +1,10 @@
 //! Builds an atlas from a six-row table and checks the two hierarchies and the queries over them.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, fs, path::PathBuf};
 
 use biosynthesizer_atlas::{
-    Atlas,
-    build::{Built, Provenance, Record, build},
+    Atlas, AtlasError, AtlasSpace, Index,
+    build::{BuildError, Built, Placement, Provenance, Record, build, read_space, write},
     wikidata_shard,
 };
 
@@ -52,6 +52,10 @@ fn record(
 }
 
 fn built() -> Built {
+    fixture(None).expect("atlas builds")
+}
+
+fn fixture(placement: Option<&Placement>) -> Result<Built, BuildError> {
     let mint = ("Q156037", "Mentha piperita");
     let grapefruit = ("Q21552830", "Citrus paradisi");
     let records = [
@@ -74,7 +78,7 @@ fn built() -> Built {
         link: "https://example.org/six-rows".to_owned(),
         licence: "CC0".to_owned(),
     };
-    let built = build(&records, provenance, 2);
+    let built = build(&records, provenance, 2, placement)?;
     assert_eq!(
         built
             .details
@@ -95,7 +99,174 @@ fn built() -> Built {
         built.details[4].class, "alkaloids > purine alkaloids",
         "caffeine carries its class lineage"
     );
-    built
+    Ok(built)
+}
+
+fn scratch(name: &str) -> PathBuf {
+    let directory = std::env::temp_dir().join(format!(
+        "biosynthesizer-atlas-build-{name}-{}",
+        std::process::id()
+    ));
+    fs::create_dir_all(&directory).expect("scratch directory is writable");
+    directory
+}
+
+#[test]
+fn placement_round_trips_in_atlas_order() {
+    let directory = scratch("placed");
+    fs::write(
+        directory.join("positions.tsv"),
+        "structure\tx\ty\nQ2\t0.25\t-0.125\nQ4\t-0.5\t0.375\n",
+    )
+    .unwrap();
+    fs::write(
+        directory.join("edges.tsv"),
+        "structure\tneighbour\nQ2\tQ4\n",
+    )
+    .unwrap();
+    let placement = read_space(&directory).unwrap();
+    let built = fixture(Some(&placement)).unwrap();
+    let space = built.space.as_ref().unwrap();
+    let expected = [None, Some([-0.5, 0.375]), Some([0.25, -0.125]), None, None];
+    for (structure, position) in expected.into_iter().enumerate() {
+        assert_eq!(space.position(structure), position);
+    }
+    assert_eq!(space.branches(), &[[2, 1]]);
+    write(&built, &directory).unwrap();
+    let index: Index =
+        serde_json::from_slice(&fs::read(directory.join("index.json")).unwrap()).unwrap();
+    assert!(index.has_space);
+    let positions = fs::read(directory.join("space.bin")).unwrap();
+    let values: Vec<_> = positions
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(f32::from_le_bytes)
+        .collect();
+    assert!(values[..2].iter().all(|value| value.is_nan()));
+    assert!(values[6..].iter().all(|value| value.is_nan()));
+    let branches = fs::read(directory.join("tree.bin")).unwrap();
+    assert_eq!(branches, [2, 0, 0, 0, 1, 0, 0, 0]);
+    let space = AtlasSpace::new(index.structure_count, &positions, &branches).unwrap();
+    assert_eq!(
+        (0..index.structure_count)
+            .map(|structure| space.position(structure))
+            .collect::<Vec<_>>(),
+        expected
+    );
+    assert_eq!(space.branches(), &[[2, 1]]);
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn no_placement_writes_no_space_files() {
+    let directory = scratch("without");
+    write(&built(), &directory).unwrap();
+    let index: Index =
+        serde_json::from_slice(&fs::read(directory.join("index.json")).unwrap()).unwrap();
+    assert!(!index.has_space);
+    assert!(!directory.join("space.bin").exists());
+    assert!(!directory.join("tree.bin").exists());
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn placement_refuses_unknown_identifiers_in_positions_and_branches() {
+    let mut placement = Placement {
+        positions: [("Q99".to_owned(), [0.0, 0.0])].into(),
+        branches: vec![],
+    };
+    assert!(
+        matches!(fixture(Some(&placement)), Err(BuildError::UnknownPlacementStructure(identifier)) if identifier == "Q99")
+    );
+    placement.positions = [("Q2".to_owned(), [0.0, 0.0])].into();
+    placement.branches = vec![["Q2".to_owned(), "Q98".to_owned()]];
+    assert!(
+        matches!(fixture(Some(&placement)), Err(BuildError::UnknownPlacementStructure(identifier)) if identifier == "Q98")
+    );
+}
+
+#[test]
+fn placement_refuses_a_coordinate_that_is_not_finite() {
+    let placement = Placement {
+        positions: [("Q2".to_owned(), [0.25, f32::NAN])].into(),
+        branches: vec![],
+    };
+    assert!(
+        matches!(fixture(Some(&placement)), Err(BuildError::InvalidCoordinate { structure, .. }) if structure == "Q2")
+    );
+}
+
+#[test]
+fn placement_reader_reports_unreadable_files_missing_columns_and_invalid_numbers() {
+    let directory = scratch("bad-tsv");
+    let path = directory.join("positions.tsv");
+    assert!(
+        matches!(read_space(&directory), Err(BuildError::File { path: missing, .. }) if missing == path)
+    );
+    fs::write(&path, "structure\tx\nQ1\t0\n").unwrap();
+    assert!(matches!(
+        read_space(&directory),
+        Err(BuildError::MissingColumn("y"))
+    ));
+    fs::write(&path, "structure\tx\ty\nQ1\t0\twrong\n").unwrap();
+    assert!(
+        matches!(read_space(&directory), Err(BuildError::InvalidCoordinate { structure, .. }) if structure == "Q1")
+    );
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn space_loader_rejects_wrong_position_length() {
+    assert!(matches!(
+        AtlasSpace::new(2, &[0; 8], &[]),
+        Err(AtlasError::SpaceLength { .. })
+    ));
+}
+
+#[test]
+fn space_loader_rejects_incomplete_branches() {
+    assert!(matches!(
+        AtlasSpace::new(1, &[0; 8], &[0; 4]),
+        Err(AtlasError::TreeLength(4))
+    ));
+}
+
+#[test]
+fn space_loader_rejects_an_endpoint_outside_the_index() {
+    assert!(matches!(
+        AtlasSpace::new(1, &[0; 8], &[0, 0, 0, 0, 1, 0, 0, 0]),
+        Err(AtlasError::UnknownBranchStructure {
+            structure: 1,
+            count: 1
+        })
+    ));
+}
+
+#[test]
+fn space_loader_rejects_a_branch_to_an_unplaced_structure() {
+    let positions: Vec<_> = [0.0, 0.0, f32::NAN, f32::NAN]
+        .into_iter()
+        .flat_map(f32::to_le_bytes)
+        .collect();
+    assert!(matches!(
+        AtlasSpace::new(2, &positions, &[0, 0, 0, 0, 1, 0, 0, 0]),
+        Err(AtlasError::UnplacedBranchStructure(1))
+    ));
+}
+
+#[test]
+fn older_indexes_default_to_no_space() {
+    let index: Index = serde_json::from_str(
+        r#"{
+        "source": {"title": "LOTUS", "link": "", "licence": "CC0", "pairs": 0, "organisms": 0},
+        "pathways": [], "origins": [], "taxa": [], "structure_count": 0,
+        "chunk_size": 2, "wikidata_shards": 1
+    }"#,
+    )
+    .unwrap();
+    assert!(!index.has_space);
 }
 
 fn atlas() -> Atlas {
@@ -180,7 +351,7 @@ fn a_structure_is_filed_by_its_core_skeleton_and_then_by_its_partners() {
         link: "https://example.org/eight-rows".to_owned(),
         licence: "CC0".to_owned(),
     };
-    let built = build(&records, provenance, 4);
+    let built = build(&records, provenance, 4, None).expect("atlas builds");
     assert_eq!(
         lineage(&built, "cholesteryl acetate"),
         ["terpenoid", "C5", "6 × C5", "partners C2"]

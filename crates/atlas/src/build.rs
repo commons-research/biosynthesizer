@@ -13,7 +13,7 @@ use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
 
 use crate::{
-    Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon,
+    AtlasSpace, Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon,
     space::{Space, lay_out},
     wikidata_shard,
 };
@@ -98,7 +98,7 @@ pub struct Provenance {
 }
 
 /// The content of the files of an atlas.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Built {
     /// Content of `index.json`.
     pub index: Index,
@@ -110,6 +110,8 @@ pub struct Built {
     pub details: Vec<Detail>,
     /// Content of each `wikidata/<shard>.json`, the structure index of each Wikidata item of the shard.
     pub wikidata: Vec<BTreeMap<String, usize>>,
+    /// Chemical-space layout in the order of [`Self::details`], when supplied.
+    pub space: Option<AtlasSpace>,
 }
 
 /// Reasons an atlas cannot be read from a table or written to a directory.
@@ -136,6 +138,20 @@ pub enum BuildError {
     /// The pair file stores structure indices as `u32`.
     #[error("the atlas holds more structures than a pair file can index")]
     TooManyStructures,
+    /// A coordinate in the placement is not a finite number.
+    #[error("invalid coordinate `{value}` for structure `{structure}`")]
+    InvalidCoordinate {
+        /// Structure identifier.
+        structure: String,
+        /// Coordinate field.
+        value: String,
+    },
+    /// The layout names a structure that does not occur in the table.
+    #[error("placement names unknown structure `{0}`")]
+    UnknownPlacementStructure(String),
+    /// A branch names a structure without a position.
+    #[error("placement branch touches unplaced structure `{0}`")]
+    UnplacedBranchStructure(String),
 }
 
 struct Classified {
@@ -416,8 +432,17 @@ fn arrange_by_taxonomy(
 ///
 /// A structure or an organism is recognised by its identifier, and the first row that names a
 /// structure supplies its SMILES string and name.
-#[must_use]
-pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> Built {
+///
+/// # Errors
+///
+/// Returns a [`BuildError`] when a placement names an unknown structure, supplies an
+/// invalid coordinate or names a branch endpoint without a position.
+pub fn build(
+    records: &[Record],
+    provenance: Provenance,
+    chunk_size: usize,
+    placement: Option<&Placement>,
+) -> Result<Built, BuildError> {
     let attributor = Attributor::new();
     let classified: Vec<ClassifiedRecord> = first_rows(records)
         .par_iter()
@@ -448,7 +473,10 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
         }
     }
 
-    Built {
+    let space = placement
+        .map(|placement| placement.align(&details))
+        .transpose()?;
+    Ok(Built {
         index: Index {
             source: Source {
                 title: provenance.title,
@@ -466,12 +494,14 @@ pub fn build(records: &[Record], provenance: Provenance, chunk_size: usize) -> B
             structure_count: ordered.len(),
             chunk_size,
             wikidata_shards: WIKIDATA_SHARDS,
+            has_space: space.is_some(),
         },
         pairs,
         shares: ordered.iter().flat_map(|(_, class)| class.shares).collect(),
         details,
         wikidata,
-    }
+        space,
+    })
 }
 
 /// The first row of each distinct structure, which supplies its SMILES string and name.
@@ -538,6 +568,111 @@ pub fn write_space(placed: &Placed<'_>, directory: &Path) -> Result<(), BuildErr
         .flush()
         .map_err(file_error(&directory.join("edges.tsv")))?;
     Ok(())
+}
+
+/// Chemical-space positions and branches keyed by structure identifier.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Placement {
+    /// Coordinates of each placed structure.
+    pub positions: HashMap<String, [f32; 2]>,
+    /// Branches as pairs of structure identifiers.
+    pub branches: Vec<[String; 2]>,
+}
+
+impl Placement {
+    fn align(&self, details: &[Detail]) -> Result<AtlasSpace, BuildError> {
+        let indices: HashMap<_, _> = details
+            .iter()
+            .enumerate()
+            .map(|(index, detail)| (detail.wikidata.as_str(), index))
+            .collect();
+        let index_of = |identifier: &str| {
+            indices
+                .get(identifier)
+                .copied()
+                .ok_or_else(|| BuildError::UnknownPlacementStructure(identifier.to_owned()))
+        };
+        let mut positions = vec![None; details.len()];
+        for (identifier, &position) in &self.positions {
+            let index = index_of(identifier)?;
+            if let Some(value) = position.into_iter().find(|value| !value.is_finite()) {
+                return Err(BuildError::InvalidCoordinate {
+                    structure: identifier.clone(),
+                    value: value.to_string(),
+                });
+            }
+            positions[index] = Some(position);
+        }
+        let endpoint = |identifier: &str| {
+            let index = index_of(identifier)?;
+            positions[index]
+                .ok_or_else(|| BuildError::UnplacedBranchStructure(identifier.to_owned()))?;
+            Ok::<_, BuildError>(index)
+        };
+        let branches = self
+            .branches
+            .iter()
+            .map(|[left, right]| Ok([endpoint(left)?, endpoint(right)?]))
+            .collect::<Result<_, BuildError>>()?;
+        Ok(AtlasSpace {
+            positions,
+            branches,
+        })
+    }
+}
+
+/// Reads the position and branch tables from a directory written by [`write_space`].
+///
+/// # Errors
+///
+/// Returns a [`BuildError`] if the files cannot be read, a required column is absent,
+/// or a coordinate is invalid.
+pub fn read_space(directory: &Path) -> Result<Placement, BuildError> {
+    let open = |name: &str| {
+        let path = directory.join(name);
+        let file = File::open(&path).map_err(file_error(&path))?;
+        Ok::<_, BuildError>(csv::ReaderBuilder::new().delimiter(b'\t').from_reader(file))
+    };
+    let mut position_rows = open("positions.tsv")?;
+    let header = position_rows.headers()?;
+    let structure = column(header, "structure")?;
+    let horizontal = column(header, "x")?;
+    let vertical = column(header, "y")?;
+    let mut positions = HashMap::new();
+    for row in position_rows.records() {
+        let row = row?;
+        let identifier = &row[structure];
+        let coordinate = |index: usize| {
+            let value = &row[index];
+            value
+                .parse::<f32>()
+                .map_err(|_| BuildError::InvalidCoordinate {
+                    structure: identifier.to_owned(),
+                    value: value.to_owned(),
+                })
+        };
+        positions.insert(
+            identifier.to_owned(),
+            [coordinate(horizontal)?, coordinate(vertical)?],
+        );
+    }
+
+    let mut branch_rows = open("edges.tsv")?;
+    let header = branch_rows.headers()?;
+    let structure = column(header, "structure")?;
+    let neighbour = column(header, "neighbour")?;
+    let branches = branch_rows
+        .records()
+        .map(|row| {
+            let row = row?;
+            Ok([row[structure].to_owned(), row[neighbour].to_owned()])
+        })
+        .collect::<Result<_, csv::Error>>()?;
+
+    Ok(Placement {
+        positions,
+        branches,
+    })
 }
 
 pub(crate) fn file_error(path: &Path) -> impl FnOnce(io::Error) -> BuildError {
@@ -670,6 +805,27 @@ pub fn write(built: &Built, directory: &Path) -> Result<(), BuildError> {
 
     let shares = directory.join("shares.bin");
     fs::write(&shares, &built.shares).map_err(file_error(&shares))?;
+
+    if let Some(space) = &built.space {
+        let path = directory.join("space.bin");
+        let mut file = create(&path)?;
+        for position in &space.positions {
+            for value in position.unwrap_or([f32::NAN; 2]) {
+                file.write_all(&value.to_le_bytes())
+                    .map_err(file_error(&path))?;
+            }
+        }
+        file.flush().map_err(file_error(&path))?;
+
+        let path = directory.join("tree.bin");
+        let mut file = create(&path)?;
+        for &structure in space.branches().iter().flatten() {
+            let structure = u32::try_from(structure).map_err(|_| BuildError::TooManyStructures)?;
+            file.write_all(&structure.to_le_bytes())
+                .map_err(file_error(&path))?;
+        }
+        file.flush().map_err(file_error(&path))?;
+    }
 
     for (chunk, structures) in built
         .details

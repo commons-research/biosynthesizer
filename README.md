@@ -52,7 +52,11 @@ cargo run --release -p biosynthesizer-atlas --features build -- build --input lo
 
 ```sh
 cargo run --release -p biosynthesizer-atlas --features build -- space --input lotus_wikidata.csv.gz --output space
+cargo run --release -p biosynthesizer-atlas --features build -- build --input lotus_wikidata.csv.gz --output atlas --space space \
+  --title "LOTUS pairs in Wikidata" --link https://www.wikidata.org/wiki/Wikidata:WikiProject_Chemistry/Natural_products --licence CC0
 ```
+
+Pass `--space space` to `build` to include the positions and branches in the atlas.
 
 The public page is built from one such table, pinned by its SHA-256 in `.github/workflows/pages.yml` and kept as a release asset of this repository. A table with the columns of a LOTUS frozen metadata file from Zenodo is read as well.
 

@@ -708,6 +708,7 @@ mod tests {
             structure_count,
             chunk_size: structure_count,
             wikidata_shards: 1,
+            has_space: false,
         };
         Atlas::new(index, &pairs, vec![0; structure_count * PATHWAY_COUNT])
             .expect("atlas fixture fits together")

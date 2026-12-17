@@ -24,7 +24,7 @@ jobs:
   build:
     name: Build the site
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +53,12 @@ jobs:
       - run: dx build --platform web --release --package biosynthesizer-web --base-path "$REPOSITORY_NAME"
         env:
           REPOSITORY_NAME: ${{ github.event.repository.name }}
+      # The layout depends on the table and the layout chain only.
+      - id: space
+        uses: actions/cache@v6
+        with:
+          path: space
+          key: space-${{ env.LOTUS_SHA256 }}-${{ hashFiles('Cargo.lock', 'crates/atlas/src/space.rs') }}
       # The atlas depends on the table, on the rules and on its builder, and is kept until one of them changes.
       - id: atlas
         uses: actions/cache@v6
@@ -65,10 +71,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - if: steps.atlas.outputs.cache-hit != 'true'
         run: echo "$LOTUS_SHA256  lotus/$LOTUS_FILE" | sha256sum --check
+      # Only the atlas reads the layout, so a kept atlas needs none.
+      - if: steps.atlas.outputs.cache-hit != 'true' && steps.space.outputs.cache-hit != 'true'
+        run: |
+          cargo run --release --locked --package biosynthesizer-atlas --features build -- space \
+            --input "lotus/$LOTUS_FILE" --output space --threads "$(nproc)"
       - if: steps.atlas.outputs.cache-hit != 'true'
         run: |
           cargo run --release --locked --package biosynthesizer-atlas --features build -- build \
-            --input "lotus/$LOTUS_FILE" --output atlas \
+            --input "lotus/$LOTUS_FILE" --output atlas --space space \
             --title "LOTUS pairs in Wikidata on 2026-12-17, with lineages from Open Tree of Life" \
             --link "https://www.wikidata.org/wiki/Wikidata:WikiProject_Chemistry/Natural_products" \
             --licence "CC0" --threads "$(nproc)"
