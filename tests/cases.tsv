@@ -73,3 +73,8 @@ stigmasterol	CCC(C=CC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C)C(C)C	terpenoid=27;o
 fucosterol	CC=C(CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C)C(C)C	terpenoid=27;one-carbon=2	Dewick 2009, ch. 5, phytosterols
 ergosterol	CC(C)C(C)C=CC(C)C1CCC2C1(CCC3C2=CC=C4C3(CCC(C4)O)C)C	terpenoid=27;one-carbon=1	Dewick 2009, ch. 5, fungal sterols
 24-methylenecycloartanol	CC(CCC(=C)C(C)C)C1CCC2(C1(CCC34C2CCC5C3(C4)CCC(C5(C)C)O)C)C	terpenoid=30;one-carbon=1	Dewick 2009, ch. 5, phytosterols
+equisetin	CC=CC1C=CC2CC(C)CCC2C1(C)C(O)=C1C(=O)C(CO)N(C)C1=O	acetate=18;amino acid=3;one-carbon=1	Fisch 2013, RSC Adv. 3, 18228, scheme 2, C-methyls counted with the chain
+fusarin C	CC=C(C=C(C)C=C(C)C=CC=C(C)C(=O)C12OC1C(O)(CCO)NC2=O)C(=O)OC	acetate=18;amino acid=4;one-carbon=1	Fisch 2013, RSC Adv. 3, 18228, scheme 1, C-methyls counted with the chain
+tenellin	CCC(C)C=C(C)C=CC(=O)c1c(O)c(-c2ccc(O)cc2)cn(O)c1=O	acetate=12;shikimate=9	Boettger and Hertweck 2013, ChemBioChem 14, 28, scheme 5, C-methyls counted with the chain
+aspyridone A	CCC(C)CC(C)C(=O)c1c(O)c(-c2ccc(O)cc2)c[nH]c1=O	acetate=10;shikimate=9	Boettger and Hertweck 2013, ChemBioChem 14, 28, scheme 7, C-methyls counted with the chain
+chaetoglobosin A	CC1=CC(C)CC=CC2C3OC3(C)C(C)C3C(Cc4c[nH]c5ccccc45)NC(=O)C23C(=O)C=CC(=O)C1O	acetate=21;shikimate=11	Fisch 2013, RSC Adv. 3, 18228, scheme 4, C-methyls counted with the chain

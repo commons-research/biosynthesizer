@@ -191,3 +191,39 @@ fn a_branched_chain_on_an_indoline_is_not_a_sterol_side_chain() {
         .expect("the indoline parses");
     assert_eq!(attribution.carbons(Pathway::OneCarbon), 0);
 }
+
+#[test]
+fn a_cytochalasan_is_phenylalanine_closing_a_polyketide_chain() {
+    let cytochalasin_d = Attributor::new()
+        .attribute("C=C1C(C)C2C(Cc3ccccc3)NC(=O)C23C(OC(C)=O)C=CC(C)(O)C(=O)C(C)CC=CC3C1O")
+        .expect("cytochalasin D parses");
+    assert_eq!(cytochalasin_d.carbons(Pathway::Shikimate), 9);
+    assert_eq!(cytochalasin_d.carbons(Pathway::Acetate), 21);
+}
+
+#[test]
+fn an_aspochalasin_keeps_its_leucine_apart_from_the_polyketide_chain() {
+    let aspochalasin_d = Attributor::new()
+        .attribute("CC1=CC2C=C(C)C(C)C3C(CC(C)C)NC(=O)C23C(=O)C=CC(O)C(O)CC1")
+        .expect("aspochalasin D parses");
+    assert_eq!(aspochalasin_d.carbons(Pathway::AminoAcid), 6);
+    assert_eq!(aspochalasin_d.carbons(Pathway::Acetate), 18);
+}
+
+#[test]
+fn a_tyrosine_tetramic_acid_anchors_its_polyketide_chain() {
+    let militarinone_c = Attributor::new()
+        .attribute("CCC(C)CC(C)C=C(C)C=CC=CC(O)=C1C(=O)NC(Cc2ccc(O)cc2)C1=O")
+        .expect("militarinone C parses");
+    assert_eq!(militarinone_c.carbons(Pathway::Shikimate), 9);
+    assert_eq!(militarinone_c.carbons(Pathway::Acetate), 17);
+}
+
+#[test]
+fn the_prenyl_lactam_of_a_cyclopiazonic_acid_relative_is_not_an_isoindolone() {
+    let speradine = Attributor::new()
+        .attribute("CN1C(=O)C2(O)c3c(cccc31)CC1C2C(=O)NC1(C)C")
+        .expect("the oxindole parses");
+    assert_eq!(speradine.carbons(Pathway::Shikimate), 10);
+    assert_eq!(speradine.carbons(Pathway::Terpenoid), 5);
+}

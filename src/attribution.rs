@@ -519,6 +519,7 @@ impl<'a> Workspace<'a> {
                 Matcher::Fragment,
                 RuleKind::Fragment {
                     anchors,
+                    located_by,
                     block,
                     minimum_carbons,
                     maximum_carbons,
@@ -549,10 +550,7 @@ impl<'a> Workspace<'a> {
                                 self.is_carbon[neighbor] && self.target.is_ring_bond(atom, neighbor)
                             }
                         })
-                        .filter(|&(_, neighbor)| {
-                            self.unit_of_atom[neighbor]
-                                .is_some_and(|unit| anchors.contains(&self.units[unit].block))
-                        })
+                        .filter(|&(_, neighbor)| self.is_anchor(neighbor, anchors, located_by))
                         .count();
                     if bonds >= *minimum_bonds {
                         self.claim(compiled.rule, *block, fragment);
@@ -561,6 +559,15 @@ impl<'a> Workspace<'a> {
             }
             (Matcher::Fragment, _) => {}
         }
+    }
+
+    /// Tells whether `atom` belongs to a unit of one of the `anchors` blocks that one of the `located_by` rules located, any rule when none is named.
+    fn is_anchor(&self, atom: usize, anchors: &[BuildingBlock], located_by: &[&str]) -> bool {
+        self.unit_of_atom[atom].is_some_and(|unit| {
+            let unit = &self.units[unit];
+            anchors.contains(&unit.block)
+                && (located_by.is_empty() || located_by.contains(&unit.rule))
+        })
     }
 
     fn all_free(&self, atoms: &[usize]) -> bool {

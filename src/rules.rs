@@ -108,6 +108,7 @@ impl Rule {
             }
             RuleKind::Fragment {
                 anchors,
+                located_by,
                 block,
                 minimum_carbons,
                 maximum_carbons,
@@ -147,8 +148,15 @@ impl Rule {
                     "carbons"
                 };
                 let anchors: Vec<String> = anchors.iter().map(ToString::to_string).collect();
+                let located = if located_by.is_empty() {
+                    String::new()
+                } else {
+                    let names: Vec<String> =
+                        located_by.iter().map(|name| (*name).to_owned()).collect();
+                    format!(" located by {}", series(&names, "or"))
+                };
                 format!(
-                    "{size} {carbons} one {block} unit when at least {minimum_bonds} {ring}{bonds} {pronoun} to {partners} of {} units.",
+                    "{size} {carbons} one {block} unit when at least {minimum_bonds} {ring}{bonds} {pronoun} to {partners} of {} units{located}.",
                     series(&anchors, "or")
                 )
             }
@@ -187,8 +195,12 @@ pub(crate) enum RuleKind {
         minimum_linked_units: usize,
     },
     /// A fragment of free atoms held together as `links` says, claimed whole when it is bonded to anchor units.
+    ///
+    /// An anchor unit holds one of the `anchors` blocks. When `located_by` names rules, it is also
+    /// a unit that one of them located.
     Fragment {
         anchors: &'static [BuildingBlock],
+        located_by: &'static [&'static str],
         block: BuildingBlock,
         minimum_carbons: usize,
         maximum_carbons: usize,
@@ -254,6 +266,12 @@ const PEPTIDES: &str = "Dewick 2009, ch. 7, peptides, proteins and other amino a
 const CARBOHYDRATES: &str = "Dewick 2009, ch. 8, carbohydrates";
 const HYBRID_SYNTHETASES: &str =
     "Boettger and Hertweck 2013, ChemBioChem 14, 28, tetramic acids of fungal PKS-NRPS hybrids";
+const HYBRID_PYRIDONES: &str =
+    "Boettger and Hertweck 2013, ChemBioChem 14, 28, 2-pyridones of fungal PKS-NRPS hybrids";
+const HYBRID_CYTOCHALASANS: &str =
+    "Boettger and Hertweck 2013, ChemBioChem 14, 28, cytochalasans of fungal PKS-NRPS hybrids";
+const HYBRID_CHAIN: &str =
+    "Fisch 2013, RSC Adv. 3, 18228, polyketide chains of iterative hybrid PKS-NRPS";
 
 pub(crate) const RULES: &[Rule] = &[
     template(
@@ -401,6 +419,46 @@ pub(crate) const RULES: &[Rule] = &[
         "Cn1cnc2c1c(=O)n(C)c(=O)n2C",
     ),
     template(
+        "benzyl-tetramic-acid",
+        "A tetramic acid ring with a benzyl group, in which phenylalanine or tyrosine closes the end of a polyketide chain.",
+        HYBRID_SYNTHETASES,
+        "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[CH2:1][#6;R1:1]1[#7;R1:1][#6;R1:2](=[OX1])[#6;R:2]~[#6;R:1](~[#8])1",
+        &[(1, C6C3), (2, C2)],
+        "CCC(C)C=C(C)C=CC(O)=C1C(=O)NC(Cc2ccc(O)cc2)C1=O",
+    ),
+    template(
+        "aryl-2-pyridone",
+        "A 2-pyridone with an aryl group on C-5 and an acyl group on C-3, the ring expansion of a tyrosine tetramic acid.",
+        HYBRID_PYRIDONES,
+        "[c:1]1[c:1][c:1][c:1][c:1][c:1]1-[#6;R1:1]1~[#6;R1:1]~[#7;R1:1]~[#6;R1:2](~[#8])~[#6;R1:2]([#6]~[#8])~[#6;R1:1]1~[#8]",
+        &[(1, C6C3), (2, C2)],
+        "CCC(C)C=C(C)C=CC(=O)c1c(O)c(-c2ccc(O)cc2)cn(O)c1=O",
+    ),
+    template(
+        "benzyl-isoindolone",
+        "The isoindolone of a cytochalasan with a benzyl group, in which phenylalanine or tyrosine closes the end of a polyketide chain.",
+        HYBRID_CYTOCHALASANS,
+        "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[CH2:1][CX4;H1;R:1]1[NX3;R:1][#6;R:2](=[OX1])[#6;R:2]2[CX4;R:1]1~[#6;R]~[#6;R]~[#6;R]~[#6;R]~2",
+        &[(1, C6C3), (2, C2)],
+        "C=C1C(C)C2C(Cc3ccccc3)NC(=O)C23C(OC(C)=O)C=CC(C)(O)C(=O)C(C)CC=CC3C1O",
+    ),
+    template(
+        "indolylmethyl-isoindolone",
+        "The isoindolone of a chaetoglobosin, in which tryptophan closes the end of a polyketide chain.",
+        HYBRID_CYTOCHALASANS,
+        "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1[c:1]([c:1][n:1]2)[CH2:1][CX4;H1;R:1]1[NX3;R:1][#6;R:2](=[OX1])[#6;R:2]2[CX4;R:1]1~[#6;R]~[#6;R]~[#6;R]~[#6;R]~2",
+        &[(1, IndoleC2N), (2, C2)],
+        "CC1=CC(C)CC=CC2C3OC3(C)C(C)C3C(Cc4c[nH]c5ccccc45)NC(=O)C23C(=O)C=CC(=O)C1O",
+    ),
+    template(
+        "alkyl-isoindolone",
+        "The isoindolone of a cytochalasan with an alkyl group, in which an aliphatic amino acid such as leucine closes the end of a polyketide chain.",
+        HYBRID_CYTOCHALASANS,
+        "[CH2,CH3;!R][CX4;H1;R:1]1[NX3;R:1][#6;R:2](=[OX1])[#6;R:2]2[CX4;R:1]1~[#6;R]~[#6;R]~[#6;R]~[#6;R]~2",
+        &[(1, AminoAcid), (2, C2)],
+        "CC1=CC2C=C(C)C(C)C3C(CC(C)C)NC(=O)C23C(=O)C=CC(O)C(O)CC1",
+    ),
+    template(
         "tryptophan",
         "The indole ring with all three side-chain carbons, where tryptophan keeps its carboxyl carbon.",
         TRYPTOPHAN,
@@ -476,10 +534,33 @@ pub(crate) const RULES: &[Rule] = &[
         "tetramic-acid",
         "A tetramic acid ring, in which an amino acid closes the end of a polyketide chain.",
         HYBRID_SYNTHETASES,
-        "[#7;R1:1]1[#6;R1:2](=[OX1])[#6;R1:2]~[#6;R1:1](~[#8])[#6;R1:1]1",
+        "[#7;R1:1]1[#6;R1:2](=[OX1])[#6;R:2]~[#6;R:1](~[#8])[#6;R1:1]1",
         &[(1, AminoAcid), (2, C2)],
         "CCC(C)C1NC(=O)C(C(C)=O)=C1O",
     ),
+    Rule {
+        name: "hybrid-polyketide-chain",
+        description: "The polyketide chain of a PKS-NRPS hybrid, every carbon joined to the acetate end of a tetramic acid, 2-pyridone or isoindolone.",
+        example: "CC=CC1C=CC2CC(C)CCC2C1(C)C(O)=C1C(=O)C(CO)N(C)C1=O",
+        reference: HYBRID_CHAIN,
+        kind: RuleKind::Fragment {
+            anchors: &[C2],
+            located_by: &[
+                "benzyl-tetramic-acid",
+                "aryl-2-pyridone",
+                "benzyl-isoindolone",
+                "indolylmethyl-isoindolone",
+                "alkyl-isoindolone",
+                "tetramic-acid",
+            ],
+            block: C2,
+            minimum_carbons: 2,
+            maximum_carbons: 40,
+            minimum_bonds: 1,
+            anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
+        },
+    },
     template(
         "amino-acid",
         "The nitrogen, the alpha carbon and the carbonyl carbon of an amino acid.",
@@ -495,6 +576,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: PEPTIDES,
         kind: RuleKind::Fragment {
             anchors: &[AminoAcid],
+            located_by: &[],
             block: AminoAcid,
             minimum_carbons: 1,
             maximum_carbons: 4,
@@ -606,6 +688,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: LYSINE,
         kind: RuleKind::Fragment {
             anchors: &[C5N],
+            located_by: &[],
             block: C5N,
             minimum_carbons: 4,
             maximum_carbons: 6,
@@ -621,6 +704,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: LYSINE,
         kind: RuleKind::Fragment {
             anchors: &[C5N],
+            located_by: &[],
             block: C5N,
             minimum_carbons: 4,
             maximum_carbons: 6,
@@ -644,6 +728,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: TRYPTOPHAN,
         kind: RuleKind::Fragment {
             anchors: &[IndoleC2N],
+            located_by: &[],
             block: Secologanin,
             minimum_carbons: 8,
             maximum_carbons: 10,
@@ -659,6 +744,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: TRYPTOPHAN,
         kind: RuleKind::Fragment {
             anchors: &[IndoleC2N],
+            located_by: &[],
             block: C5,
             minimum_carbons: 5,
             maximum_carbons: 5,
@@ -674,6 +760,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: TYROSINE,
         kind: RuleKind::Fragment {
             anchors: &[C6C2N],
+            located_by: &[],
             block: C6C2,
             minimum_carbons: 6,
             maximum_carbons: 8,
@@ -807,6 +894,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: TERPENOID,
         kind: RuleKind::Fragment {
             anchors: &[C5],
+            located_by: &[],
             block: C5,
             minimum_carbons: 1,
             maximum_carbons: 4,
@@ -822,6 +910,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: TERPENOID,
         kind: RuleKind::Fragment {
             anchors: &[C5],
+            located_by: &[],
             block: C5,
             minimum_carbons: 5,
             maximum_carbons: 10,
@@ -901,6 +990,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: SHIKIMATE,
         kind: RuleKind::Fragment {
             anchors: &[C6C3],
+            located_by: &[],
             block: C2,
             minimum_carbons: 1,
             maximum_carbons: 1,
@@ -927,6 +1017,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: ACETATE,
         kind: RuleKind::Fragment {
             anchors: &[C2],
+            located_by: &[],
             block: C2,
             minimum_carbons: 1,
             maximum_carbons: 2,
@@ -942,6 +1033,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: TERPENOID,
         kind: RuleKind::Fragment {
             anchors: &[C5, Secologanin],
+            located_by: &[],
             block: C5,
             minimum_carbons: 1,
             maximum_carbons: 2,
@@ -957,6 +1049,7 @@ pub(crate) const RULES: &[Rule] = &[
         reference: PEPTIDES,
         kind: RuleKind::Fragment {
             anchors: &[AminoAcid, C4N, C5N, NicotinicAcid, Histidine],
+            located_by: &[],
             block: AminoAcid,
             minimum_carbons: 1,
             maximum_carbons: 2,
@@ -969,7 +1062,25 @@ pub(crate) const RULES: &[Rule] = &[
 
 #[cfg(test)]
 mod tests {
-    use super::RULES;
+    use super::{RULES, RuleKind};
+
+    #[test]
+    fn a_fragment_names_only_rules_placed_before_it() {
+        for (position, rule) in RULES.iter().enumerate() {
+            let RuleKind::Fragment { located_by, .. } = rule.kind else {
+                continue;
+            };
+            for name in located_by {
+                assert!(
+                    RULES[..position]
+                        .iter()
+                        .any(|earlier| earlier.name == *name),
+                    "rule `{}` names `{name}`, which no earlier rule carries",
+                    rule.name
+                );
+            }
+        }
+    }
 
     #[test]
     fn rule_names_are_unique() {
