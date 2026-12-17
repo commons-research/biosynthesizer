@@ -128,6 +128,7 @@ classes! {
     BetaLactams: "penicillins, cephalosporins and other beta-lactams", Some(Self::Peptides), "Dewick 2009, ch. 7, p. 458-476";
     CyanogenicGlycosides: "cyanogenic glycosides", Some(Self::Peptides), "Dewick 2009, ch. 7, p. 476-477";
     Glucosinolates: "glucosinolates", Some(Self::Peptides), "Dewick 2009, ch. 7, p. 477-480";
+    MustardOils: "mustard oils", Some(Self::Peptides), "Dewick 2009, ch. 7, p. 477-480";
     CysteineSulfoxides: "cysteine sulfoxides", Some(Self::Peptides), "Dewick 2009, ch. 7, p. 480-481";
 
     Carbohydrates: "carbohydrates", None, "Dewick 2009, ch. 8, p. 485-507";

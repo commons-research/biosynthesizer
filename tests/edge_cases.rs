@@ -361,3 +361,54 @@ fn a_geranyl_group_on_the_nitrogen_of_an_azaphilone_does_not_lend_it_a_terpenoid
     assert_eq!(n_geranyl_azaphilone.carbons(Pathway::Terpenoid), 10);
     assert_eq!(n_geranyl_azaphilone.carbons(Pathway::Acetate), 23);
 }
+
+#[test]
+fn a_mustard_oil_keeps_its_class_whatever_its_amino_acid_side_chain() {
+    let attributor = Attributor::new();
+    for (name, smiles) in [
+        ("indol-3-ylmethyl isothiocyanate", "S=C=NCc1c[nH]c2ccccc12"),
+        ("isopentyl isothiocyanate", "CC(C)CCN=C=S"),
+        ("cyclopropyl isothiocyanate", "S=C=NC1CC1"),
+        (
+            "4-(rhamnosyloxy)benzyl isothiocyanate",
+            "C[C@@H]1O[C@@H](Oc2ccc(CN=C=S)cc2)[C@H](O)[C@H](O)[C@H]1O",
+        ),
+    ] {
+        let attribution = attributor.attribute(smiles).expect("structure parses");
+        assert_eq!(attribution.class(), Some(Class::MustardOils), "{name}");
+    }
+}
+
+#[test]
+fn an_isothiocyanate_outside_a_glucosinolate_side_chain_is_no_mustard_oil() {
+    let attributor = Attributor::new();
+    for (name, smiles) in [
+        (
+            "axisothiocyanate 2",
+            "C[C@H]1CC[C@@H]2[C@H]1[C@@H]1[C@H](CC[C@@]2(C)N=C=S)C1(C)C",
+        ),
+        (
+            "farnesyl isothiocyanate",
+            "CC(C)=CCC/C(C)=C/CC/C(C)=C/CN=C=S",
+        ),
+        (
+            "hapalindole isothiocyanate",
+            "C=C[C@]1(C)CC[C@@H](C(=C)C)[C@H](c2c[nH]c3ccccc23)[C@@H]1N=C=S",
+        ),
+        (
+            "paulomycin fragment",
+            "C/C=C(\\N=C=S)C(=O)O[C@H]1[C@@H](O)[C@@H](O)[C@H](C2(O)CC(=O)C(N)=C(C(=O)O)C2=O)O[C@@H]1CO",
+        ),
+        (
+            "cylindricine isothiocyanate",
+            "CCCC[C@H]1C[C@@H](OC(C)=O)[C@@H]2CCCC[C@@]23CC[C@H](CN=C=S)N13",
+        ),
+    ] {
+        let class = attributor
+            .attribute(smiles)
+            .expect("structure parses")
+            .class();
+        assert_ne!(class, Some(Class::MustardOils), "{name}");
+        assert_ne!(class, Some(Class::Glucosinolates), "{name}");
+    }
+}

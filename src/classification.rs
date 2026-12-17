@@ -293,7 +293,14 @@ const CHRYSANTHEMATE: Substructure = substructure(
     "chrysanthemic acid skeleton",
     "[#6]1([CH3])([CH3])[#6]([#6]=[#6]([CH3])[#6])[#6]1[#6](=[OX1])[#8]",
 );
-const ISOTHIOCYANATE: Substructure = substructure("isothiocyanate", "[#6][NX2]=[CX2]=[SX1]");
+const MUSTARD_OIL: Substructure = substructure(
+    "isothiocyanate on a saturated carbon that carries hydrogen",
+    "[CX4;!H0][NX2]=[CX2]=[SX1]",
+);
+const NITROGEN_OUTSIDE_ISOTHIOCYANATE: Substructure = substructure(
+    "aliphatic nitrogen outside an isothiocyanate",
+    "[N;!$(N=C=S)]",
+);
 const AMARYLLIDACEAE: Substructure = substructure(
     "Amaryllidaceae alkaloid skeleton",
     "c[CH2][NX3][CH2][CH2][#6;R;!a]1~[#6;!a]~[#6;!a]~[#6;!a]~[#6;!a]~[#6;!a]~1",
@@ -328,7 +335,15 @@ pub(crate) const CLASS_RULES: &[ClassRule] = &[
     rule(Class::BetaLactams, &[Marker(BETA_LACTAM)]),
     rule(Class::Glucosinolates, &[Marker(GLUCOSINOLATE)]),
     rule(Class::Glucosinolates, &[Marker(DESULFOGLUCOSINOLATE)]),
-    rule(Class::Glucosinolates, &[Marker(ISOTHIOCYANATE)]),
+    // A mustard oil keeps the side chain of the amino acid its glucosinolate came from.
+    rule(
+        Class::MustardOils,
+        &[
+            Marker(MUSTARD_OIL),
+            NoMarker(NITROGEN_OUTSIDE_ISOTHIOCYANATE),
+            Carbons(Terpenoid, 0, 5),
+        ],
+    ),
     rule(
         Class::CyanogenicGlycosides,
         &[Marker(CYANOHYDRIN_GLYCOSIDE)],
