@@ -50,6 +50,7 @@ use Pathway::{Acetate, Carbohydrate, Shikimate, Terpenoid};
 
 const BETA_LACTAM: &str = "[#7;R]1~[#6;R](=[OX1])~[#6;R]~[#6;R]~1";
 const GLUCOSINOLATE: &str = "[#6][#6](=[#7][#8][#16](~[#8])(~[#8])~[#8])[#16][#6]";
+const DESULFOGLUCOSINOLATE: &str = "[#6][#6](=[#7][OX2H,OX1-])[#16][CX4;R][OX2;R]";
 const CYANOHYDRIN_GLYCOSIDE: &str = "[#7]#[#6][CX4][OX2][CX4;R][OX2;R]";
 const CYSTEINE_SULFOXIDE: &str = "[#6][#16X3](~[OX1])[CH2][CX4]([#7])[CX3](=[OX1])[#8]";
 const THIOSULFINATE: &str = "[#6][#16X3](~[OX1])[#16X2][#6]";
@@ -111,6 +112,7 @@ const FREE_AMINO_ACID: &str = "[NX3;H2,H1;!$(N[#6]=[#8])][CX4][CX3](=[OX1])[OX2H
 pub(crate) const CLASS_RULES: &[ClassRule] = &[
     rule(Class::BetaLactams, &[Marker(BETA_LACTAM)]),
     rule(Class::Glucosinolates, &[Marker(GLUCOSINOLATE)]),
+    rule(Class::Glucosinolates, &[Marker(DESULFOGLUCOSINOLATE)]),
     rule(Class::Glucosinolates, &[Marker(ISOTHIOCYANATE)]),
     rule(
         Class::CyanogenicGlycosides,

@@ -741,6 +741,7 @@ gluconasturtiin	C1=CC=C(C=C1)CCC(=NOS(=O)(=O)O)S[C@H]2[C@@H]([C@H]([C@@H]([C@H](
 progoitrin	C=C[C@@H](CC(=NOS(=O)(=O)O)S[C@H]1[C@@H]([C@H]([C@@H]([C@H](O1)CO)O)O)O)O	glucosinolates	ok	Dewick 2009, p. 479	5281139
 sulforaphane	CS(=O)CCCCN=C=S	glucosinolates	ok	Dewick 2009, p. 479	5350
 glucobrassicin	C1=CC=C2C(=C1)C(=CN2)CC(=NOS(=O)(=O)O)S[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O	glucosinolates	ok	Dewick 2009, p. 478	656506
+desulfoglucosinolate of sinalbin	C1=CC(=CC=C1C/C(=N/O)/S[C@H]2[C@@H]([C@H]([C@@H]([C@H](O2)CO)O)O)O)O	glucosinolates	ok	Dewick 2009, p. 478	46173871
 alliin	C=CC[S@](=O)C[C@@H](C(=O)O)N	cysteine sulfoxides	ok	Dewick 2009, p. 480	9576089
 allicin	C=CCSS(=O)CC=C	cysteine sulfoxides	ok	Dewick 2009, p. 480	65036
 ajoene	C=CCSS/C=C/CS(=O)CC=C	cysteine sulfoxides	ok	Dewick 2009, p. 481	5386591
