@@ -2,8 +2,11 @@
 
 [![Rust CI](https://github.com/commons-research/biosynthesizer/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/commons-research/biosynthesizer/actions/workflows/rust.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/commons-research/biosynthesizer/blob/main/LICENSE)
+[![Web page](https://img.shields.io/badge/web-page-0b6e4f.svg)](https://commons-research.github.io/biosynthesizer/)
 
 Attributes the carbon atoms of a natural product to the biosynthetic building blocks of Dewick's *Medicinal Natural Products* (3rd edition, 2009), reports the pathways that supply them, and names the class Dewick files the compound under.
+
+The page at <https://commons-research.github.io/biosynthesizer/> attributes structures in the browser and explores LOTUS by class and by taxon.
 
 The crate is not published on crates.io yet.
 
