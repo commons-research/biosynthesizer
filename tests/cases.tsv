@@ -95,3 +95,6 @@ cyclic trichrysobactin	C1[C@@H](C(=O)OC[C@@H](C(=O)OC[C@@H](C(=O)O1)NC(=O)[C@@H]
 bergenin	COc1c(O)cc2c(c1O)[C@@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1OC2=O	shikimate=7;carbohydrate=6;one-carbon=1	Yan et al. 2024, Nat. Commun. 15, 3539, 4-O-methylgallic acid C-glucosylated then lactonised
 lovastatin	CCC(C)C(=O)OC1CC(C)C=C2C=CC(C)C(CCC3CC(O)CC(=O)O3)C21	acetate=24	Boettger and Hertweck 2013, ChemBioChem 14, 28, scheme 15, C-methyls counted with the chain
 compactin	CCC(C)C(=O)OC1CCC=C2C=CC(C)C(CCC3CC(O)CC(=O)O3)C21	acetate=23	Boettger and Hertweck 2013, ChemBioChem 14, 28, scheme 16, C-methyls counted with the chain
+3-methylorsellinic acid	Cc1cc(O)c(C)c(O)c1C(=O)O	acetate=8;one-carbon=1	Ahuja et al. 2012, J. Am. Chem. Soc. 134, 8212, fig. 2
+dihydrosterculic acid	CCCCCCCCC1CC1CCCCCCCC(=O)O	acetate=18;one-carbon=1	Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids
+sterculic acid	CCCCCCCCC1=C(CCCCCCCC(=O)O)C1	acetate=18;one-carbon=1	Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids
