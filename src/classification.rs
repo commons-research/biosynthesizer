@@ -441,8 +441,13 @@ pub(crate) const CLASS_RULES: &[ClassRule] = &[
     rule(Class::PyrrolidineAndTropaneAlkaloids, &[Units(C4N, 1)]),
     rule(Class::LycopodiumAlkaloids, &[Rule("lycodane")]),
     rule(Class::LycopodiumAlkaloids, &[Rule("lycopodane")]),
+    rule(Class::LycopodiumAlkaloids, &[Rule("lycoflexane")]),
     rule(Class::LycopodiumAlkaloids, &[Rule("fawcettimane")]),
     rule(Class::LycopodiumAlkaloids, &[Rule("phlegmarane")]),
+    rule(
+        Class::LycopodiumAlkaloids,
+        &[Rule("pelletierine-decahydroquinoline")],
+    ),
     rule(Class::QuinolizidineAlkaloids, &[Rule("quinolizidine")]),
     rule(
         Class::QuinolizidineAlkaloids,

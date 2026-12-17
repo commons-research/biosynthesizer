@@ -48,7 +48,10 @@ lupanine	C1CCN2CC3CC(C2C1)CN4C3CCCC4=O	amino acid=15	Dewick 2009, ch. 6, quinoli
 cytisine	C1C2CNCC1C3=CC=CC(=O)N3C2	amino acid=11	Dewick 2009, ch. 6, quinolizidine alkaloids
 lycopodine	CC1CC2CC(=O)C3CCCN4C3(C1)C2CCC4	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
 fawcettimine	CC1CC2CC(=O)C3C24CCCN(C4(C1)O)CCC3	amino acid=10;acetate=6	Ma and Gang 2004, Nat. Prod. Rep. 21, 752; Nett et al. 2023, Nature 624, 182
+lycoflexine	CC1CC2CC(=O)C34C2(CCCN(C3)CCC4)C(=O)C1	amino acid=10;acetate=6;one-carbon=1	Ayer et al. 1973, Tetrahedron Lett. 14, 5045
 phlegmarine	CC1CC(C2CCCNC2C1)CC3CCCCN3	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
+senepodine F	CC(=O)N1CCCC2C(CC3CCCC4CC(C)CC(C)N43)CC(C)CC21	acetate=14;amino acid=10	Hirasawa et al. 2004, Heterocycles 64, 515; Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1
+lycoperine A	CC1CC2C(=C(C1)CC3CCCC(N3)CC4=C5CCCN(C5CC(C4)C)C(=O)C)CCCN2C(=O)C	acetate=16;amino acid=15	Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1
 lycodine	CC1CC2CC3=C(C=CC=N3)C4(C1)C2CCCN4	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
 huperzine B	CC1=CC2CC3=C(C=CC(=O)N3)C4(C1)C2CCCN4	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
 huperzine A	CC=C1C2CC3=C(C1(CC(=C2)C)N)C=CC(=O)N3	amino acid=9;acetate=6	Nett et al. 2023, Nature 624, 182; Payer et al. 2025, J. Am. Chem. Soc. 147, 20265

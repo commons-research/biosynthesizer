@@ -176,6 +176,41 @@ fn fawcettimine_reads_alike_as_carbinolamine_and_as_keto_amine() {
 }
 
 #[test]
+fn a_third_pelletierine_unit_reads_alike_open_fused_or_as_a_plain_piperidine() {
+    let attributor = Attributor::new();
+    for (smiles, acetate, one_carbon) in [
+        (
+            "CC(=O)N1CCCC2=C(CC3CCCC(CC4=C5CCCN(C)C5CC(C)C4)N3)CC(C)CC21",
+            14,
+            1,
+        ),
+        (
+            "CC(=O)N1CCCC2C(CC3CCC4C5CC6C(CC4N3)CC(C)CC6N(C)C5)CC(C)CC21",
+            14,
+            1,
+        ),
+        ("CC1CC(CC2CCCC3CC(C)CC(CC4CCCCN4)N23)=C2CCCNC2C1", 12, 0),
+    ] {
+        let attribution = attributor.attribute(smiles).expect("the alkaloid parses");
+        assert_eq!(attribution.carbons(Pathway::AminoAcid), 15, "{smiles}");
+        assert_eq!(attribution.carbons(Pathway::Acetate), acetate, "{smiles}");
+        assert_eq!(
+            attribution.carbons(Pathway::OneCarbon),
+            one_carbon,
+            "{smiles}"
+        );
+    }
+}
+
+#[test]
+fn an_aromatic_ring_fused_to_a_nitrogen_ring_is_no_pelletierine_unit() {
+    let attribution = Attributor::new()
+        .attribute("O=C1c2ccccc2NC23C4=C(CCN=C4c4nccc5c4c2nc2ccccc25)NCC13")
+        .expect("the pyridoacridine parses");
+    assert_eq!(attribution.carbons(Pathway::AminoAcid), 0);
+}
+
+#[test]
 fn a_pyridone_nitrogen_makes_an_alkaloid_whichever_tautomer_is_written() {
     let attributor = Attributor::new();
     for smiles in [
