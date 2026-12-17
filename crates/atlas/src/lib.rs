@@ -120,7 +120,7 @@ pub struct Detail {
     pub name: String,
     /// Wikidata identifier.
     pub wikidata: String,
-    /// Class lineage after Dewick, such as `alkaloids > purine alkaloids`, empty without a class.
+    /// Class lineage, such as `alkaloids > purine alkaloids`, empty without a class.
     pub class: String,
     /// Carbon count of each pathway, such as `shikimate:9;acetate:6`.
     pub pathways: String,

@@ -6,10 +6,14 @@ use biosynthesizer::{Attributor, Class, ClassRule, class_rules};
 use dioxus::prelude::*;
 
 use crate::{
-    Navigation, address::scroll_to, proposal::proposal_address, structure::StructureThumbnail,
+    Navigation,
+    address::scroll_to,
+    proposal::proposal_address,
+    reference::{CitationText, ReferenceLinks},
+    structure::StructureThumbnail,
 };
 
-const CASES: &str = include_str!("../../../tests/classes.tsv");
+pub(crate) const CASES: &str = include_str!("../../../tests/classes.tsv");
 const SHOWN_CASES: usize = 6;
 const DETAIL: &str = "class-detail";
 const SELECTED: &str = "class-selected";
@@ -24,6 +28,8 @@ struct Case {
     class: Class,
     /// Whether the table records that the attribution files the compound under that class.
     agrees: bool,
+    /// The page of Dewick that names the compound.
+    reference: &'static str,
 }
 
 fn cases() -> Vec<Case> {
@@ -32,7 +38,8 @@ fn cases() -> Vec<Case> {
         .skip(1)
         .filter_map(|line| {
             let mut fields = line.split('\t');
-            let (name, smiles, class, status) = (
+            let (name, smiles, class, status, reference) = (
+                fields.next()?,
                 fields.next()?,
                 fields.next()?,
                 fields.next()?,
@@ -43,6 +50,7 @@ fn cases() -> Vec<Case> {
                 smiles,
                 class: class.parse().ok()?,
                 agrees: status == "ok",
+                reference,
             })
         })
         .collect()
@@ -183,7 +191,9 @@ fn class_card(
                     }
                 }
             }
-            p { {class.reference()} }
+            p {
+                ReferenceLinks { reference: class.reference() }
+            }
             if rows.is_empty() {
                 p { class: "hint", "No row files a structure under this class itself. It gathers the classes below it." }
             }
@@ -261,6 +271,9 @@ fn reference_compounds(class: Class, cases: &[Case], attributor: &Attributor) ->
                     article { key: "{case.name}", class: "gallery-card",
                         StructureThumbnail { smiles: case.smiles.to_owned() }
                         span { class: "gallery-name", {case.name} }
+                        span { class: "hint",
+                            CitationText { text: case.reference }
+                        }
                     }
                 }
             }

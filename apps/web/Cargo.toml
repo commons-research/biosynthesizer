@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Browser front end that attributes SMILES strings to Dewick building blocks"
+description = "Browser front end that attributes SMILES strings to biosynthetic building blocks"
 publish = false
 
 [dependencies]

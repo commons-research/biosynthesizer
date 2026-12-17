@@ -8,7 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use biosynthesizer::{Attribution, Attributor};
+use biosynthesizer::{Attribution, Attributor, Citation, Reference};
 use clap::{Parser, Subcommand};
 use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
@@ -18,7 +18,7 @@ const BATCH_ROWS: usize = 20_000;
 #[derive(Parser)]
 #[command(
     version,
-    about = "Attributes natural product structures to Dewick biosynthetic building blocks"
+    about = "Attributes natural product structures to biosynthetic building blocks, citing the source of each rule"
 )]
 struct Arguments {
     #[command(subcommand)]
@@ -92,9 +92,23 @@ fn run(command: Command) -> Result<(), CliError> {
     }
 }
 
+/// Addresses of the cited works, written apart by spaces.
+fn links(reference: Reference) -> String {
+    let urls: Vec<String> = reference.citations().iter().map(Citation::url).collect();
+    urls.join(" ")
+}
+
 fn print_attribution(attribution: &Attribution) -> Result<(), CliError> {
     let mut out = io::stdout().lock();
     writeln!(out, "class\t{}", attribution.class_summary())?;
+    if let Some(class) = attribution.class() {
+        writeln!(
+            out,
+            "class reference\t{}\t{}",
+            class.reference(),
+            links(class.reference())
+        )?;
+    }
     writeln!(out, "core\t{}", attribution.core_summary())?;
     writeln!(out, "partners\t{}\n", attribution.partner_summary())?;
     writeln!(out, "pathway\tcarbons\tfraction")?;
@@ -110,16 +124,18 @@ fn print_attribution(attribution: &Attribution) -> Result<(), CliError> {
         "unassigned\t{}\t",
         attribution.unassigned_carbons().len()
     )?;
-    writeln!(out, "\nblock\tcarbons\trule\tatoms")?;
+    writeln!(out, "\nblock\tcarbons\trule\tatoms\treference\tlinks")?;
     for unit in attribution.units() {
         let atoms: Vec<String> = unit.atoms().iter().map(ToString::to_string).collect();
         writeln!(
             out,
-            "{}\t{}\t{}\t{}",
+            "{}\t{}\t{}\t{}\t{}\t{}",
             unit.block(),
             unit.carbons(),
             unit.rule(),
-            atoms.join(",")
+            atoms.join(","),
+            unit.reference(),
+            links(unit.reference())
         )?;
     }
     Ok(())
@@ -143,7 +159,7 @@ fn is_gzip(path: &Path) -> bool {
 }
 
 struct RowResult {
-    fields: [String; 7],
+    fields: [String; 8],
     failed: bool,
     elapsed: Duration,
 }
@@ -159,12 +175,14 @@ fn attribute_row(attributor: &Attributor, smiles: &str) -> RowResult {
                 attribution.core_summary(),
                 attribution.partner_summary(),
                 format!("{:.3}", attribution.coverage()),
+                attribution.source_summary(),
                 String::new(),
             ],
             false,
         ),
         Err(error) => (
             [
+                String::new(),
                 String::new(),
                 String::new(),
                 String::new(),
@@ -228,6 +246,7 @@ fn attribute_table(
         "biosynthesizer_core",
         "biosynthesizer_partners",
         "biosynthesizer_coverage",
+        "biosynthesizer_sources",
         "biosynthesizer_error",
     ] {
         header.push_field(name);

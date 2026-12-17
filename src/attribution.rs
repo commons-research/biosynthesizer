@@ -5,7 +5,7 @@ use smarts_rs::{AtomExpr, CompiledQuery, PreparedTarget, QueryMol};
 use smiles_rs::{Smiles, bond::Bond};
 
 use crate::{
-    BuildingBlock, Class, Error, Pathway,
+    BuildingBlock, Class, Error, Pathway, Reference,
     classification::Classifier,
     packing::largest_disjoint_subset,
     rules::{AnchorBonds, FragmentLinks, RULES, Rule, RuleKind},
@@ -21,7 +21,7 @@ pub struct Unit {
     atoms: Vec<usize>,
     carbons: usize,
     rule: &'static str,
-    reference: &'static str,
+    reference: Reference,
 }
 
 impl Unit {
@@ -49,9 +49,9 @@ impl Unit {
         self.rule
     }
 
-    /// Chapter and section of Dewick (2009) behind the rule.
+    /// Chapter and section of Dewick (2009), or the paper, behind the rule.
     #[must_use]
-    pub const fn reference(&self) -> &'static str {
+    pub const fn reference(&self) -> Reference {
         self.reference
     }
 }
@@ -125,7 +125,7 @@ impl Attribution {
         &self.molecule
     }
 
-    /// Class of the structure after Dewick, absent when no row of the class table holds.
+    /// Class of the structure, absent when no row of the class table holds.
     #[must_use]
     pub const fn class(&self) -> Option<Class> {
         self.class
@@ -140,6 +140,27 @@ impl Attribution {
             let names: Vec<&str> = class.lineage().into_iter().map(Class::name).collect();
             names.join(" > ")
         })
+    }
+
+    /// Address of each work or chapter behind the class and the units, each once, written apart by `;`.
+    ///
+    /// The class comes first, then the units in the order the rules located them. The text is empty
+    /// for a structure without class and units.
+    #[must_use]
+    pub fn source_summary(&self) -> String {
+        let mut urls: Vec<String> = Vec::new();
+        let references = self
+            .class
+            .map(Class::reference)
+            .into_iter()
+            .chain(self.units.iter().map(Unit::reference));
+        for citation in references.flat_map(Reference::citations) {
+            let url = citation.url();
+            if !urls.contains(&url) {
+                urls.push(url);
+            }
+        }
+        urls.join(";")
     }
 
     /// Units in the order the rules located them.

@@ -8,6 +8,7 @@ use crate::{
         IndoleC2N, NicotinicAcid, Purine, Secologanin, Sugar,
     },
     classification::{STEROID_NUCLEUS, Substructure, substructure},
+    reference::{Citation, Reference, Source},
 };
 
 /// One step of the attribution, applied to the atoms earlier steps left free.
@@ -16,7 +17,7 @@ pub struct Rule {
     /// What the rule recognises, in a chemist's words.
     pub(crate) description: &'static str,
     /// Chapter and section of Dewick (2009), or the paper, that states the biosynthetic origin.
-    pub(crate) reference: &'static str,
+    pub(crate) reference: Reference,
     /// A structure on which the rule locates a unit when the whole table is applied.
     pub(crate) example: &'static str,
     pub(crate) kind: RuleKind,
@@ -36,8 +37,10 @@ impl Rule {
     }
 
     /// Chapter and section of Dewick (2009), or the paper, that states the biosynthetic origin.
+    ///
+    /// Each citation leads to its chapter or paper through [`Citation::url`].
     #[must_use]
-    pub const fn reference(&self) -> &'static str {
+    pub const fn reference(&self) -> Reference {
         self.reference
     }
 
@@ -254,7 +257,7 @@ pub(crate) enum AnchorBonds {
 const fn template(
     name: &'static str,
     description: &'static str,
-    reference: &'static str,
+    reference: Reference,
     smarts: &'static str,
     blocks: &'static [(u32, BuildingBlock)],
     example: &'static str,
@@ -268,51 +271,127 @@ const fn template(
     }
 }
 
-const BUILDING_BLOCKS: &str = "Dewick 2009, ch. 2, the building blocks";
-const ACETATE: &str = "Dewick 2009, ch. 3, the acetate pathway";
-const SHIKIMATE: &str = "Dewick 2009, ch. 4, the shikimate pathway";
-const TERPENOID: &str =
-    "Dewick 2009, ch. 5, the mevalonate and methylerythritol phosphate pathways";
-const STEROL_SIDE_CHAIN: &str = "Dewick 2009, ch. 5, steroids, side-chain alkylation of sterols";
-const REVERSE_PRENYL: &str = "Williams and Cox 2003, Acc. Chem. Res. 36, 127, brevianamides and paraherquamides; McIntosh et al. 2013, ACS Chem. Biol. 8, 877, cyanobactins";
-const ORNITHINE: &str = "Dewick 2009, ch. 6, alkaloids derived from ornithine";
-const LYSINE: &str = "Dewick 2009, ch. 6, alkaloids derived from lysine";
-const NICOTINIC_ACID: &str = "Dewick 2009, ch. 6, alkaloids derived from nicotinic acid";
-const TYROSINE: &str = "Dewick 2009, ch. 6, alkaloids derived from tyrosine";
-const TRYPTOPHAN: &str = "Dewick 2009, ch. 6, alkaloids derived from tryptophan";
-const ANTHRANILIC_ACID: &str = "Dewick 2009, ch. 6, alkaloids derived from anthranilic acid";
-const HISTIDINE: &str = "Dewick 2009, ch. 6, alkaloids derived from histidine";
-const AMINATION: &str = "Dewick 2009, ch. 6, alkaloids formed by amination reactions";
-const PURINE_ALKALOIDS: &str = "Dewick 2009, ch. 6, purine alkaloids";
-const PEPTIDES: &str = "Dewick 2009, ch. 7, peptides, proteins and other amino acid derivatives";
-const CARBOHYDRATES: &str = "Dewick 2009, ch. 8, carbohydrates";
-const LYCOPODIUM: &str = "Nett et al. 2023, Nature 624, 182, Lycopodium alkaloids from two lysine and two malonate-derived units";
-const LYCOFLEXINE: &str =
-    "Ayer et al. 1973, Tetrahedron Lett. 14, 5045, lycoflexine from fawcettimine and formaldehyde";
-const PELLETIERINE_UNITS: &str = "Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1, Lycopodium alkaloids as pelletierine-type units";
-const CERNUINE: &str =
-    "Ho et al. 1971, Can. J. Chem. 49, 3352, cernuine from two lysine-derived units";
-const SERRATEZOMINE: &str =
-    "Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1, serratezomine A from serratinine";
-const HYBRID_SYNTHETASES: &str =
-    "Boettger and Hertweck 2013, ChemBioChem 14, 28, tetramic acids of fungal PKS-NRPS hybrids";
-const HYBRID_PYRIDONES: &str =
-    "Boettger and Hertweck 2013, ChemBioChem 14, 28, 2-pyridones of fungal PKS-NRPS hybrids";
-const HYBRID_CYTOCHALASANS: &str =
-    "Boettger and Hertweck 2013, ChemBioChem 14, 28, cytochalasans of fungal PKS-NRPS hybrids";
-const HYBRID_CHAIN: &str =
-    "Fisch 2013, RSC Adv. 3, 18228, polyketide chains of iterative hybrid PKS-NRPS";
-const AROMATIC_C_METHYL: &str = "Ahuja et al. 2012, J. Am. Chem. Soc. 134, 8212, fig. 2, 3-methylorsellinic acid; Dewick 2009, ch. 4, p. 183, anthraquinones of the o-succinylbenzoate route; Dewick 2009, ch. 3, p. 88, ansamycins";
-const CYCLOPROPANE_FATTY_ACIDS: &str =
-    "Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids";
-const COLCHICINE: &str =
-    "Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from the phenethylisoquinoline autumnaline";
-const TRYPTOPHAN_UNIT: &str = "Dewick 2009, ch. 6, alkaloids derived from tryptophan; Williams and Cox 2003, Acc. Chem. Res. 36, 127, p. 137, reduction of the tryptophan carbonyl of the paraherquamides";
-const PSEUDOINDOXYL: &str = "Williams and Cox 2003, Acc. Chem. Res. 36, 127, p. 130, the indoxyl of the brevianamides by a pinacol-type rearrangement of a hydroxyindolenine";
-const ARYLGLYCINES: &str = "Dewick 2009, ch. 7, p. 447, the two arylglycines of vancomycin, and p. 452, phenylglycine; Challis 2008, Microbiology 154, 1555, p. 1563, 3,5-dihydroxyphenylglycine from four malonyl-CoA";
-const ELLAGIC_ACID: &str =
-    "Dewick 2009, ch. 4, p. 138, fig. 4.3, ellagic acid from hexahydroxydiphenic acid";
-const XANTHONES: &str = "Dewick 2009, ch. 4, the shikimate pathway; Le Pogam and Boustie 2016, Molecules 21, 294, xanthones of plants, fungi and lichens; Dewick 2009, ch. 3, p. 123, sterigmatocystin";
+const BUILDING_BLOCKS: Reference = Reference(&[Citation::dewick(2, "the building blocks")]);
+const ACETATE: Reference = Reference(&[Citation::dewick(3, "the acetate pathway")]);
+const SHIKIMATE: Reference = Reference(&[Citation::dewick(4, "the shikimate pathway")]);
+const TERPENOID: Reference = Reference(&[Citation::dewick(
+    5,
+    "the mevalonate and methylerythritol phosphate pathways",
+)]);
+const STEROL_SIDE_CHAIN: Reference = Reference(&[Citation::dewick(
+    5,
+    "steroids, side-chain alkylation of sterols",
+)]);
+const REVERSE_PRENYL: Reference = Reference(&[
+    Citation::paper(Source::WilliamsCox2003, "brevianamides and paraherquamides"),
+    Citation::paper(Source::McIntosh2013, "cyanobactins"),
+]);
+const ORNITHINE: Reference = Reference(&[Citation::dewick(6, "alkaloids derived from ornithine")]);
+const LYSINE: Reference = Reference(&[Citation::dewick(6, "alkaloids derived from lysine")]);
+const NICOTINIC_ACID: Reference =
+    Reference(&[Citation::dewick(6, "alkaloids derived from nicotinic acid")]);
+const TYROSINE: Reference = Reference(&[Citation::dewick(6, "alkaloids derived from tyrosine")]);
+const TRYPTOPHAN: Reference =
+    Reference(&[Citation::dewick(6, "alkaloids derived from tryptophan")]);
+const ANTHRANILIC_ACID: Reference = Reference(&[Citation::dewick(
+    6,
+    "alkaloids derived from anthranilic acid",
+)]);
+const HISTIDINE: Reference = Reference(&[Citation::dewick(6, "alkaloids derived from histidine")]);
+const AMINATION: Reference = Reference(&[Citation::dewick(
+    6,
+    "alkaloids formed by amination reactions",
+)]);
+const PURINE_ALKALOIDS: Reference = Reference(&[Citation::dewick(6, "purine alkaloids")]);
+const PEPTIDES: Reference = Reference(&[Citation::dewick(
+    7,
+    "peptides, proteins and other amino acid derivatives",
+)]);
+const CARBOHYDRATES: Reference = Reference(&[Citation::dewick(8, "carbohydrates")]);
+const HYBRID_SYNTHETASES: Reference = Reference(&[Citation::paper(
+    Source::BoettgerHertweck2013,
+    "tetramic acids of fungal PKS-NRPS hybrids",
+)]);
+const HYBRID_PYRIDONES: Reference = Reference(&[Citation::paper(
+    Source::BoettgerHertweck2013,
+    "2-pyridones of fungal PKS-NRPS hybrids",
+)]);
+const HYBRID_CYTOCHALASANS: Reference = Reference(&[Citation::paper(
+    Source::BoettgerHertweck2013,
+    "cytochalasans of fungal PKS-NRPS hybrids",
+)]);
+const HYBRID_CHAIN: Reference = Reference(&[Citation::paper(
+    Source::Fisch2013,
+    "polyketide chains of iterative hybrid PKS-NRPS",
+)]);
+const LYCOPODIUM: Reference = Reference(&[Citation::paper(
+    Source::Nett2023,
+    "Lycopodium alkaloids from two lysine and two malonate-derived units",
+)]);
+const LYCOFLEXINE: Reference = Reference(&[Citation::paper(
+    Source::Ayer1973,
+    "lycoflexine from fawcettimine and formaldehyde",
+)]);
+const PELLETIERINE_UNITS: Reference = Reference(&[Citation::in_chapter(
+    Source::Poupon2011,
+    1,
+    "Lycopodium alkaloids as pelletierine-type units",
+)]);
+const CERNUINE: Reference = Reference(&[Citation::paper(
+    Source::Ho1971,
+    "cernuine from two lysine-derived units",
+)]);
+const SERRATEZOMINE: Reference = Reference(&[Citation::in_chapter(
+    Source::Poupon2011,
+    1,
+    "serratezomine A from serratinine",
+)]);
+const AROMATIC_C_METHYL: Reference = Reference(&[
+    Citation::paper(Source::Ahuja2012, "fig. 2, 3-methylorsellinic acid"),
+    Citation::dewick(4, "p. 183, anthraquinones of the o-succinylbenzoate route"),
+    Citation::dewick(3, "p. 88, ansamycins"),
+]);
+const CYCLOPROPANE_FATTY_ACIDS: Reference = Reference(&[Citation::dewick(
+    3,
+    "p. 54, cyclopropane and cyclopropene fatty acids",
+)]);
+const COLCHICINE: Reference = Reference(&[Citation::dewick(
+    6,
+    "p. 360, fig. 6.68, colchicine from the phenethylisoquinoline autumnaline",
+)]);
+const TRYPTOPHAN_UNIT: Reference = Reference(&[
+    Citation::dewick(6, "alkaloids derived from tryptophan"),
+    Citation::paper(
+        Source::WilliamsCox2003,
+        "p. 137, reduction of the tryptophan carbonyl of the paraherquamides",
+    ),
+]);
+const PSEUDOINDOXYL: Reference = Reference(&[Citation::paper(
+    Source::WilliamsCox2003,
+    "p. 130, the indoxyl of the brevianamides by a pinacol-type rearrangement of a hydroxyindolenine",
+)]);
+const ARYLGLYCINES: Reference = Reference(&[
+    Citation::dewick(
+        7,
+        "p. 447, the two arylglycines of vancomycin, and p. 452, phenylglycine",
+    ),
+    Citation::paper(
+        Source::Challis2008,
+        "p. 1563, 3,5-dihydroxyphenylglycine from four malonyl-CoA",
+    ),
+]);
+const ELLAGIC_ACID: Reference = Reference(&[Citation::dewick(
+    4,
+    "p. 138, fig. 4.3, ellagic acid from hexahydroxydiphenic acid",
+)]);
+const XANTHONES: Reference = Reference(&[
+    Citation::dewick(4, "the shikimate pathway"),
+    Citation::paper(
+        Source::LePogamBoustie2016,
+        "xanthones of plants, fungi and lichens",
+    ),
+    Citation::dewick(3, "p. 123, sterigmatocystin"),
+]);
 
 const TERPENOID_SIGNS: &[Substructure] = &[
     substructure(

@@ -18,6 +18,9 @@ pub enum Error {
     /// The text names no class.
     #[error("unknown class name `{0}`")]
     UnknownClass(String),
+    /// The text names no cited work.
+    #[error("unknown work `{0}`")]
+    UnknownSource(String),
 }
 
 impl From<SmilesErrorWithSpan> for Error {

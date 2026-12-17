@@ -12,6 +12,7 @@ mod download;
 mod listener;
 mod proposal;
 mod radial;
+mod reference;
 mod rules;
 mod space;
 mod structure;
@@ -204,9 +205,10 @@ fn App() -> Element {
         header { class: "site-header",
             h1 { "biosynthesizer" }
             p {
-                "Attributes each carbon atom of a natural product to a biosynthetic building block of Dewick's "
+                "Attributes each carbon atom of a natural product to a biosynthetic building block, sums the carbons each pathway supplies and names the class of the compound. "
+                "Each unit, rule and class links to the chapter of Dewick's "
                 em { "Medicinal Natural Products" }
-                ", sums the carbons each pathway supplies and names the class the book files the compound under."
+                " or to the paper it rests on."
             }
         }
         main {
@@ -250,6 +252,7 @@ fn App() -> Element {
                 div { hidden: tab() != Tab::Rules,
                     rules::Catalogue {}
                     classes::Catalogue {}
+                    reference::Sources {}
                 }
             }
         }
