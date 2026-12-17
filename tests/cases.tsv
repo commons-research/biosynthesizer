@@ -65,3 +65,9 @@ glyceraldehyde	OCC(O)C=O	carbohydrate=3	Dewick 2009, ch. 8, monosaccharides
 benzylglucosinolate	O=S(=O)(O)O/N=C(\Cc1ccccc1)SC1OC(CO)C(O)C(O)C1O	shikimate=8;carbohydrate=6	Dewick 2009, ch. 7, glucosinolates
 glucobrassicin	OS(=O)(=O)ON=C(Cc1c[nH]c2ccccc12)SC1OC(CO)C(O)C(O)C1O	shikimate=10;carbohydrate=6	Dewick 2009, ch. 7, glucosinolates
 sinalbin	OS(=O)(=O)ON=C(Cc1ccc(O)cc1)SC1OC(CO)C(O)C(O)C1O	shikimate=8;carbohydrate=6	Dewick 2009, ch. 7, glucosinolates
+campesterol	CC(C)C(C)CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C	terpenoid=27;one-carbon=1	Dewick 2009, ch. 5, phytosterols
+sitosterol	CCC(CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C)C(C)C	terpenoid=27;one-carbon=2	Dewick 2009, ch. 5, phytosterols
+stigmasterol	CCC(C=CC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C)C(C)C	terpenoid=27;one-carbon=2	Dewick 2009, ch. 5, phytosterols
+fucosterol	CC=C(CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C)C(C)C	terpenoid=27;one-carbon=2	Dewick 2009, ch. 5, phytosterols
+ergosterol	CC(C)C(C)C=CC(C)C1CCC2C1(CCC3C2=CC=C4C3(CCC(C4)O)C)C	terpenoid=27;one-carbon=1	Dewick 2009, ch. 5, fungal sterols
+24-methylenecycloartanol	CC(CCC(=C)C(C)C)C1CCC2(C1(CCC34C2CCC5C3(C4)CCC(C5(C)C)O)C)C	terpenoid=30;one-carbon=1	Dewick 2009, ch. 5, phytosterols

@@ -156,3 +156,38 @@ fn a_4_hydroxycoumarin_is_a_coumarin_whichever_tautomer_is_written() {
         assert_eq!(attribution.carbons(Pathway::Shikimate), 9, "{smiles}");
     }
 }
+
+#[test]
+fn the_c_24_methyl_of_a_sterol_is_found_beside_a_terminal_methylene() {
+    let attribution = Attributor::new()
+        .attribute("C=C(C)C(C)CCC(C)C1CCC2C1(CCC3C2CC=C4C3(CCC(C4)O)C)C")
+        .expect("the 24-methylcholesta-5,25-dienol parses");
+    assert_eq!(attribution.carbons(Pathway::OneCarbon), 1);
+    assert_eq!(attribution.carbons(Pathway::Terpenoid), 27);
+}
+
+#[test]
+fn the_c_24_methyl_of_a_withanolide_is_found_inside_its_lactone() {
+    let attribution = Attributor::new()
+        .attribute("CC1=C(C)C(=O)OC(C(C)C2CCC3C4CC5OC56C(O)C=CC(=O)C6(C)C4CCC23C)C1")
+        .expect("the withanolide parses");
+    assert_eq!(attribution.carbons(Pathway::OneCarbon), 1);
+    assert_eq!(attribution.carbons(Pathway::Terpenoid), 27);
+}
+
+#[test]
+fn a_ring_methyl_of_a_diterpenoid_is_not_a_sterol_methyl() {
+    let attribution = Attributor::new()
+        .attribute("CC(CCC1(C)C(=O)CCC2OC21C)C1CC(c2ccoc2)OC1=O")
+        .expect("the seco-diterpenoid lactone parses");
+    assert_eq!(attribution.carbons(Pathway::OneCarbon), 0);
+    assert_eq!(attribution.carbons(Pathway::Terpenoid), 20);
+}
+
+#[test]
+fn a_branched_chain_on_an_indoline_is_not_a_sterol_side_chain() {
+    let attribution = Attributor::new()
+        .attribute("CC(C)=C(C)CCC(C)(O)C1Cc2cc(C(=O)O)ccc2N1")
+        .expect("the indoline parses");
+    assert_eq!(attribution.carbons(Pathway::OneCarbon), 0);
+}
