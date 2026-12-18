@@ -501,7 +501,7 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     }
 }
 
-/// One box that finds a taxon by its name or a node of the biosynthetic hierarchy by its label, selects it and lets its lens lead.
+/// One box that finds a taxon by its name or a node of the biosynthetic hierarchy by its label or its class, selects it and lets its lens lead.
 #[component]
 fn Search() -> Element {
     let atlas = use_context::<Rc<Atlas>>();
@@ -521,22 +521,13 @@ fn Search() -> Element {
             .take(SEARCH_MATCHES)
             .map(|(position, _)| position)
             .collect();
-        let mut origins: Vec<usize> = index
-            .origins
-            .iter()
-            .enumerate()
-            .filter(|(_, origin)| origin.label.to_lowercase().contains(&needle))
-            .map(|(position, _)| position)
-            .collect();
-        origins.sort_by_key(|&origin| core::cmp::Reverse(index.origins[origin].structures.len()));
-        origins.truncate(SEARCH_MATCHES);
-        (taxa, origins)
+        (taxa, Tree::origins_found(index, &needle, SEARCH_MATCHES))
     };
     let found = [(Tree::Taxonomy, taxa), (Tree::Chemistry, origins)];
     rsx! {
         input {
             r#type: "search",
-            placeholder: "Find a taxon or an origin, such as Gentiana or secologanin",
+            placeholder: "Find a taxon, an origin or a class, such as Gentiana, secologanin or lignans",
             value: "{query}",
             oninput: move |event| query.set(event.value()),
         }
@@ -559,7 +550,7 @@ fn Search() -> Element {
                                 tree.described(&atlas, node)
                             }
                             " "
-                            span { class: "rank", {tree.rank(index, node).to_owned()} }
+                            span { class: "rank", {tree.kind(index, node).to_owned()} }
                         }
                     }
                 }

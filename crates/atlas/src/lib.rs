@@ -55,6 +55,28 @@ pub struct Origin {
     pub parent: Option<usize>,
     /// Indices of the node's structures, which include those of the nodes below it.
     pub structures: Range<usize>,
+    /// Most specific Dewick class shared by more than half of the node's structures.
+    #[serde(default)]
+    pub class: Option<OriginClass>,
+}
+
+/// A Dewick class and its support among the structures of an origin node.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OriginClass {
+    /// Full class lineage, with names separated by ` > `.
+    pub lineage: String,
+    /// Number of structures belonging to this class, including its descendants.
+    pub structures: usize,
+}
+
+impl OriginClass {
+    /// Returns the last name in the class lineage.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        self.lineage
+            .rsplit_once(" > ")
+            .map_or(self.lineage.as_str(), |(_, name)| name)
+    }
 }
 
 /// One node of the taxonomic tree, from the root down to an organism.

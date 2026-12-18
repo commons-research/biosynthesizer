@@ -457,20 +457,12 @@ fn render_node(
     let grouped_name;
     let tree = actions.tree;
     let (name, description, selection, focus) = match node.kind {
-        NodeKind::Node(Some(position)) => {
-            let name = tree.name(index, position);
-            let rank = tree.rank(index, position);
-            (
-                name,
-                if rank.is_empty() {
-                    format!("{name} · {count} structures")
-                } else {
-                    format!("{name} ({rank}) · {count} structures")
-                },
-                NodeAction::Select(Some(position)),
-                Some(Some(position)),
-            )
-        }
+        NodeKind::Node(Some(position)) => (
+            tree.name(index, position),
+            tree.tooltip(index, position, count),
+            NodeAction::Select(Some(position)),
+            Some(Some(position)),
+        ),
         NodeKind::Node(None) => (
             tree.whole(),
             format!("{} · {count} structures", tree.whole()),
@@ -734,6 +726,7 @@ mod tests {
                 label: format!("Origin {origin:03}"),
                 parent: *parent,
                 structures: structures.clone(),
+                class: None,
             })
             .collect();
         let index = Index {
