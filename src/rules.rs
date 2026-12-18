@@ -278,6 +278,16 @@ const TERPENOID: Reference = Reference(&[Citation::dewick(
     5,
     "the mevalonate and methylerythritol phosphate pathways",
 )]);
+const ONE_CARBON_BRIDGE: Reference = Reference(&[
+    Citation::dewick(
+        2,
+        "the building blocks, the methylenedioxy group as a C1 unit",
+    ),
+    Citation::paper(
+        Source::LePogamBeniddir2024,
+        "sect. 3.1.1.4 and 3.1.4.1, formaldehyde as the extraneous unit of methylene-bridged alkaloid dimers",
+    ),
+]);
 const STEROL_SIDE_CHAIN: Reference = Reference(&[Citation::dewick(
     5,
     "steroids, side-chain alkylation of sterols",
@@ -1028,6 +1038,27 @@ pub(crate) const RULES: &[Rule] = &[
         },
     },
     Rule {
+        name: "tryptamine-methylene-bridge",
+        description: "A lone carbon held between carbons of tryptamine units, as in the methylene bridge of pleiokomenine A, which the ten carbons of each unit leave unexplained.",
+        example: "COC(=O)C1CC23CCCN4CCC5(c6cc(Cc7ccc8c(c7)C79CCN%10CCCC%11(CCC7(C(C(=O)OC)C%11)N8C)C%109)ccc6N(C)C15CC2)C43",
+        reference: ONE_CARBON_BRIDGE,
+        kind: RuleKind::Fragment {
+            anchors: &[IndoleC2N],
+            located_by: &[
+                "tryptophan",
+                "indole-c2n",
+                "pseudoindoxyl-tryptophan",
+                "pseudoindoxyl-c2n",
+            ],
+            block: C1,
+            minimum_carbons: 1,
+            maximum_carbons: 1,
+            minimum_bonds: 2,
+            anchor_bonds: AnchorBonds::Carbon,
+            links: FragmentLinks::Carbon,
+        },
+    },
+    Rule {
         name: "ergoline-isoprene",
         description: "The isoprene unit of an ergot alkaloid, five carbons bonded to the tryptophan part at two places.",
         example: "CN1CC(C=C2C1Cc1c[nH]c3cccc2c13)C(=O)O",
@@ -1375,6 +1406,14 @@ pub(crate) const RULES: &[Rule] = &[
             links: FragmentLinks::Carbon,
         },
     },
+    template(
+        "heteroatom-methylene",
+        "A methylene carbon still unassigned between two heteroatoms and bonded to no carbon, as in an aminal or an acetal of formaldehyde, which no building block of several carbons can supply.",
+        ONE_CARBON_BRIDGE,
+        "[CH2X4:1]([#7,#8,#16])[#7,#8,#16]",
+        &[(1, C1)],
+        "OC(=O)C1CSCN1",
+    ),
 ];
 
 #[cfg(test)]
