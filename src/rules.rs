@@ -305,6 +305,8 @@ const HYBRID_CHAIN: &str =
 const AROMATIC_C_METHYL: &str = "Ahuja et al. 2012, J. Am. Chem. Soc. 134, 8212, fig. 2, 3-methylorsellinic acid; Dewick 2009, ch. 4, p. 183, anthraquinones of the o-succinylbenzoate route; Dewick 2009, ch. 3, p. 88, ansamycins";
 const CYCLOPROPANE_FATTY_ACIDS: &str =
     "Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids";
+const COLCHICINE: &str =
+    "Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from the phenethylisoquinoline autumnaline";
 const ELLAGIC_ACID: &str =
     "Dewick 2009, ch. 4, p. 138, fig. 4.3, ellagic acid from hexahydroxydiphenic acid";
 const XANTHONES: &str = "Dewick 2009, ch. 4, the shikimate pathway; Le Pogam and Boustie 2016, Molecules 21, 294, xanthones of plants, fungi and lichens; Dewick 2009, ch. 3, p. 123, sterigmatocystin";
@@ -776,6 +778,14 @@ pub(crate) const RULES: &[Rule] = &[
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[#6:1][#6;!$([#6]=[#8]):1][#7;a,!$([#7]c):1]",
         &[(1, C6C2N)],
         "NCCc1ccc(O)c(O)c1",
+    ),
+    template(
+        "colchicine-tropolone",
+        "The tropolone ring of colchicine, the aromatic ring of tyrosine widened by one carbon of its side chain. It is fused to a ring that carries the aryl group of the phenylpropanoid unit.",
+        COLCHICINE,
+        "[#6;X3:1]1(~[#8])~[#6;X3:1](~[#8])~[#6:1]~[#6:1]~[#6;X3:1](-c)~[#6;X3:1]([CX4])~[#6:1]~1",
+        &[(1, C6C1)],
+        "CC(=O)NC1CCc2cc(OC)c(OC)c(OC)c2-c2ccc(OC)c(=O)cc21",
     ),
     template(
         "ipecac-monoterpenoid-unit",

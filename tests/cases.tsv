@@ -104,3 +104,5 @@ sterculic acid	CCCCCCCCC1=C(CCCCCCCC(=O)O)C1	acetate=18;one-carbon=1	Dewick 2009
 sterigmatocystin	COc1cc2c(c3oc4cccc(O)c4c(=O)c13)C1C=COC1O2	acetate=17;one-carbon=1	Dewick 2009, ch. 3, p. 123, aflatoxins; Cox 2014, Nat. Prod. Rep. 31, 1405, scheme 10
 norlichexanthone	Cc1cc(O)cc2oc3cc(O)cc(O)c3c(=O)c12	acetate=14	Le Pogam and Boustie 2016, Molecules 21, 294, fig. 1
 ellagic acid	O=c1oc2c(O)c(O)cc3c(=O)oc4c(O)c(O)cc1c4c23	shikimate=14	Dewick 2009, ch. 4, p. 138, gallotannins and ellagitannins
+colchicine	CC(=O)NC1CCc2cc(OC)c(OC)c(OC)c2-c2ccc(OC)c(=O)cc21	shikimate=16;acetate=2;one-carbon=4	Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from autumnaline
+demecolcine	CNC1CCc2cc(OC)c(OC)c(OC)c2-c2ccc(OC)c(=O)cc21	shikimate=16;one-carbon=5	Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from autumnaline

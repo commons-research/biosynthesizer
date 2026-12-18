@@ -580,3 +580,19 @@ fn a_methyl_ether_of_ellagic_acid_is_two_gallic_acid_units_and_a_benzoic_acid() 
     assert_eq!(dimethylellagic_acid.carbons(Pathway::OneCarbon), 2);
     assert_eq!(dimethylellagic_acid.class(), Some(Class::BenzoicAcids));
 }
+
+#[test]
+fn a_tropolone_of_a_monoterpene_is_not_a_tyrosine_ring() {
+    let beta_thujaplicin = Attributor::new()
+        .attribute("CC(C)c1ccc(O)c(=O)cc1")
+        .expect("beta-thujaplicin parses");
+    assert_eq!(beta_thujaplicin.carbons(Pathway::Shikimate), 0);
+}
+
+#[test]
+fn a_saturated_seven_carbon_ring_with_two_oxygens_is_not_a_tropolone() {
+    let hamigeran = Attributor::new()
+        .attribute("CC(=O)OC1C(=O)C2(C)CCC3C2c2cc(C)c(Br)c(O)c2C1(O)C3(C)C")
+        .expect("the hamigeran parses");
+    assert_eq!(hamigeran.carbons(Pathway::Shikimate), 0);
+}
