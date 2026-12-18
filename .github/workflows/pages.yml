@@ -40,15 +40,16 @@ jobs:
           key: dioxus-cli-${{ runner.os }}-${{ env.DIOXUS_CLI_VERSION }}
       - if: steps.dioxus-cli.outputs.cache-hit != 'true'
         run: cargo install dioxus-cli --locked --version "$DIOXUS_CLI_VERSION"
-      # Compiled dependencies are kept between runs. The site itself is not.
+      # Compiled dependencies are kept between runs.
       - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-            !target/dx
           key: cargo-pages-${{ hashFiles('Cargo.lock') }}
+      # The kept `target` holds the site of the run that saved it, atlas included. Copying the atlas over it would nest the fresh atlas inside the kept one.
+      - run: rm --recursive --force target/dx
       # A project site is served under the repository name.
       - run: dx build --platform web --release --package biosynthesizer-web --base-path "$REPOSITORY_NAME"
         env:
