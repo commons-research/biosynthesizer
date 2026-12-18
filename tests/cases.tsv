@@ -108,3 +108,6 @@ colchicine	CC(=O)NC1CCc2cc(OC)c(OC)c(OC)c2-c2ccc(OC)c(=O)cc21	shikimate=16;aceta
 demecolcine	CNC1CCc2cc(OC)c(OC)c(OC)c2-c2ccc(OC)c(=O)cc21	shikimate=16;one-carbon=5	Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from autumnaline
 paraherquamide A	CN1C(=O)C23CC4C1(CN2CCC3(C)O)CC1(C(=O)Nc2c1ccc1c2OC=CC(C)(C)O1)C4(C)C	shikimate=11;amino acid=6;terpenoid=10;one-carbon=1	Williams and Cox 2003, Acc. Chem. Res. 36, 127, fig. 2 and p. 137
 brevianamide A	CC1(C)C2CC34CCCN3C(=O)C2(CC12Nc1ccccc1C2=O)NC4=O	shikimate=11;amino acid=5;terpenoid=5	Williams and Cox 2003, Acc. Chem. Res. 36, 127, fig. 1 and p. 130
+4-hydroxyphenylglycine	NC(C(=O)O)c1ccc(O)cc1	shikimate=8	Dewick 2009, ch. 7, p. 447, vancomycin
+phenylglycine	NC(C(=O)O)c1ccccc1	shikimate=8	Dewick 2009, ch. 7, p. 452, streptogramins
+3,5-dihydroxyphenylglycine	NC(C(=O)O)c1cc(O)cc(O)c1	acetate=8	Dewick 2009, ch. 7, p. 447, vancomycin; Challis 2008, Microbiology 154, 1555, p. 1563

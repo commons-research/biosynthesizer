@@ -622,3 +622,29 @@ fn an_indoxyl_that_carries_two_indole_rings_has_no_tryptamine_side_chain() {
             .all(|unit| unit.rule() != "pseudoindoxyl-c2n")
     );
 }
+
+#[test]
+fn the_carboxyl_carbon_on_c_1_of_a_tetrahydroisoquinoline_does_not_make_an_arylglycine() {
+    let isoquinoline_acid = Attributor::new()
+        .attribute("OC(=O)C1NCCc2cc(O)c(O)cc21")
+        .expect("the tetrahydroisoquinoline-1-carboxylic acid parses");
+    assert!(
+        isoquinoline_acid
+            .units()
+            .iter()
+            .all(|unit| unit.rule() != "arylglycine")
+    );
+}
+
+#[test]
+fn an_amino_ketone_beside_an_aromatic_ring_is_not_an_arylglycine() {
+    let oxoaporphine = Attributor::new()
+        .attribute("O=C1c2ccccc2-c2c3c(cc4c2C1NC=C4)OCO3")
+        .expect("the 7-oxo-dehydronoraporphine parses");
+    assert!(
+        oxoaporphine
+            .units()
+            .iter()
+            .all(|unit| unit.rule() != "arylglycine")
+    );
+}

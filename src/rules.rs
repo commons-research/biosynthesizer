@@ -309,6 +309,7 @@ const COLCHICINE: &str =
     "Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from the phenethylisoquinoline autumnaline";
 const TRYPTOPHAN_UNIT: &str = "Dewick 2009, ch. 6, alkaloids derived from tryptophan; Williams and Cox 2003, Acc. Chem. Res. 36, 127, p. 137, reduction of the tryptophan carbonyl of the paraherquamides";
 const PSEUDOINDOXYL: &str = "Williams and Cox 2003, Acc. Chem. Res. 36, 127, p. 130, the indoxyl of the brevianamides by a pinacol-type rearrangement of a hydroxyindolenine";
+const ARYLGLYCINES: &str = "Dewick 2009, ch. 7, p. 447, the two arylglycines of vancomycin, and p. 452, phenylglycine; Challis 2008, Microbiology 154, 1555, p. 1563, 3,5-dihydroxyphenylglycine from four malonyl-CoA";
 const ELLAGIC_ACID: &str =
     "Dewick 2009, ch. 4, p. 138, fig. 4.3, ellagic acid from hexahydroxydiphenic acid";
 const XANTHONES: &str = "Dewick 2009, ch. 4, the shikimate pathway; Le Pogam and Boustie 2016, Molecules 21, 294, xanthones of plants, fungi and lichens; Dewick 2009, ch. 3, p. 123, sterigmatocystin";
@@ -589,6 +590,22 @@ pub(crate) const RULES: &[Rule] = &[
         "[#7;R1:1]1~[#6;R1:1]~[#7;R1:1]~[#6;R1:1]~[#6;R1:1]~1[#6;!a:1]~[#6;!a:1]",
         &[(1, Histidine)],
         "NCCc1c[nH]cn1",
+    ),
+    template(
+        "dihydroxyphenylglycine",
+        "3,5-Dihydroxyphenylglycine, an amino acid whose eight carbons are four acetate units joined by a polyketide synthase, as in vancomycin. The alpha carbon keeps its hydrogen and is not part of a ring fused to the aromatic ring.",
+        ARYLGLYCINES,
+        "[c:2]1([CX4;H1;!$([CX4]1[#7]**cc1);!$([CX4]1[#7]*cc1):1]([#7])[CX3:1](=[OX1])[#7,#8])[c:2][c:3]([#8])[c:3][c:4]([#8])[c:4]1",
+        &[(1, C2), (2, C2), (3, C2), (4, C2)],
+        "NC(C(=O)O)c1cc(O)cc(O)c1",
+    ),
+    template(
+        "arylglycine",
+        "Phenylglycine or 4-hydroxyphenylglycine with nitrogen and carboxyl carbon kept, phenylalanine or tyrosine shortened by one carbon. The alpha carbon keeps its hydrogen, carries an acid, ester or amide carbon, and is not part of a ring fused to the aromatic ring.",
+        ARYLGLYCINES,
+        "[c:1]1[c:1][c:1][c:1][c:1][c:1]1[CX4;H1;!$([CX4]1[#7]**cc1);!$([CX4]1[#7]*cc1):1]([#7:1])[CX3:1](=[OX1])[#7,#8]",
+        &[(1, C6C2)],
+        "NC(C(=O)O)c1ccc(O)cc1",
     ),
     template(
         "phenylalanine",
