@@ -307,6 +307,7 @@ const CYCLOPROPANE_FATTY_ACIDS: &str =
     "Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids";
 const COLCHICINE: &str =
     "Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from the phenethylisoquinoline autumnaline";
+const TRYPTOPHAN_UNIT: &str = "Dewick 2009, ch. 6, alkaloids derived from tryptophan; Williams and Cox 2003, Acc. Chem. Res. 36, 127, p. 137, reduction of the tryptophan carbonyl of the paraherquamides";
 const ELLAGIC_ACID: &str =
     "Dewick 2009, ch. 4, p. 138, fig. 4.3, ellagic acid from hexahydroxydiphenic acid";
 const XANTHONES: &str = "Dewick 2009, ch. 4, the shikimate pathway; Le Pogam and Boustie 2016, Molecules 21, 294, xanthones of plants, fungi and lichens; Dewick 2009, ch. 3, p. 123, sterigmatocystin";
@@ -526,9 +527,9 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "tryptophan",
-        "The indole ring with all three side-chain carbons, where tryptophan keeps its carboxyl carbon.",
-        TRYPTOPHAN,
-        "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1~[#6:1](~[#6:1]~[#6:1](~[#7:1])~[#6:1]~[#8])~[#6:1]~[#7:1]~2",
+        "The indole ring with all three side-chain carbons, where tryptophan keeps its carboxyl carbon. The carboxyl carbon carries oxygen or, once its amide is reduced, is a methylene on nitrogen, as in the paraherquamides.",
+        TRYPTOPHAN_UNIT,
+        "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1~[#6:1](~[#6:1]~[#6:1](~[#7:1])~[#6;$([#6]~[#8]),$([CH2][#7]):1])~[#6:1]~[#7:1]~2",
         &[(1, IndoleC2N)],
         "NC(Cc1c[nH]c2ccccc12)C(=O)O",
     ),
