@@ -448,6 +448,15 @@ pub(crate) const CLASS_RULES: &[ClassRule] = &[
         Class::LycopodiumAlkaloids,
         &[Rule("pelletierine-decahydroquinoline")],
     ),
+    rule(
+        Class::LycopodiumAlkaloids,
+        &[Rule("seco-serratinine-skeleton")],
+    ),
+    rule(Class::LycopodiumAlkaloids, &[Rule("cernuane")]),
+    rule(
+        Class::LycopodiumAlkaloids,
+        &[Rule("pelletierine-quinolizidine")],
+    ),
     rule(Class::QuinolizidineAlkaloids, &[Rule("quinolizidine")]),
     rule(
         Class::QuinolizidineAlkaloids,
