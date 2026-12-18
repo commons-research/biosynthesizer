@@ -1,12 +1,12 @@
 //! Browsable circular view of the atlas taxonomy.
 
-use core::{cell::RefCell, cmp::Reverse, ops::Range};
+use core::{cell::RefCell, cmp::Reverse};
 use std::{
     collections::{BinaryHeap, HashMap, HashSet},
     rc::Rc,
 };
 
-use biosynthesizer_atlas::{Atlas, Index, PATHWAY_COUNT, TaxonSummary};
+use biosynthesizer_atlas::{Atlas, Filter, Index, PATHWAY_COUNT, TaxonSummary};
 use dioxus::prelude::*;
 
 use crate::{
@@ -37,13 +37,14 @@ const COLLAPSED_RADIUS: f64 = 3.0;
 
 #[derive(Default)]
 struct CountCache {
-    filter: Option<Range<usize>>,
+    filter: Option<Filter>,
     children: HashMap<usize, Vec<TaxonSummary>>,
     roots: HashMap<usize, TaxonSummary>,
 }
 
 impl CountCache {
-    fn set_filter(&mut self, filter: Option<Range<usize>>) {
+    /// Sets the filter and discards counts for a different selection.
+    fn set_filter(&mut self, filter: Option<Filter>) {
         if self.filter != filter {
             self.filter = filter;
             self.children.clear();
@@ -660,7 +661,9 @@ mod tests {
 
     use dioxus::prelude::dioxus_core::TemplateNode;
 
-    use super::{CountCache, Disclosure, NodeKind, initial_expansions, svg_title, visible_nodes};
+    use super::{
+        CountCache, Disclosure, Filter, NodeKind, initial_expansions, svg_title, visible_nodes,
+    };
 
     #[test]
     fn tooltips_are_svg_titles() {
@@ -733,7 +736,7 @@ mod tests {
             initial_expansions(&atlas, &mut cache, 0, 3),
             HashSet::from([0, 1])
         );
-        cache.set_filter(Some(4..6));
+        cache.set_filter(Some(Filter::origin(4..6)));
         assert_eq!(
             initial_expansions(&atlas, &mut cache, 0, 3),
             HashSet::from([0, 2])

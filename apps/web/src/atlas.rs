@@ -1,12 +1,13 @@
 //! The page that explores a structure-organism atlas by biosynthetic origin and by taxonomy.
 
-use core::ops::Range;
 use std::{
     collections::{HashMap, HashSet},
     rc::Rc,
 };
 
-use biosynthesizer_atlas::{Atlas, AtlasError, Detail, Index, TaxonSummary, wikidata_shard};
+use biosynthesizer_atlas::{
+    Atlas, AtlasError, Detail, Filter, Index, TaxonSummary, wikidata_shard,
+};
 use dioxus::prelude::*;
 use gloo_net::http::Request;
 
@@ -123,8 +124,9 @@ impl View {
         self.page.set(0);
     }
 
-    pub(crate) fn origin_filter(self, index: &Index) -> Option<Range<usize>> {
-        (self.origin)().map(|origin| index.origins[origin].structures.clone())
+    /// Returns the filter for the selected biosynthetic node.
+    pub(crate) fn origin_filter(self, index: &Index) -> Option<Filter> {
+        (self.origin)().map(|origin| Filter::origin(index.origins[origin].structures.clone()))
     }
 }
 

@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, fs, path::PathBuf};
 
 use biosynthesizer_atlas::{
-    Atlas, AtlasError, AtlasSpace, Index,
+    Atlas, AtlasError, AtlasSpace, Filter, Index,
     build::{BuildError, Built, Placement, Provenance, Record, build, read_space, write},
     wikidata_shard,
 };
@@ -501,9 +501,11 @@ fn child_summaries_count_distinct_structures_largest_first() {
 #[test]
 fn a_biosynthetic_filter_drops_taxa_without_matching_structures() {
     let atlas = atlas();
-    let terpenoids = atlas.index().origins[origin(&atlas, "terpenoid")]
-        .structures
-        .clone();
+    let terpenoids = Filter::origin(
+        atlas.index().origins[origin(&atlas, "terpenoid")]
+            .structures
+            .clone(),
+    );
     let summaries = atlas.child_summaries(0, Some(&terpenoids));
     assert_eq!(summaries.len(), 1);
     assert_eq!(
@@ -566,9 +568,11 @@ fn the_organisms_of_a_structure_are_the_organisms_it_was_reported_in_in_taxonomi
 #[test]
 fn structures_are_listed_under_both_filters() {
     let atlas = atlas();
-    let flavonoids = atlas.index().origins[origin(&atlas, "C6C3 + 3 × C2")]
-        .structures
-        .clone();
+    let flavonoids = Filter::origin(
+        atlas.index().origins[origin(&atlas, "C6C3 + 3 × C2")]
+            .structures
+            .clone(),
+    );
     assert_eq!(
         atlas.structures(Some(taxon(&atlas, "Mentha")), Some(&flavonoids)),
         [1]
