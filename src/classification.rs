@@ -238,7 +238,7 @@ const PEPTIDE_BOND: Substructure = substructure(
 const AMINO_SUGAR: Substructure = substructure("amino sugar", "[CX4;R]([NX3,NX4+])[CX4;R][#8]");
 const ISOFLAVONOID: Substructure = substructure(
     "isoflavonoid skeleton",
-    "a~[#6;R]1~[#6;R]~[#8;R]~c2ccccc2~[#6;R]~1",
+    "a~[#6;R;!$(c1ccccc1)]1~[#6;R]~[#8;R]~c2ccccc2~[#6;R]~1",
 );
 const LIGNAN: Substructure = substructure(
     "lignan linkage between two side chains",
@@ -536,6 +536,7 @@ pub(crate) const CLASS_RULES: &[ClassRule] = &[
     rule(Class::FlavonoidsAndStilbenes, &[Rule("flavonoid")]),
     rule(Class::FlavonoidsAndStilbenes, &[Rule("stilbene")]),
     rule(Class::FlavonoidsAndStilbenes, &[Rule("arylbenzofuran")]),
+    rule(Class::Xanthones, &[Rule("xanthone")]),
     rule(Class::Coumarins, &[Rule("coumarin")]),
     rule(
         Class::StyrylpyronesAndDiarylheptanoids,
