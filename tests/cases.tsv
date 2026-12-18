@@ -98,3 +98,5 @@ compactin	CCC(C)C(=O)OC1CCC=C2C=CC(C)C(CCC3CC(O)CC(=O)O3)C21	acetate=23	Boettger
 3-methylorsellinic acid	Cc1cc(O)c(C)c(O)c1C(=O)O	acetate=8;one-carbon=1	Ahuja et al. 2012, J. Am. Chem. Soc. 134, 8212, fig. 2
 dihydrosterculic acid	CCCCCCCCC1CC1CCCCCCCC(=O)O	acetate=18;one-carbon=1	Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids
 sterculic acid	CCCCCCCCC1=C(CCCCCCCC(=O)O)C1	acetate=18;one-carbon=1	Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids
+sterigmatocystin	COc1cc2c(c3oc4cccc(O)c4c(=O)c13)C1C=COC1O2	acetate=17;one-carbon=1	Dewick 2009, ch. 3, p. 123, aflatoxins; Cox 2014, Nat. Prod. Rep. 31, 1405, scheme 10
+norlichexanthone	Cc1cc(O)cc2oc3cc(O)cc(O)c3c(=O)c12	acetate=14	Le Pogam and Boustie 2016, Molecules 21, 294, fig. 1
