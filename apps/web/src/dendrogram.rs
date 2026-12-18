@@ -332,7 +332,7 @@ pub(crate) fn Dendrogram() -> Element {
         let atlas = Rc::clone(&atlas);
         let cache = Rc::clone(&cache);
         move || {
-            let filter = view.origin_filter(atlas.index());
+            let filter = view.chemistry_filter(atlas.index());
             let mut cache = cache.borrow_mut();
             cache.set_filter(filter);
             initial_expansions(&atlas, &mut cache, root(), LEAF_BUDGET)
@@ -342,7 +342,7 @@ pub(crate) fn Dendrogram() -> Element {
         let atlas = Rc::clone(&atlas);
         move || {
             let defaults = defaults.read();
-            let filter = view.origin_filter(atlas.index());
+            let filter = view.chemistry_filter(atlas.index());
             let mut cache = cache.borrow_mut();
             cache.set_filter(filter);
             Drawing::new(visible_nodes(

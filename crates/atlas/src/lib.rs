@@ -241,7 +241,8 @@ impl AtlasSpace {
         })
     }
 
-    /// Coordinates of a structure, or `None` when it has no position.
+    /// Coordinates of a structure, which the `space` subcommand places inside the square that
+    /// spans -0.5 to 0.5 on both axes, or `None` when it has no position.
     #[must_use]
     pub fn position(&self, structure: usize) -> Option<[f32; 2]> {
         self.positions.get(structure).copied().flatten()
@@ -436,6 +437,19 @@ impl Atlas {
         origin.map_or(&self.top_origins, |origin| &self.origin_children[origin])
     }
 
+    /// Position in [`Index::pathways`] of the pathway that supplies most carbons of `structure`,
+    /// the first of several that supply as many, or `None` when no carbon is attributed.
+    #[must_use]
+    pub fn leading_pathway(&self, structure: usize) -> Option<usize> {
+        self.shares[structure * PATHWAY_COUNT..(structure + 1) * PATHWAY_COUNT]
+            .iter()
+            .enumerate()
+            .rev()
+            .max_by_key(|&(_, &share)| share)
+            .filter(|&(_, &share)| share > 0)
+            .map(|(pathway, _)| pathway)
+    }
+
     /// The hierarchies of the atlas.
     #[must_use]
     pub const fn index(&self) -> &Index {
@@ -545,32 +559,15 @@ impl Atlas {
         summary
     }
 
-    /// Number of distinct structures of each node of the biosynthetic hierarchy found in `taxon`,
-    /// or in the whole atlas without one.
+    /// Number of `structures`, which are in ascending order without repeats, in each node of the
+    /// biosynthetic hierarchy.
     #[must_use]
-    pub fn origin_counts(&self, taxon: Option<usize>) -> Vec<usize> {
-        let Some(taxon) = taxon else {
-            return self
-                .index
-                .origins
-                .iter()
-                .map(|origin| origin.structures.len())
-                .collect();
-        };
-        let found = self.found_in(taxon);
-        let mut found_before = Vec::with_capacity(found.len() + 1);
-        found_before.push(0_usize);
-        let mut running = 0;
-        for &is_found in &found {
-            running += usize::from(is_found);
-            found_before.push(running);
-        }
+    pub fn origin_counts(&self, structures: &[usize]) -> Vec<usize> {
+        let before = |end: usize| structures.partition_point(|&structure| structure < end);
         self.index
             .origins
             .iter()
-            .map(|origin| {
-                found_before[origin.structures.end] - found_before[origin.structures.start]
-            })
+            .map(|origin| before(origin.structures.end) - before(origin.structures.start))
             .collect()
     }
 
@@ -689,8 +686,25 @@ mod tests {
         );
     }
 
+    #[test]
+    fn the_leading_pathway_supplies_most_carbons_and_the_first_wins_a_tie() {
+        let mut shares = vec![0; 6 * PATHWAY_COUNT];
+        shares[PATHWAY_COUNT..PATHWAY_COUNT + 3].copy_from_slice(&[5, 9, 9]);
+        shares[3 * PATHWAY_COUNT - 1] = 1;
+        let atlas = atlas_with_shares(shares);
+        assert_eq!(
+            [0, 1, 2].map(|structure| atlas.leading_pathway(structure)),
+            [None, Some(1), Some(6)]
+        );
+    }
+
     /// Builds an atlas where siblings share one structure and each has repeated pairs.
     fn atlas_with_repeated_pairs() -> Atlas {
+        atlas_with_shares((1_u8..=42).collect())
+    }
+
+    /// Builds an atlas of six structures in two sibling taxa with these share bytes.
+    fn atlas_with_shares(shares: Vec<u8>) -> Atlas {
         let index = Index {
             source: Source {
                 title: String::new(),
@@ -721,7 +735,6 @@ mod tests {
             .into_iter()
             .flat_map(u32::to_le_bytes)
             .collect();
-        let shares = (1_u8..=42).collect();
         Atlas::new(index, &pairs, shares).expect("atlas fixture fits together")
     }
 

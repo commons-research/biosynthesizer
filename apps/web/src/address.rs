@@ -2,12 +2,13 @@
 //!
 //! A fragment keeps its values escaped, as in `class=terpenoid%20indole%20alkaloids`, so that an escaped `&` or `=` inside a value stays apart from the ones that separate values.
 
-use dioxus::core::{Runtime, RuntimeGuard};
 use percent_encoding::{
     AsciiSet, NON_ALPHANUMERIC, PercentEncode, percent_decode_str, utf8_percent_encode,
 };
-use wasm_bindgen::{JsCast as _, JsValue, closure::Closure};
+use wasm_bindgen::JsValue;
 use web_sys::{ScrollIntoViewOptions, ScrollLogicalPosition, Window};
+
+use crate::listener::Listener;
 
 const ESCAPED: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'-')
@@ -70,37 +71,12 @@ pub(crate) fn set_fragment(fragment: &str) {
     let _ = history.replace_state_with_url(&JsValue::NULL, "", Some(&address));
 }
 
-/// Calls a function each time the reader changes the address fragment, until it is dropped.
+/// Calls a function each time the reader changes the address fragment, until the listener is dropped.
 ///
-/// The browser keeps the page when only the fragment changes, so an address typed or pasted over the one on show reaches the page through this listener.
-pub(crate) struct FragmentListener {
-    window: Window,
-    callback: Closure<dyn FnMut()>,
-}
-
-impl FragmentListener {
-    /// Listens on behalf of the Dioxus runtime of the calling component, or returns `None` without a browser window.
-    pub(crate) fn new(mut on_change: impl FnMut() + 'static) -> Option<Self> {
-        let window = web_sys::window()?;
-        let runtime = Runtime::current();
-        let callback = Closure::<dyn FnMut()>::new(move || {
-            let _guard = RuntimeGuard::new(runtime.clone());
-            on_change();
-        });
-        window
-            .add_event_listener_with_callback("hashchange", callback.as_ref().unchecked_ref())
-            .ok()?;
-        Some(Self { window, callback })
-    }
-}
-
-impl Drop for FragmentListener {
-    fn drop(&mut self) {
-        let _ = self.window.remove_event_listener_with_callback(
-            "hashchange",
-            self.callback.as_ref().unchecked_ref(),
-        );
-    }
+/// The browser keeps the page when only the fragment changes, so an address typed or pasted over the one on show reaches the page through this listener. Returns `None` without a browser window.
+pub(crate) fn fragment_listener(mut on_change: impl FnMut() + 'static) -> Option<Listener> {
+    let window = web_sys::window()?;
+    Listener::new(&window, "hashchange", move |_| on_change())
 }
 
 /// JavaScript that brings the elements with these `ids` into view, for a moment only the page itself can catch.

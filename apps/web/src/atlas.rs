@@ -15,6 +15,7 @@ use crate::{
     bar::{Legend, Segment, ShareBar},
     compound::page_fragment,
     dendrogram::Dendrogram,
+    space::SpaceView,
     structure::StructureThumbnail,
 };
 
@@ -25,7 +26,7 @@ const ORGANISMS_SHOWN: usize = 50;
 pub(crate) const SHARE_SCALE: usize = 255;
 
 #[derive(Debug, thiserror::Error)]
-enum LoadError {
+pub(crate) enum LoadError {
     #[error("could not fetch `{file}`, {source}")]
     Fetch {
         file: String,
@@ -38,6 +39,7 @@ enum LoadError {
     Atlas(#[from] AtlasError),
 }
 
+/// Fetches `file`, a path below the page, and refuses any answer but a success.
 async fn fetch(file: &str) -> Result<gloo_net::http::Response, LoadError> {
     let failed = |source| LoadError::Fetch {
         file: file.to_owned(),
@@ -54,27 +56,41 @@ async fn fetch(file: &str) -> Result<gloo_net::http::Response, LoadError> {
     }
 }
 
+/// Fetches the bytes of `file`, a path below the page.
+pub(crate) async fn fetch_bytes(file: &str) -> Result<Vec<u8>, LoadError> {
+    fetch(file)
+        .await?
+        .binary()
+        .await
+        .map_err(|source| LoadError::Fetch {
+            file: file.to_owned(),
+            source,
+        })
+}
+
 async fn load_atlas() -> Result<Atlas, LoadError> {
-    let failed = |file: &str| {
-        let file = file.to_owned();
-        move |source| LoadError::Fetch { file, source }
-    };
-    let index: Index = fetch("atlas/index.json")
+    let file = "atlas/index.json";
+    let index: Index = fetch(file)
         .await?
         .json()
         .await
-        .map_err(failed("atlas/index.json"))?;
-    let pairs = fetch("atlas/pairs.bin")
-        .await?
-        .binary()
-        .await
-        .map_err(failed("atlas/pairs.bin"))?;
-    let shares = fetch("atlas/shares.bin")
-        .await?
-        .binary()
-        .await
-        .map_err(failed("atlas/shares.bin"))?;
+        .map_err(|source| LoadError::Fetch {
+            file: file.to_owned(),
+            source,
+        })?;
+    let pairs = fetch_bytes("atlas/pairs.bin").await?;
+    let shares = fetch_bytes("atlas/shares.bin").await?;
     Ok(Atlas::new(index, &pairs, shares)?)
+}
+
+/// Loads one detail file, which holds the structures from `chunk` times the chunk size on.
+pub(crate) async fn load_chunk(chunk: usize) -> Result<Vec<Detail>, LoadError> {
+    let file = format!("atlas/structures/{chunk}.json");
+    fetch(&file)
+        .await?
+        .json()
+        .await
+        .map_err(|source| LoadError::Fetch { file, source })
 }
 
 /// Loads the details of `structures`, fetching each detail file once.
@@ -85,13 +101,7 @@ async fn load_details(atlas: &Atlas, structures: &[usize]) -> Result<Vec<Detail>
     for &structure in structures {
         let chunk = structure / chunk_size;
         if loaded.as_ref().is_none_or(|(current, _)| *current != chunk) {
-            let file = format!("atlas/structures/{chunk}.json");
-            let content = fetch(&file)
-                .await?
-                .json()
-                .await
-                .map_err(|source| LoadError::Fetch { file, source })?;
-            loaded = Some((chunk, content));
+            loaded = Some((chunk, load_chunk(chunk).await?));
         }
         if let Some(detail) = loaded
             .as_ref()
@@ -103,16 +113,46 @@ async fn load_details(atlas: &Atlas, structures: &[usize]) -> Result<Vec<Detail>
     Ok(details)
 }
 
+/// What narrows the atlas on the chemistry side.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Chemistry {
+    /// Position of a node in the biosynthetic hierarchy of the index.
+    Origin(usize),
+    /// The structures inside a region marked on the chemical-space view.
+    Region(Filter),
+}
+
+impl Chemistry {
+    /// Position of the node of the biosynthetic hierarchy a selection names, if it names one.
+    const fn origin(chemistry: Option<&Self>) -> Option<usize> {
+        match chemistry {
+            Some(Self::Origin(origin)) => Some(*origin),
+            _ => None,
+        }
+    }
+
+    /// The structures this selection keeps.
+    fn filter(&self, index: &Index) -> Filter {
+        match self {
+            Self::Origin(origin) => Filter::origin(index.origins[*origin].structures.clone()),
+            Self::Region(region) => region.clone(),
+        }
+    }
+}
+
 /// What the user has selected and opened.
 #[derive(Clone, Copy)]
 pub(crate) struct View {
     taxon: Signal<Option<usize>>,
-    /// Position of the selected node in the biosynthetic hierarchy of the index.
-    origin: Signal<Option<usize>>,
+    chemistry: Signal<Option<Chemistry>>,
     open_taxa: Signal<HashSet<usize>>,
     open_origins: Signal<HashSet<usize>>,
     page: Signal<usize>,
 }
+
+/// The structures of the selection in ascending order, which the gallery lists and the chemical-space view lights.
+#[derive(Clone, Copy)]
+pub(crate) struct Listed(pub(crate) Memo<Vec<usize>>);
 
 impl View {
     pub(crate) fn selected_taxon(self) -> Option<usize> {
@@ -124,9 +164,56 @@ impl View {
         self.page.set(0);
     }
 
-    /// Returns the filter for the selected biosynthetic node.
-    pub(crate) fn origin_filter(self, index: &Index) -> Option<Filter> {
-        (self.origin)().map(|origin| Filter::origin(index.origins[origin].structures.clone()))
+    /// Position of the selected node in the biosynthetic hierarchy, if a node is selected.
+    pub(crate) fn selected_origin(self) -> Option<usize> {
+        Chemistry::origin(self.chemistry.read().as_ref())
+    }
+
+    /// The same, read without making the caller follow the selection.
+    pub(crate) fn peek_origin(self) -> Option<usize> {
+        Chemistry::origin(self.chemistry.peek().as_ref())
+    }
+
+    /// The marked region, if one is selected.
+    fn region(self) -> Option<Filter> {
+        match &*self.chemistry.read() {
+            Some(Chemistry::Region(region)) => Some(region.clone()),
+            _ => None,
+        }
+    }
+
+    /// The structures the chemistry side of the selection keeps, all of them without a selection.
+    pub(crate) fn chemistry_filter(self, index: &Index) -> Option<Filter> {
+        self.chemistry
+            .read()
+            .as_ref()
+            .map(|chemistry| chemistry.filter(index))
+    }
+
+    /// Narrows the atlas to one node of the biosynthetic hierarchy, in place of any region.
+    fn select_origin(mut self, origin: usize) {
+        self.chemistry.set(Some(Chemistry::Origin(origin)));
+        self.page.set(0);
+    }
+
+    /// Narrows the atlas to the structures of a region, in place of any node of the biosynthetic hierarchy.
+    pub(crate) fn select_region(mut self, structures: Vec<usize>) {
+        self.chemistry
+            .set(Some(Chemistry::Region(Filter::region(structures))));
+        self.page.set(0);
+    }
+
+    /// Drops the node or the region that narrows the atlas on the chemistry side.
+    fn clear_chemistry(mut self) {
+        self.chemistry.set(None);
+        self.page.set(0);
+    }
+
+    /// Drops the region, and leaves a selected node of the biosynthetic hierarchy as it is.
+    pub(crate) fn clear_region(self) {
+        if self.region().is_some() {
+            self.clear_chemistry();
+        }
     }
 }
 
@@ -299,15 +386,30 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     let atlas = use_context_provider(|| atlas);
     let mut view = use_context_provider(|| View {
         taxon: Signal::new(None),
-        origin: Signal::new(None),
+        chemistry: Signal::new(None),
         open_taxa: Signal::new(HashSet::new()),
         open_origins: Signal::new(HashSet::new()),
         page: Signal::new(0),
     });
+    let listed = use_memo({
+        let atlas = atlas.clone();
+        move || {
+            let filter = view.chemistry_filter(atlas.index());
+            atlas.structures((view.taxon)(), filter.as_ref())
+        }
+    });
+    use_context_provider(|| Listed(listed));
     let index = atlas.index();
     let source = &index.source;
     let taxon_name = (view.taxon)().map(|taxon| index.taxa[taxon].name.clone());
-    let origin_label = (view.origin)().map(|origin| index.origins[origin].label.clone());
+    let chemistry_label = view
+        .chemistry
+        .read()
+        .as_ref()
+        .map(|chemistry| match chemistry {
+            Chemistry::Origin(origin) => format!("Origin {}", index.origins[*origin].label),
+            Chemistry::Region(region) => format!("Region of {} structures", region.len()),
+        });
     rsx! {
         section { class: "card",
             h2 { "Chemical tree of life" }
@@ -328,19 +430,15 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
                         "Taxon {name} ✕"
                     }
                 }
-                if let Some(label) = origin_label {
-                    button {
-                        class: "chip",
-                        onclick: move |_| {
-                            view.origin.set(None);
-                            view.page.set(0);
-                        },
-                        "Origin {label} ✕"
-                    }
+                if let Some(label) = chemistry_label {
+                    button { class: "chip", onclick: move |_| view.clear_chemistry(), "{label} ✕" }
                 }
             }
         }
         Dendrogram {}
+        if index.has_space {
+            SpaceView {}
+        }
         div { class: "atlas",
             section { class: "card",
                 h2 { "Biosynthetic origin" }
@@ -371,7 +469,7 @@ fn OriginChildren(parent: Option<usize>, depth: usize) -> Element {
     let mut shown = use_signal(|| ROWS_SHOWN);
     let counts = use_memo({
         let atlas = atlas.clone();
-        move || atlas.origin_counts((view.taxon)())
+        move || atlas.origin_counts(&atlas.structures((view.taxon)(), view.region().as_ref()))
     });
     let counts = counts.read();
     let index = atlas.index();
@@ -400,7 +498,7 @@ fn OriginChildren(parent: Option<usize>, depth: usize) -> Element {
         for (origin , label , count , has_children) in rows {
             div {
                 key: "{origin}",
-                class: if (view.origin)() == Some(origin) { "row selected" } else { "row" },
+                class: if view.selected_origin() == Some(origin) { "row selected" } else { "row" },
                 style: "padding-left: {depth}rem",
                 if has_children {
                     button {
@@ -423,10 +521,7 @@ fn OriginChildren(parent: Option<usize>, depth: usize) -> Element {
                 span {
                     class: "name",
                     title: label.clone(),
-                    onclick: move |_| {
-                        view.origin.set(Some(origin));
-                        view.page.set(0);
-                    },
+                    onclick: move |_| view.select_origin(origin),
                     {label.clone()}
                 }
                 span { class: "count", "{count}" }
@@ -516,7 +611,7 @@ fn TaxonChildren(parent: usize, depth: usize) -> Element {
     let summaries = use_memo({
         let atlas = atlas.clone();
         move || {
-            let filter = view.origin_filter(atlas.index());
+            let filter = view.chemistry_filter(atlas.index());
             atlas.child_summaries(parent, filter.as_ref())
         }
     });
@@ -598,7 +693,7 @@ fn TaxonChildren(parent: usize, depth: usize) -> Element {
 }
 
 /// Address of the page of the structure `detail` records.
-fn compound_page(detail: &Detail) -> String {
+pub(crate) fn compound_page(detail: &Detail) -> String {
     format!(
         "#{}",
         page_fragment(&detail.smiles, &detail.name, &detail.wikidata)
@@ -623,13 +718,7 @@ fn segments(pathways: &str) -> Vec<Segment> {
 fn StructureList() -> Element {
     let atlas = use_context::<Rc<Atlas>>();
     let mut view = use_context::<View>();
-    let listed = use_memo({
-        let atlas = atlas.clone();
-        move || {
-            let filter = view.origin_filter(atlas.index());
-            atlas.structures((view.taxon)(), filter.as_ref())
-        }
-    });
+    let Listed(listed) = use_context();
     let details = use_resource({
         let atlas = atlas.clone();
         move || {

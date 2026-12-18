@@ -15,6 +15,15 @@
   --nucleotide: #d55e00;
   --one-carbon: #56b4e9;
   --unassigned: #9aa0a6;
+  --level-1: #88ccee;
+  --level-2: #cc6677;
+  --level-3: #ddcc77;
+  --level-4: #117733;
+  --level-5: #aa4499;
+  --level-6: #44aa99;
+  --level-7: #999933;
+  --level-8: #882255;
+  --level-9: #332288;
 }
 
 * {
@@ -739,4 +748,61 @@ code.smarts {
 
 .dendrogram-segment.one-carbon {
   fill: var(--one-carbon);
+}
+
+.space-frame {
+  position: relative;
+  height: 36rem;
+  margin-top: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.space-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.space-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.space-rectangle {
+  position: absolute;
+  border: 1px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
+
+.space-tooltip {
+  position: absolute;
+  transform: translate(0.6rem, -120%);
+  max-width: 22rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.space-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  pointer-events: none;
+}
+
+.space button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
