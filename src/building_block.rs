@@ -8,7 +8,7 @@ use crate::{Error, Pathway};
 /// and an amino acid residue keeps its carboxyl carbon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum BuildingBlock {
-    /// Methyl or methylenedioxy carbon from S-adenosylmethionine.
+    /// One-carbon unit, a methyl or methylenedioxy carbon from S-adenosylmethionine or a methylene bridge of formaldehyde.
     C1,
     /// Acetate unit, through malonyl-CoA or methylmalonyl-CoA.
     C2,
@@ -94,7 +94,9 @@ impl BuildingBlock {
     #[must_use]
     pub const fn description(self) -> &'static str {
         match self {
-            Self::C1 => "Methyl or methylenedioxy carbon from S-adenosylmethionine.",
+            Self::C1 => {
+                "One-carbon unit, a methyl or methylenedioxy carbon from S-adenosylmethionine or a methylene bridge of formaldehyde."
+            }
             Self::C2 => "Acetate unit, through malonyl-CoA or methylmalonyl-CoA.",
             Self::C5 => "Isoprene unit.",
             Self::Secologanin => {

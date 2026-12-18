@@ -648,3 +648,53 @@ fn an_amino_ketone_beside_an_aromatic_ring_is_not_an_arylglycine() {
             .all(|unit| unit.rule() != "arylglycine")
     );
 }
+
+#[test]
+fn a_methylene_between_two_oxygens_outside_an_aromatic_ring_is_a_one_carbon_unit() {
+    let acetal = Attributor::new()
+        .attribute("CCN1CC2(C)CCC(O)C34C5CC6C(OC)CC7(OCOC7(C(O)C23)C14)C5C6O")
+        .expect("the diterpenoid alkaloid parses");
+    assert_eq!(acetal.carbons(Pathway::OneCarbon), 2);
+    assert_eq!(acetal.unassigned_carbons().len(), 0);
+}
+
+#[test]
+fn a_methylene_between_a_nitrogen_and_an_oxygen_is_a_one_carbon_unit() {
+    let oxazine = Attributor::new()
+        .attribute("CNC(C)C1CCC2(C)C3CCC4C(=CC3=CCC12C)CCC1NCOCC14C")
+        .expect("the steroidal alkaloid parses");
+    assert_eq!(oxazine.carbons(Pathway::OneCarbon), 2);
+}
+
+#[test]
+fn a_methylene_between_a_sulfur_and_a_nitrogen_is_a_one_carbon_unit() {
+    let thioproline = Attributor::new()
+        .attribute("OC(=O)C1CSCN1")
+        .expect("thiazolidine-4-carboxylic acid parses");
+    assert_eq!(thioproline.carbons(Pathway::OneCarbon), 1);
+}
+
+#[test]
+fn a_benzylic_methylene_on_a_nitrogen_is_no_one_carbon_bridge() {
+    let haemanthamine = Attributor::new()
+        .attribute("COC1C=CC23c4cc5c(cc4CN(CC2O)C3C1)OCO5")
+        .expect("haemanthamine parses");
+    assert_eq!(haemanthamine.carbons(Pathway::OneCarbon), 2);
+}
+
+#[test]
+fn the_methylene_of_diindolylmethane_is_no_one_carbon_bridge() {
+    let diindolylmethane = Attributor::new()
+        .attribute("c1ccc2c(Cc3c[nH]c4ccccc34)c[nH]c2c1")
+        .expect("3,3'-diindolylmethane parses");
+    assert_eq!(diindolylmethane.carbons(Pathway::OneCarbon), 0);
+}
+
+#[test]
+fn a_urea_carbon_between_two_alkaloid_units_stays_unassigned() {
+    let geleganidine_c = Attributor::new()
+        .attribute("CC=C1CN(C(=O)N2CC(=CC)C3CC4OCC3C2CC42C(=O)N(OC)c3cc(OC)ccc32)C2CC3(C(=O)N(OC)c4ccccc43)C3CC1C2CO3")
+        .expect("geleganidine C parses");
+    assert_eq!(geleganidine_c.carbons(Pathway::OneCarbon), 3);
+    assert_eq!(geleganidine_c.unassigned_carbons().len(), 1);
+}

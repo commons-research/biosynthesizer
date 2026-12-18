@@ -95,6 +95,8 @@ sources! {
         "Gregory L. Challis, Mining microbial genomes for new natural products and biosynthetic pathways, Microbiology 154, 1555-1569, 2008";
     Cox2014: "Cox 2014", "Nat. Prod. Rep. 31, 1405", "10.1039/c4np00059e",
         "Russell J. Cox, Oxidative rearrangements during fungal biosynthesis, Natural Product Reports 31, 1405-1424, 2014";
+    LePogamBeniddir2024: "Le Pogam and Beniddir 2024", "Nat. Prod. Rep. 41, 1723", "10.1039/d4np00011k",
+        "Pierre Le Pogam and Mehdi A. Beniddir, Structural diversity and chemical logic underlying the assembly of monoterpene indole alkaloids oligomers, Natural Product Reports 41, 1723-1765, 2024";
 }
 
 impl Source {
