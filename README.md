@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/commons-research/biosynthesizer/blob/main/LICENSE)
 [![Web page](https://img.shields.io/badge/web-page-0b6e4f.svg)](https://commons-research.github.io/biosynthesizer/)
 
-Attributes the carbon atoms of a natural product to the biosynthetic building blocks of Dewick's *Medicinal Natural Products* (3rd edition, 2009), reports the pathways that supply them, and names the class Dewick files the compound under.
+Attributes the carbon atoms of a natural product to biosynthetic building blocks, reports the pathways that supply them, and names the class of the compound. The building blocks, most rules and most classes follow Dewick's *Medicinal Natural Products* (3rd edition, 2009, [doi:10.1002/9780470742761](https://doi.org/10.1002/9780470742761)), and the others follow the papers they cite.
 
 The page at <https://commons-research.github.io/biosynthesizer/> attributes structures in the browser and explores LOTUS by biosynthetic origin and by taxon.
 
@@ -22,7 +22,26 @@ assert_eq!(naringenin.class(), Some(Class::FlavonoidsAndStilbenes));
 # Ok::<(), biosynthesizer::Error>(())
 ```
 
-More than one pathway marks a hybrid origin. Each unit names the rule that located it and the chapter of Dewick behind that rule.
+More than one pathway marks a hybrid origin. Each unit names the rule that located it and the reference behind that rule, a chapter of Dewick or a paper, and `Citation::url` gives the DOI address of each. `Source::ALL` lists every cited work.
+
+```rust
+use biosynthesizer::Attributor;
+
+let attributor = Attributor::new();
+let equisetin = attributor.attribute("CC=CC1C=CC2CC(C)CCC2C1(C)C(=O)C1=C(O)C(CO)N(C)C1=O")?;
+let chain = equisetin
+    .units()
+    .iter()
+    .find(|unit| unit.rule() == "hybrid-polyketide-chain")
+    .expect("equisetin holds a hybrid polyketide chain");
+
+assert_eq!(
+    chain.reference().to_string(),
+    "Fisch 2013, RSC Adv. 3, 18228, polyketide chains of iterative hybrid PKS-NRPS"
+);
+assert_eq!(chain.reference().citations()[0].url(), "https://doi.org/10.1039/c3ra42661k");
+# Ok::<(), biosynthesizer::Error>(())
+```
 
 A structure is read as its canonical tautomer from [tautome-rs](https://github.com/commons-research/tautome-rs), with hydrogens moving between N, O and S only, so a peptide written with imidic acids gets the answer of its amide form while sugars, enols and stereocentres stay as written. Atom ids of the units index `Attribution::molecule`, the structure that was read.
 
@@ -30,7 +49,7 @@ A class follows the chapters and sections of the book, as in `alkaloids > alkalo
 
 `Attribution::core` is the core skeleton, the largest set of carbons held together by carbon to carbon bonds and amide bonds once sugar units and one-carbon units on a heteroatom are set aside, with the number of units of each block in it. `Attribution::partners` lists the other skeletons of the molecule, which hang on the core through esters, ethers or sugars, so the acetyl group of an acetylated sterol is a partner and the residues of a peptide form one core.
 
-The `cli` feature builds a command line that attributes one structure or every row of a table.
+The `cli` feature builds a command line that attributes one structure or every row of a table. It prints the reference and its addresses beside the class and each unit, and adds the addresses behind each row to a table.
 
 ```sh
 cargo run --release --features cli -- attribute 'CN1CCC[C@H]1c1cccnc1'
@@ -60,7 +79,7 @@ Pass `--space space` to `build` to include the positions and branches in the atl
 
 The public page is built from one such table, pinned by its SHA-256 in `.github/workflows/pages.yml` and kept as a release asset of this repository. A table with the columns of a LOTUS frozen metadata file from Zenodo is read as well.
 
-The third tab of the page shows the building blocks and the rules in the order they run, each rule with what it recognises, the atoms it takes on an example and its source. It also shows the class table, each row with what a structure must meet and each class with the compounds Dewick names in it. `biosynthesizer::rules()` and `biosynthesizer::class_rules()` give the same tables to a program. To propose a change, use "Propose a change" on a rule or open a [rule proposal](https://github.com/commons-research/biosynthesizer/issues/new?template=rule-proposal.yml) with a structure, the carbons it should report per pathway and a source. Dewick (2009) is the default reference, and a proposal may depart from it when primary literature supports it.
+The third tab of the page shows the building blocks and the rules in the order they run, each rule with what it recognises, the atoms it takes on an example and a link to its source. It also shows the class table, each row with what a structure must meet and each class with the compounds Dewick names in it, and it lists every cited work. `biosynthesizer::rules()` and `biosynthesizer::class_rules()` give the same tables to a program. To propose a change, use "Propose a change" on a rule or open a [rule proposal](https://github.com/commons-research/biosynthesizer/issues/new?template=rule-proposal.yml) with a structure, the carbons it should report per pathway and a source. Dewick (2009) is the default reference, and a proposal may depart from it when primary literature supports it.
 
 `tests/cases.tsv` holds structures with carbon counts from the literature. `tests/classes.tsv` holds compounds that Dewick names inside a section, with the structure PubChem gives for the name, and the section is the expected class. Its rows marked `miss` are known disagreements.
 

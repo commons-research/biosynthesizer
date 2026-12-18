@@ -2,7 +2,7 @@ use core::{fmt, str::FromStr};
 
 use crate::Error;
 
-/// Biosynthetic pathway that supplies a building block, after Dewick (2009), chapters 2 to 8.
+/// Biosynthetic pathway that supplies a building block, after the chapters 2 to 8 of Dewick (2009).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Pathway {
     /// Acetate pathway of fatty acids and polyketides (chapter 3).

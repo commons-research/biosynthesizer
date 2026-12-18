@@ -14,6 +14,7 @@ use crate::{
     bar::{Legend, pathway_class},
     classify::PathwayBar,
     proposal::proposal_address,
+    reference::ReferenceLinks,
     structure::StructureDrawing,
 };
 
@@ -219,7 +220,9 @@ pub(crate) fn Detail(compound: Compound, standalone: bool) -> Element {
                                     {unit.rule()}
                                 }
                             }
-                            td { "{unit.reference()}" }
+                            td {
+                                ReferenceLinks { reference: unit.reference() }
+                            }
                             td { class: "atoms",
                                 {unit.atoms().iter().map(ToString::to_string).collect::<Vec<_>>().join(" ")}
                             }

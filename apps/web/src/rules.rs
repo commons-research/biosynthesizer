@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use biosynthesizer::{Attributor, BuildingBlock, Rule, Unit, rules};
+use biosynthesizer::{Attributor, BuildingBlock, Rule, Source, Unit, rules};
 use dioxus::prelude::*;
 
 use crate::{
@@ -10,10 +10,11 @@ use crate::{
     address::scroll_to,
     bar::pathway_class,
     proposal::proposal_address,
+    reference::{CitationText, ReferenceLinks},
     structure::{BlockDrawing, RuleDrawing},
 };
 
-const CASES: &str = include_str!("../../../tests/cases.tsv");
+pub(crate) const CASES: &str = include_str!("../../../tests/cases.tsv");
 const SHOWN_CASES: usize = 6;
 const LIST: &str = "rule-list";
 const DETAIL: &str = "rule-detail";
@@ -22,10 +23,11 @@ const SELECTED: &str = "rule-selected";
 /// Elements to bring into view when a rule is selected, the row of the rule and then its card.
 pub(crate) const REVEALED: [&str; 2] = [SELECTED, DETAIL];
 
-/// A structure of the reference table and the rules that locate a unit on it.
+/// A structure of the reference table, the work its carbon counts come from and the rules that locate a unit on it.
 struct Case {
     name: &'static str,
     smiles: &'static str,
+    reference: &'static str,
     rules: Vec<&'static str>,
 }
 
@@ -34,7 +36,9 @@ fn cases(attributor: &Attributor) -> Vec<Case> {
     let mut cases: Vec<Case> = Vec::new();
     for line in CASES.lines().skip(1) {
         let mut fields = line.split('\t');
-        let (Some(name), Some(smiles)) = (fields.next(), fields.next()) else {
+        let (Some(name), Some(smiles), Some(reference)) =
+            (fields.next(), fields.next(), fields.nth(1))
+        else {
             continue;
         };
         if cases.iter().any(|case| case.name == name) {
@@ -49,6 +53,7 @@ fn cases(attributor: &Attributor) -> Vec<Case> {
         cases.push(Case {
             name,
             smiles,
+            reference,
             rules,
         });
     }
@@ -109,7 +114,14 @@ pub(crate) fn Catalogue() -> Element {
             h2 { "Building blocks" }
             p { class: "hint",
                 "Every carbon of a structure is assigned to one of these {BuildingBlock::ALL.len()} units. "
-                "Eight are the building blocks of figure 2.2 of Dewick (2009), C6C2 and C6C1 are its shortened phenylpropyl units, "
+                "Eight are the building blocks of "
+                a {
+                    href: Source::Dewick2009.url(Some(2)),
+                    target: "_blank",
+                    rel: "noopener",
+                    "figure 2.2 of Dewick (2009)"
+                }
+                ", C6C2 and C6C1 are its shortened phenylpropyl units, "
                 "and the others are units that chapters 5 to 8 of the book name. "
                 "A unit found in a structure may be shorter, longer or rearranged."
             }
@@ -248,7 +260,9 @@ fn rule_card(position: usize, rule: &'static Rule, cases: &[Case]) -> Element {
                 }
             }
             h3 { "Source" }
-            p { {rule.reference()} }
+            p {
+                ReferenceLinks { reference: rule.reference() }
+            }
             p {
                 a {
                     class: "button",
@@ -275,6 +289,9 @@ fn rule_card(position: usize, rule: &'static Rule, cases: &[Case]) -> Element {
                         article { key: "{case.name}", class: "gallery-card",
                             RuleDrawing { smiles: case.smiles, rule: rule.name(), thumbnail: true }
                             span { class: "gallery-name", {case.name} }
+                            span { class: "hint",
+                                CitationText { text: case.reference }
+                            }
                         }
                     }
                 }

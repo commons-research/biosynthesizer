@@ -7,6 +7,7 @@ mod classification;
 mod error;
 mod packing;
 mod pathway;
+mod reference;
 mod rules;
 
 pub use attribution::{Attribution, Attributor, PathwayShare, Skeleton, Unit};
@@ -15,4 +16,5 @@ pub use class::Class;
 pub use classification::{ClassRule, Requirement, class_rules};
 pub use error::Error;
 pub use pathway::Pathway;
+pub use reference::{Citation, Reference, Source};
 pub use rules::{Rule, rules};
