@@ -290,6 +290,10 @@ const LYCOPODIUM: &str = "Nett et al. 2023, Nature 624, 182, Lycopodium alkaloid
 const LYCOFLEXINE: &str =
     "Ayer et al. 1973, Tetrahedron Lett. 14, 5045, lycoflexine from fawcettimine and formaldehyde";
 const PELLETIERINE_UNITS: &str = "Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1, Lycopodium alkaloids as pelletierine-type units";
+const CERNUINE: &str =
+    "Ho et al. 1971, Can. J. Chem. 49, 3352, cernuine from two lysine-derived units";
+const SERRATEZOMINE: &str =
+    "Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1, serratezomine A from serratinine";
 const HYBRID_SYNTHETASES: &str =
     "Boettger and Hertweck 2013, ChemBioChem 14, 28, tetramic acids of fungal PKS-NRPS hybrids";
 const HYBRID_PYRIDONES: &str =
@@ -699,12 +703,36 @@ pub(crate) const RULES: &[Rule] = &[
         "CC1CC(C2CCCNC2C1)CC3CCCCN3",
     ),
     template(
+        "seco-serratinine-skeleton",
+        "The skeleton of serratezomine A, a fawcettimane in which the nitrogen is bonded to C4 and the bond from C4 to C5 is broken.",
+        SERRATEZOMINE,
+        "[#6:4]~[#6:4]1~[#6:3]~[#6:3](~[#6:3]~[#6:1])~[#6:2]2(~[#6:2]~[#6:2]~[#6:2]~[#7:2]3~[#6:1]~[#6:1]~[#6:1]~[#6:1]~3~2)~[#6:2]~[#6:4]~1",
+        &[(1, C5N), (2, C5N), (3, C2), (4, C2)],
+        "CC1CC2C3(CCCN4C3CCC4)C(C1O)CC(=O)O2",
+    ),
+    template(
+        "cernuane",
+        "The cernuane skeleton of the Lycopodium alkaloids, two lysine-derived rings joined through an aminal carbon, each carrying three carbons from malonate, as in cernuine.",
+        CERNUINE,
+        "[#6:4]~[#6:4]1~[#6:4]~[#6:2]2~[#6:2]~[#6:2]~[#6:2]~[#6:2]3~[#7:2]~2~[#6:3](~[#6:3]~1)~[#6:3]~[#6:1]4~[#7:1]~3~[#6:1]~[#6:1]~[#6:1]~[#6:1]~4",
+        &[(1, C5N), (2, C5N), (3, C2), (4, C2)],
+        "CC1CC2CCCC3N2C(C1)CC4N3C(=O)CCC4",
+    ),
+    template(
         "pelletierine-decahydroquinoline",
         "A methyldecahydroquinoline with its linking carbon, the lysine-derived ring and the two three-carbon chains that a further pelletierine-type unit brings to a Lycopodium skeleton, as in lycoperine A.",
         PELLETIERINE_UNITS,
         "[#7:1]1~[#6:1]~[#6:1]~[#6:1]~[#6:1]2~[#6:1]~1~[#6;!a:2]~[#6;!a:2](~[#6;!a:2])~[#6;!a:3]~[#6;!a:3]~2~[#6;!a:3]~[#6;R]~[#7;R]",
         &[(1, C5N), (2, C2), (3, C2)],
         "CC1CC2C(=C(C1)CC3CCCC(N3)CC4=C5CCCN(C5CC(C4)C)C(=O)C)CCCN2C(=O)C",
+    ),
+    template(
+        "pelletierine-quinolizidine",
+        "A quinolizidine whose second ring is built from two three-carbon chains on one lysine-derived ring, as in cermizine C.",
+        PELLETIERINE_UNITS,
+        "[#6;!R:3]~[#6:3]1~[#6:3]~[#6:2](~[#6;!R:2])~[#6:2]~[#6:1]2~[#6:1]~[#6:1]~[#6:1]~[#6:1]~[#7:1]~1~2",
+        &[(1, C5N), (2, C2), (3, C2)],
+        "CC1CC(N2CCCCC2C1)C",
     ),
     template(
         "quinolizidine",

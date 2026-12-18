@@ -49,6 +49,9 @@ cytisine	C1C2CNCC1C3=CC=CC(=O)N3C2	amino acid=11	Dewick 2009, ch. 6, quinolizidi
 lycopodine	CC1CC2CC(=O)C3CCCN4C3(C1)C2CCC4	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
 fawcettimine	CC1CC2CC(=O)C3C24CCCN(C4(C1)O)CCC3	amino acid=10;acetate=6	Ma and Gang 2004, Nat. Prod. Rep. 21, 752; Nett et al. 2023, Nature 624, 182
 lycoflexine	CC1CC2CC(=O)C34C2(CCCN(C3)CCC4)C(=O)C1	amino acid=10;acetate=6;one-carbon=1	Ayer et al. 1973, Tetrahedron Lett. 14, 5045
+serratezomine A	CC1CC2C3(CCCN4C3CCC4)C(C1O)CC(=O)O2	amino acid=10;acetate=6	Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1
+cernuine	CC1CC2CCCC3N2C(C1)CC4N3C(=O)CCC4	amino acid=10;acetate=6	Ho et al. 1971, Can. J. Chem. 49, 3352
+cermizine C	CC1CC(N2CCCCC2C1)C	acetate=6;amino acid=5	Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1
 phlegmarine	CC1CC(C2CCCNC2C1)CC3CCCCN3	amino acid=10;acetate=6	Nett et al. 2023, Nature 624, 182
 senepodine F	CC(=O)N1CCCC2C(CC3CCCC4CC(C)CC(C)N43)CC(C)CC21	acetate=14;amino acid=10	Hirasawa et al. 2004, Heterocycles 64, 515; Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1
 lycoperine A	CC1CC2C(=C(C1)CC3CCCC(N3)CC4=C5CCCN(C5CC(C4)C)C(=O)C)CCCN2C(=O)C	acetate=16;amino acid=15	Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1

@@ -445,6 +445,9 @@ lycopodine	C[C@@H]1C[C@H]2CC(=O)[C@H]3CCCN4[C@]3(C1)[C@@H]2CCC4	Lycopodium alkal
 fawcettimine	C[C@@H]1C[C@H]2CC(=O)[C@@H]3[C@]24CCCN([C@@]4(C1)O)CCC3	Lycopodium alkaloids	ok	Ma and Gang 2004, Nat. Prod. Rep. 21, 752	442475
 phlegmarine	C[C@@H]1C[C@H]([C@H]2CCCN[C@@H]2C1)C[C@@H]3CCCCN3	Lycopodium alkaloids	ok	Nett et al. 2023, Nature 624, 182	442494
 lycoflexine	C[C@@H]1C[C@H]2CC(=O)[C@@]34[C@@]2(CCCN(C3)CCC4)C(=O)C1	Lycopodium alkaloids	ok	Ayer et al. 1973, Tetrahedron Lett. 14, 5045	442486
+serratezomine A	C[C@H]1C[C@H]2[C@@]3(CCCN4[C@@H]3CCC4)[C@@H]([C@H]1O)CC(=O)O2	Lycopodium alkaloids	ok	Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1	10684082
+cernuine	C[C@H]1C[C@@H]2CCC[C@H]3N2[C@H](C1)C[C@H]4N3C(=O)CCC4	Lycopodium alkaloids	ok	Ho et al. 1971, Can. J. Chem. 49, 3352	442472
+cermizine C	C[C@@H]1C[C@@H](N2CCCC[C@H]2C1)C	Lycopodium alkaloids	ok	Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1	10464697
 lycoperine A	C[C@@H]1C[C@H]2C(=C(C1)C[C@H]3CCC[C@H](N3)CC4=C5CCCN([C@H]5C[C@H](C4)C)C(=O)C)CCCN2C(=O)C	Lycopodium alkaloids	ok	Poupon et al. 2011, Biomimetic Organic Synthesis, ch. 1	11648928
 swainsonine	C1C[C@H]([C@@H]2[C@@H]([C@@H](CN2C1)O)O)O	indolizidine alkaloids	ok	Dewick 2009, p. 330	51683
 castanospermine	C1CN2C[C@@H]([C@H]([C@@H]([C@H]2[C@H]1O)O)O)O	indolizidine alkaloids	ok	Dewick 2009, p. 330	54445
