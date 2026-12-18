@@ -518,16 +518,31 @@ fn a_biosynthetic_filter_drops_taxa_without_matching_structures() {
 }
 
 #[test]
-fn a_taxon_filter_recounts_every_origin() {
+fn a_taxon_or_a_region_recounts_every_origin() {
     let atlas = atlas();
     assert_eq!(
-        atlas.origin_counts(None),
+        atlas.origin_counts(&atlas.structures(None, None)),
         [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1]
     );
     assert_eq!(
-        atlas.origin_counts(Some(taxon(&atlas, "Citrus"))),
+        atlas.origin_counts(&atlas.structures(Some(taxon(&atlas, "Citrus")), None)),
         [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]
     );
+    let region = atlas.structures(None, Some(&Filter::region(vec![2, 0])));
+    let inside: Vec<usize> = atlas
+        .index()
+        .origins
+        .iter()
+        .map(|origin| {
+            region
+                .iter()
+                .filter(|structure| origin.structures.contains(structure))
+                .count()
+        })
+        .collect();
+    assert_eq!(region, [0, 2]);
+    assert_eq!(atlas.origin_counts(&region), inside);
+    assert_eq!(atlas.origin_counts(&[]), [0; 12]);
 }
 
 #[test]

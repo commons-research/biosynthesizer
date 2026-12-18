@@ -9,9 +9,11 @@ mod classify;
 mod compound;
 mod dendrogram;
 mod download;
+mod listener;
 mod proposal;
 mod radial;
 mod rules;
+mod space;
 mod structure;
 
 use std::rc::Rc;
@@ -181,7 +183,7 @@ fn App() -> Element {
     atlas::use_atlas_loader();
     let navigation = use_context_provider(Navigation::from_address);
     use_hook(|| {
-        Rc::new(address::FragmentListener::new(move || {
+        Rc::new(address::fragment_listener(move || {
             navigation.follow_address();
         }))
     });
