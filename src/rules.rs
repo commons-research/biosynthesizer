@@ -308,6 +308,7 @@ const CYCLOPROPANE_FATTY_ACIDS: &str =
 const COLCHICINE: &str =
     "Dewick 2009, ch. 6, p. 360, fig. 6.68, colchicine from the phenethylisoquinoline autumnaline";
 const TRYPTOPHAN_UNIT: &str = "Dewick 2009, ch. 6, alkaloids derived from tryptophan; Williams and Cox 2003, Acc. Chem. Res. 36, 127, p. 137, reduction of the tryptophan carbonyl of the paraherquamides";
+const PSEUDOINDOXYL: &str = "Williams and Cox 2003, Acc. Chem. Res. 36, 127, p. 130, the indoxyl of the brevianamides by a pinacol-type rearrangement of a hydroxyindolenine";
 const ELLAGIC_ACID: &str =
     "Dewick 2009, ch. 4, p. 138, fig. 4.3, ellagic acid from hexahydroxydiphenic acid";
 const XANTHONES: &str = "Dewick 2009, ch. 4, the shikimate pathway; Le Pogam and Boustie 2016, Molecules 21, 294, xanthones of plants, fungi and lichens; Dewick 2009, ch. 3, p. 123, sterigmatocystin";
@@ -540,6 +541,22 @@ pub(crate) const RULES: &[Rule] = &[
         "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1~[#6:1](~[#6:1]~[#6:1]~[#7:1])~[#6:1]~[#7:1]~2",
         &[(1, IndoleC2N)],
         "NCCc1c[nH]c2ccc(O)cc12",
+    ),
+    template(
+        "pseudoindoxyl-tryptophan",
+        "A spiro-indoxyl with all three side-chain carbons of tryptophan, where the side chain has moved from C-3 to C-2 of the indole, as in brevianamide A.",
+        PSEUDOINDOXYL,
+        "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1[#6:1](~[OX1])[#6;X4:1]([#6;!a:1][#6;!a:1]([#7:1])[#6;$([#6]~[#8]),$([CH2][#7]):1])[#7:1]2",
+        &[(1, IndoleC2N)],
+        "CC1(C)C2CC34CCCN3C(=O)C2(CC12Nc1ccccc1C2=O)NC4=O",
+    ),
+    template(
+        "pseudoindoxyl-c2n",
+        "A spiro-indoxyl with two side-chain carbons and the nitrogen they carry, where the side chain has moved from C-3 to C-2 of the indole, as in mitragynine pseudoindoxyl.",
+        PSEUDOINDOXYL,
+        "[c:1]1[c:1][c:1][c:1][c:1]2[c:1]1[#6:1](~[OX1])[#6;X4:1]([#6;!a:1][#6;!a:1][#7:1])[#7:1]2",
+        &[(1, IndoleC2N)],
+        "CCC1CN2CCC3(Nc4cccc(OC)c4C3=O)C2CC1C(=COC)C(=O)OC",
     ),
     template(
         "indole-nucleus",
