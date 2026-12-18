@@ -570,3 +570,13 @@ fn a_benzochromene_with_a_biaryl_bond_is_no_isoflavonoid() {
         .expect("cannabinol parses");
     assert_ne!(cannabinol.class(), Some(Class::Isoflavonoids));
 }
+
+#[test]
+fn a_methyl_ether_of_ellagic_acid_is_two_gallic_acid_units_and_a_benzoic_acid() {
+    let dimethylellagic_acid = Attributor::new()
+        .attribute("COc1c(O)cc2c(=O)oc3c(OC)c(O)cc4c(=O)oc1c2c34")
+        .expect("3,3'-di-O-methylellagic acid parses");
+    assert_eq!(dimethylellagic_acid.carbons(Pathway::Shikimate), 14);
+    assert_eq!(dimethylellagic_acid.carbons(Pathway::OneCarbon), 2);
+    assert_eq!(dimethylellagic_acid.class(), Some(Class::BenzoicAcids));
+}

@@ -305,6 +305,8 @@ const HYBRID_CHAIN: &str =
 const AROMATIC_C_METHYL: &str = "Ahuja et al. 2012, J. Am. Chem. Soc. 134, 8212, fig. 2, 3-methylorsellinic acid; Dewick 2009, ch. 4, p. 183, anthraquinones of the o-succinylbenzoate route; Dewick 2009, ch. 3, p. 88, ansamycins";
 const CYCLOPROPANE_FATTY_ACIDS: &str =
     "Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids";
+const ELLAGIC_ACID: &str =
+    "Dewick 2009, ch. 4, p. 138, fig. 4.3, ellagic acid from hexahydroxydiphenic acid";
 const XANTHONES: &str = "Dewick 2009, ch. 4, the shikimate pathway; Le Pogam and Boustie 2016, Molecules 21, 294, xanthones of plants, fungi and lichens; Dewick 2009, ch. 3, p. 123, sterigmatocystin";
 
 const TERPENOID_SIGNS: &[Substructure] = &[
@@ -956,6 +958,14 @@ pub(crate) const RULES: &[Rule] = &[
         "[c:1]1[c:1][c:1][c:1][c:1][c:1]1~[#6;!a:1]~[#6;!a:1]~[c:1]1[c:2][c:2]([#8])[c:3][c:3]([#8])[c:4]1",
         &[(1, C6C3), (2, C2), (3, C2), (4, C2)],
         "Oc1ccc(C=Cc2cc(O)cc(O)c2)cc1",
+    ),
+    template(
+        "ellagic-acid",
+        "The two gallic acid units of ellagic acid, joined ring to ring and closed as two lactones.",
+        ELLAGIC_ACID,
+        "[#6:1]1(~[OX1,OX2H1])~[#8]~[c:2]2[c:2][c:2][c:2][c:2]3[#6:2](~[OX1,OX2H1])~[#8]~[c:1]4[c:1][c:1][c:1][c:1]1[c:1]4[c:2]23",
+        &[(1, C6C1), (2, C6C1)],
+        "O=c1oc2c(O)c(O)cc3c(=O)oc4c(O)c(O)cc1c4c23",
     ),
     template(
         "coumarin",
