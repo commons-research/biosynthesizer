@@ -369,6 +369,13 @@ const COLCHICINE: Reference = Reference(&[Citation::dewick(
     6,
     "p. 360, fig. 6.68, colchicine from the phenethylisoquinoline autumnaline",
 )]);
+const SECOLOGANIN_SKELETONS: Reference = Reference(&[
+    Citation::dewick(6, "terpenoid indole alkaloids"),
+    Citation::paper(
+        Source::LePogamBeniddir2024,
+        "supplementary listing, monomer skeletons and bridging sites of the oligomers",
+    ),
+]);
 const TRYPTOPHAN_UNIT: Reference = Reference(&[
     Citation::dewick(6, "alkaloids derived from tryptophan"),
     Citation::paper(
@@ -1026,6 +1033,54 @@ pub(crate) const RULES: &[Rule] = &[
         description: "The terpenoid part of a terpenoid indole alkaloid, eight to ten carbons that remain of secologanin, in their Corynanthe, Aspidosperma or Iboga arrangement.",
         example: "COC(=O)C1=COC(C)C2CN3CCc4c([nH]c5ccccc45)C3CC12",
         reference: TRYPTOPHAN,
+        kind: RuleKind::Fragment {
+            anchors: &[IndoleC2N],
+            located_by: &[],
+            block: Secologanin,
+            minimum_carbons: 8,
+            maximum_carbons: 10,
+            minimum_bonds: 2,
+            anchor_bonds: AnchorBonds::Any,
+            links: FragmentLinks::Carbon,
+        },
+    },
+    template(
+        "aspidospermane-secologanin-ester",
+        "The ten terpenoid carbons of an aspidospermane unit that keeps its C-22 and is bonded to a second alkaloid unit through them, found through the rings they close on N-4, C-2 and C-7 of their own tryptamine unit, as in voafrine A.",
+        SECOLOGANIN_SKELETONS,
+        "[#7]1~[#6]2~[#6:1](~[#6;!$([#6](~[#6])~[#6]):1])~[#6:1]~[#6:1]3(~[#6:1]~[#6:1])~[#6:1]~[#6:1]~[#6:1]~[#7]4~[#6]~[#6]~[#6]2(~[#6:1]34)~c5ccccc15",
+        &[(1, Secologanin)],
+        "CCC12C=C(C3C=CC4(CC)CC(C(=O)OC)=C5Nc6ccccc6C56CCN3C46)CN3CCC4(C(=C(C(=O)OC)C1)Nc1ccccc14)C32",
+    ),
+    template(
+        "aspidospermane-secologanin",
+        "The nine terpenoid carbons of an aspidospermane unit without C-22 that is bonded to a second alkaloid unit through them, found through the rings they close on N-4, C-2 and C-7 of their own tryptamine unit.",
+        SECOLOGANIN_SKELETONS,
+        "[#7]1~[#6]2~[#6:1]~[#6:1]~[#6:1]3(~[#6:1]~[#6:1])~[#6:1]~[#6:1]~[#6:1]~[#7]4~[#6]~[#6]~[#6]2(~[#6:1]34)~c5ccccc15",
+        &[(1, Secologanin)],
+        "CCC12CC3(CC4CC5(CC)C6OC6CN6CCC7(c8ccccc8N(C3)C47O)C65)C3=Nc4ccccc4C34CCN(CC3OC31)C42",
+    ),
+    template(
+        "akuammicine-secologanin",
+        "The nine terpenoid carbons of an akuammicine or strychnane unit that is bonded to a second alkaloid unit through them and whose C-17 is bonded to no carbon but C-16, found through the rings they close on N-4, C-2 and C-7 of their own tryptamine unit.",
+        SECOLOGANIN_SKELETONS,
+        "[#7]1~[#6]2~[#6:1](~[#6;!$([#6](~[#6])~[#6]):1])~[#6:1](~[#6:1](~[#6:1]~[#6:1])~[#6:1]~[#7]34)~[#6:1]~[#6:1]3~[#6]2(~[#6]~[#6]4)~c5ccccc15",
+        &[(1, Secologanin)],
+        "CC1OCC2C3CC4N(CCC45c4ccccc4NC25)C(C=CC2=CN4CCC56c7ccccc7NC5C(CO)C2CC46)C13",
+    ),
+    template(
+        "akuammicine-secologanin-linked",
+        "The nine terpenoid carbons of an akuammicine or strychnane unit whose C-17 is bonded to a carbon of another unit, as in longicaudatine.",
+        SECOLOGANIN_SKELETONS,
+        "[#7]1~[#6]2~[#6:1](~[#6:1])~[#6:1](~[#6:1](~[#6:1]~[#6:1])~[#6:1]~[#7]34)~[#6:1]~[#6:1]3~[#6]2(~[#6]~[#6]4)~c5ccccc15",
+        &[(1, Secologanin)],
+        "CC=C1CN2CCc3c([nH]c4ccccc34)C2CC1C1=CN2c3ccccc3C34CCN5CC6=CCOC1C(C6CC53)C24",
+    ),
+    Rule {
+        name: "secologanin-unit-of-a-fused-pair",
+        description: "The terpenoid part that stays beside its tryptamine unit once a skeleton template has set the unit bonded to it apart, eight to ten carbons that remain of secologanin.",
+        example: "CC=C1CN2CCc3c([nH]c4ccccc34)C2CC1C1=CN2c3ccccc3C34CCN5CC6=CCOC1C(C6CC53)C24",
+        reference: SECOLOGANIN_SKELETONS,
         kind: RuleKind::Fragment {
             anchors: &[IndoleC2N],
             located_by: &[],

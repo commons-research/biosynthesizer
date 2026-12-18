@@ -1,6 +1,6 @@
 //! Inputs at the boundary of what an attribution accepts.
 
-use biosynthesizer::{Attributor, Class, Error, Pathway};
+use biosynthesizer::{Attributor, BuildingBlock, Class, Error, Pathway, Unit};
 
 #[test]
 fn blank_input_is_refused_as_empty() {
@@ -697,4 +697,43 @@ fn a_urea_carbon_between_two_alkaloid_units_stays_unassigned() {
         .expect("geleganidine C parses");
     assert_eq!(geleganidine_c.carbons(Pathway::OneCarbon), 3);
     assert_eq!(geleganidine_c.unassigned_carbons().len(), 1);
+}
+
+#[test]
+fn the_terpenoid_parts_of_two_aspidospermane_units_bonded_together_are_two_units() {
+    let voafrine_a = Attributor::new()
+        .attribute("CCC12C=C(C3C=CC4(CC)CC(C(=O)OC)=C5Nc6ccccc6C56CCN3C46)CN3CCC4(C(=C(C(=O)OC)C1)Nc1ccccc14)C32")
+        .expect("voafrine A parses");
+    let secologanin: Vec<usize> = voafrine_a
+        .units()
+        .iter()
+        .filter(|unit| unit.block() == BuildingBlock::Secologanin)
+        .map(Unit::carbons)
+        .collect();
+    assert_eq!(secologanin, [10, 10]);
+}
+
+#[test]
+fn an_akuammicine_unit_keeps_its_own_c_17_when_that_carbon_bonds_the_other_unit() {
+    let calebassine = Attributor::new()
+        .attribute("CC=C1C[N+]2(C)CCC34c5ccccc5N5C6C(C(C1CC32)C54O)N1c2ccccc2C23CC[N+]4(C)CC(=CC)C(CC24)C6C13O")
+        .expect("calebassine parses");
+    let secologanin: Vec<usize> = calebassine
+        .units()
+        .iter()
+        .filter(|unit| unit.block() == BuildingBlock::Secologanin)
+        .map(Unit::carbons)
+        .collect();
+    assert_eq!(secologanin, [9, 9]);
+    assert_eq!(calebassine.carbons(Pathway::Terpenoid), 18);
+}
+
+#[test]
+fn a_single_aspidospermane_reads_as_before() {
+    let tabersonine = Attributor::new()
+        .attribute("CCC12C=CCN3CCC4(C(=C(C(=O)OC)C1)Nc1ccccc14)C32")
+        .expect("tabersonine parses");
+    assert_eq!(tabersonine.carbons(Pathway::Terpenoid), 10);
+    assert_eq!(tabersonine.carbons(Pathway::Shikimate), 10);
+    assert_eq!(tabersonine.unassigned_carbons().len(), 0);
 }
