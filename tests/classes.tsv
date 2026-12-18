@@ -810,3 +810,7 @@ nojirimycin	C([C@@H]1[C@H]([C@@H]([C@H](C(N1)O)O)O)O)O	aminosugars and aminoglyc
 garosamine	C[C@@]1(COC([C@@H]([C@H]1NC)O)O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 503	11159636
 L-streptose	C[C@@H]([C@](C=O)([C@H](C=O)O)O)O	aminosugars and aminoglycosides	miss	Dewick 2009, p. 500	5460942
 N-methyl-L-glucosamine	CN[C@H]1[C@@H]([C@H]([C@@H](O[C@H]1O)CO)O)O	aminosugars and aminoglycosides	ok	Dewick 2009, p. 500	90479215
+gentisein	O=c1c2cc(O)ccc2oc2cc(O)cc(O)c12	xanthones	ok	Le Pogam and Boustie 2016, Molecules 21, 294, fig. 3	5281635
+1,3,5-trihydroxyxanthone	O=c1c2cccc(O)c2oc2cc(O)cc(O)c12	xanthones	ok	Le Pogam and Boustie 2016, Molecules 21, 294, fig. 3	5281663
+norlichexanthone	Cc1cc(O)cc2oc3cc(O)cc(O)c3c(=O)c12	aromatic polyketides	ok	Le Pogam and Boustie 2016, Molecules 21, 294, fig. 1	5281657
+sterigmatocystin	COc1cc2c(c3oc4cccc(O)c4c(=O)c13)C1C=COC1O2	aromatic polyketides	ok	Dewick 2009, p. 123	5280389

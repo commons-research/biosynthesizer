@@ -553,3 +553,20 @@ fn a_xanthone_with_an_oxidised_chain_methyl_holds_no_shikimate_unit() {
     assert_eq!(hydroxymethyl_xanthone.carbons(Pathway::Shikimate), 0);
     assert_eq!(hydroxymethyl_xanthone.carbons(Pathway::Acetate), 14);
 }
+
+#[test]
+fn a_xanthone_is_filed_with_the_aromatic_polyketides_of_a_shikimate_starter() {
+    assert_eq!(
+        Class::Xanthones.parent(),
+        Some(Class::MixedAromaticPolyketides)
+    );
+    assert_eq!(Class::Xanthones.name(), "xanthones");
+}
+
+#[test]
+fn a_benzochromene_with_a_biaryl_bond_is_no_isoflavonoid() {
+    let cannabinol = Attributor::new()
+        .attribute("CCCCCc1cc(O)c2c(c1)OC(C)(C)c1ccc(C)cc1-2")
+        .expect("cannabinol parses");
+    assert_ne!(cannabinol.class(), Some(Class::Isoflavonoids));
+}

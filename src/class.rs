@@ -72,6 +72,7 @@ classes! {
     FlavonoidsAndStilbenes: "flavonoids and stilbenes", Some(Self::MixedAromaticPolyketides), "Dewick 2009, ch. 4, p. 167-173";
     Flavonolignans: "flavonolignans", Some(Self::MixedAromaticPolyketides), "Dewick 2009, ch. 4, p. 173-174";
     Isoflavonoids: "isoflavonoids", Some(Self::MixedAromaticPolyketides), "Dewick 2009, ch. 4, p. 174-178";
+    Xanthones: "xanthones", Some(Self::MixedAromaticPolyketides), "Le Pogam and Boustie 2016, Molecules 21, 294";
     TerpenoidQuinones: "terpenoid quinones", Some(Self::Shikimates), "Dewick 2009, ch. 4, p. 178-184";
 
     Terpenoids: "terpenoids and steroids", None, "Dewick 2009, ch. 5, p. 187-306";
