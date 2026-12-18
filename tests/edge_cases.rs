@@ -535,3 +535,21 @@ fn a_c_methyl_keeps_its_ring_the_larger_skeleton_beside_a_geranyl_ether() {
     assert_eq!(geranyl_ether.carbons(Pathway::OneCarbon), 1);
     assert_eq!(geranyl_ether.class(), Some(Class::AromaticPolyketides));
 }
+
+#[test]
+fn a_plant_xanthone_with_a_methyl_between_two_oxygens_keeps_its_shikimate_ring() {
+    let c_methyl_xanthone = Attributor::new()
+        .attribute("CC(C)=CCCC(C)=CCc1c(O)cc(O)c2c(=O)c3ccc(O)c(C)c3oc12")
+        .expect("the C-methyl geranyl xanthone parses");
+    assert_eq!(c_methyl_xanthone.carbons(Pathway::Shikimate), 7);
+    assert_eq!(c_methyl_xanthone.carbons(Pathway::OneCarbon), 1);
+}
+
+#[test]
+fn a_xanthone_with_an_oxidised_chain_methyl_holds_no_shikimate_unit() {
+    let hydroxymethyl_xanthone = Attributor::new()
+        .attribute("OCc1cc(O)cc2oc3cc(O)cc(O)c3c(=O)c12")
+        .expect("the hydroxymethyl xanthone parses");
+    assert_eq!(hydroxymethyl_xanthone.carbons(Pathway::Shikimate), 0);
+    assert_eq!(hydroxymethyl_xanthone.carbons(Pathway::Acetate), 14);
+}

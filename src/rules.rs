@@ -305,6 +305,7 @@ const HYBRID_CHAIN: &str =
 const AROMATIC_C_METHYL: &str = "Ahuja et al. 2012, J. Am. Chem. Soc. 134, 8212, fig. 2, 3-methylorsellinic acid; Dewick 2009, ch. 4, p. 183, anthraquinones of the o-succinylbenzoate route; Dewick 2009, ch. 3, p. 88, ansamycins";
 const CYCLOPROPANE_FATTY_ACIDS: &str =
     "Dewick 2009, ch. 3, p. 54, cyclopropane and cyclopropene fatty acids";
+const XANTHONES: &str = "Dewick 2009, ch. 4, the shikimate pathway; Le Pogam and Boustie 2016, Molecules 21, 294, xanthones of plants, fungi and lichens; Dewick 2009, ch. 3, p. 123, sterigmatocystin";
 
 const TERPENOID_SIGNS: &[Substructure] = &[
     substructure(
@@ -974,9 +975,9 @@ pub(crate) const RULES: &[Rule] = &[
     ),
     template(
         "xanthone",
-        "A xanthone of mixed origin, a C6C1 unit joined to a ring made of three acetate units.",
-        SHIKIMATE,
-        "[#6:1]1(~[OX1])~[c:1]2[c:1][c:1][c:1][c:1][c:1]2~[#8]~[c:2]2[c:3][c:3]([#8])[c:4][c:4]([#8])[c:2]12",
+        "A xanthone of mixed origin, a C6C1 unit joined to a ring made of three acetate units, as in the plants. A xanthone whose C6C1 ring would carry the end methyl of a polyketide chain, oxidised or not, or whose acetate ring is fused to a bisfuran is left to the acetate rules, since fungi and lichens build it from acetate alone.",
+        XANTHONES,
+        "[#6:1]1(~[OX1])~[c:1]2[c;!$(c-[#6;!R;!$([#6](~[#6])~[#6])]),$(c(c[#8])c[#8]):1][c;!$(c-[#6;!R;!$([#6](~[#6])~[#6])]),$(c(c[#8])c[#8]):1][c;!$(c-[#6;!R;!$([#6](~[#6])~[#6])]),$(c(c[#8])c[#8]):1][c;!$(c-[#6;!R;!$([#6](~[#6])~[#6])]),$(c(c[#8])c[#8]):1][c:1]2~[#8]~[c:2]2[c;!$(c[CX4;R2]1~[#6]~[#6]~[#8][CX4;R2]1[#8]):3][c:3]([#8])[c;!$(c[CX4;R2]1~[#6]~[#6]~[#8][CX4;R2]1[#8]):4][c:4]([#8])[c:2]12",
         &[(1, C6C1), (2, C2), (3, C2), (4, C2)],
         "O=c1c2cc(O)ccc2oc2cc(O)cc(O)c12",
     ),
