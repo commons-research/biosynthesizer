@@ -1,25 +1,22 @@
 //! The page that explores a structure-organism atlas by biosynthetic origin and by taxonomy.
 
-use std::{
-    collections::{HashMap, HashSet},
-    rc::Rc,
-};
+use std::{collections::HashMap, rc::Rc};
 
-use biosynthesizer_atlas::{
-    Atlas, AtlasError, Detail, Filter, Index, TaxonSummary, wikidata_shard,
-};
+use biosynthesizer_atlas::{Atlas, AtlasError, Detail, Filter, Index, wikidata_shard};
 use dioxus::prelude::*;
 use gloo_net::http::Request;
 
 use crate::{
     bar::{Legend, Segment, ShareBar},
     compound::page_fragment,
-    dendrogram::Dendrogram,
+    dendrogram::{Dendrogram, Lead},
+    hierarchy::Basis,
+    lens::{Event, Lens, Tree},
     space::SpaceView,
     structure::StructureThumbnail,
+    summary::GroupSummary,
 };
 
-const ROWS_SHOWN: usize = 60;
 const PAGE_STRUCTURES: usize = 25;
 const SEARCH_MATCHES: usize = 20;
 const ORGANISMS_SHOWN: usize = 50;
@@ -140,13 +137,11 @@ impl Chemistry {
     }
 }
 
-/// What the user has selected and opened.
+/// What the user has selected.
 #[derive(Clone, Copy)]
 pub(crate) struct View {
     taxon: Signal<Option<usize>>,
     chemistry: Signal<Option<Chemistry>>,
-    open_taxa: Signal<HashSet<usize>>,
-    open_origins: Signal<HashSet<usize>>,
     page: Signal<usize>,
 }
 
@@ -159,8 +154,14 @@ impl View {
         (self.taxon)()
     }
 
-    pub(crate) fn select_taxon(mut self, taxon: usize) {
+    fn select_taxon(mut self, taxon: usize) {
         self.taxon.set(Some(taxon));
+        self.page.set(0);
+    }
+
+    /// Drops the taxon that narrows the atlas.
+    fn clear_taxon(mut self) {
+        self.taxon.set(None);
         self.page.set(0);
     }
 
@@ -183,7 +184,7 @@ impl View {
     }
 
     /// The structures the chemistry side of the selection keeps, all of them without a selection.
-    pub(crate) fn chemistry_filter(self, index: &Index) -> Option<Filter> {
+    fn chemistry_filter(self, index: &Index) -> Option<Filter> {
         self.chemistry
             .read()
             .as_ref()
@@ -213,6 +214,38 @@ impl View {
     pub(crate) fn clear_region(self) {
         if self.region().is_some() {
             self.clear_chemistry();
+        }
+    }
+
+    /// Position of the node selected in `tree`.
+    pub(crate) fn selected(self, tree: Tree) -> Option<usize> {
+        match tree {
+            Tree::Chemistry => self.selected_origin(),
+            Tree::Taxonomy => self.selected_taxon(),
+        }
+    }
+
+    /// Narrows the atlas to `node` of `tree`. Without a node, which stands for the whole of a tree, the node selected in that tree is dropped and a region is kept.
+    pub(crate) fn select(self, tree: Tree, node: Option<usize>) {
+        match (tree, node) {
+            (Tree::Chemistry, Some(origin)) => self.select_origin(origin),
+            (Tree::Taxonomy, Some(taxon)) => self.select_taxon(taxon),
+            (Tree::Chemistry, None) => {
+                if self.peek_origin().is_some() {
+                    self.clear_chemistry();
+                }
+            }
+            (Tree::Taxonomy, None) => self.clear_taxon(),
+        }
+    }
+
+    /// What the rest of the selection leaves for `tree` to count. A node of the biosynthetic hierarchy does not narrow its own tree.
+    pub(crate) fn basis(self, tree: Tree, atlas: &Atlas) -> Basis {
+        match tree {
+            Tree::Chemistry => {
+                Basis::Chemistry(atlas.structures(self.selected_taxon(), self.region().as_ref()))
+            }
+            Tree::Taxonomy => Basis::Taxonomy(self.chemistry_filter(atlas.index())),
         }
     }
 }
@@ -384,11 +417,9 @@ pub(crate) fn Explorer() -> Element {
 #[component]
 fn Loaded(atlas: Rc<Atlas>) -> Element {
     let atlas = use_context_provider(|| atlas);
-    let mut view = use_context_provider(|| View {
+    let view = use_context_provider(|| View {
         taxon: Signal::new(None),
         chemistry: Signal::new(None),
-        open_taxa: Signal::new(HashSet::new()),
-        open_origins: Signal::new(HashSet::new()),
         page: Signal::new(0),
     });
     let listed = use_memo({
@@ -400,6 +431,8 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     });
     use_context_provider(|| Listed(listed));
     let index = atlas.index();
+    let lead = use_context_provider(|| Lead::new(index.has_space));
+    let lenses = lead.lenses();
     let source = &index.source;
     let taxon_name = (view.taxon)().map(|taxon| index.taxa[taxon].name.clone());
     let chemistry_label = view
@@ -410,283 +443,126 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
             Chemistry::Origin(origin) => format!("Origin {}", index.origins[*origin].label),
             Chemistry::Region(region) => format!("Region of {} structures", region.len()),
         });
+    let panel = |lens: Lens| {
+        if lenses.lead() == lens {
+            "lens lead"
+        } else {
+            "lens"
+        }
+    };
     rsx! {
-        section { class: "card",
-            h2 { "Chemical tree of life" }
-            p { class: "hint",
-                "{index.structure_count} structures found in {source.organisms} organisms, {source.pairs} structure-organism pairs from "
-                a { href: "{source.link}", "{source.title}" }
-                " ({source.licence}). Selecting a node on one side recounts the other side."
+        section { class: "card selection-bar",
+            div { class: "table-header",
+                h2 { "Chemical tree of life" }
+                span { class: "hint", "{listed.read().len()} of {index.structure_count} structures selected" }
             }
-            Legend {}
+            Search {}
             div { class: "controls",
-                if let Some(name) = taxon_name {
+                span { class: "hint", "Lead with" }
+                for lens in lenses.offered() {
                     button {
-                        class: "chip",
-                        onclick: move |_| {
-                            view.taxon.set(None);
-                            view.page.set(0);
-                        },
-                        "Taxon {name} ✕"
+                        key: "{lens.name()}",
+                        aria_pressed: lens == lenses.lead(),
+                        onclick: move |_| lead.send(Event::Switch(lens)),
+                        {lens.name()}
                     }
+                }
+                if let Some(name) = taxon_name {
+                    button { class: "chip", onclick: move |_| view.clear_taxon(), "Taxon {name} ✕" }
                 }
                 if let Some(label) = chemistry_label {
                     button { class: "chip", onclick: move |_| view.clear_chemistry(), "{label} ✕" }
                 }
             }
+            Legend {}
         }
-        Dendrogram {}
-        if index.has_space {
-            SpaceView {}
-        }
-        div { class: "atlas",
-            section { class: "card",
-                h2 { "Biosynthetic origin" }
-                p { class: "hint",
-                    "The pathways that supply the core skeleton, then its building blocks, their numbers and the partners that hang on it through esters or ethers. Methyl and sugar units are left out."
-                }
-                div { class: "tree",
-                    OriginChildren { parent: None, depth: 0 }
+        div { class: "lenses",
+            for tree in [Tree::Chemistry, Tree::Taxonomy] {
+                div { key: "{tree.lens().name()}", class: panel(tree.lens()),
+                    if lenses.lead() == tree.lens() {
+                        Dendrogram { tree }
+                    } else {
+                        GroupSummary { tree }
+                    }
                 }
             }
-            section { class: "card",
-                h2 { "Taxonomy" }
-                TaxonSearch {}
-                div { class: "tree",
-                    TaxonChildren { parent: 0, depth: 0 }
+            if index.has_space {
+                div { class: panel(Lens::Similarity),
+                    SpaceView { compact: lenses.lead() != Lens::Similarity }
                 }
             }
         }
         StructureList {}
+        p { class: "hint",
+            "{index.structure_count} structures found in {source.organisms} organisms, {source.pairs} structure-organism pairs from "
+            a { href: "{source.link}", "{source.title}" }
+            " ({source.licence})."
+        }
     }
 }
 
-/// The nodes of the biosynthetic hierarchy below `parent`, recounted for the selected taxon.
+/// One box that finds a taxon by its name or a node of the biosynthetic hierarchy by its label, selects it and lets its lens lead.
 #[component]
-fn OriginChildren(parent: Option<usize>, depth: usize) -> Element {
+fn Search() -> Element {
     let atlas = use_context::<Rc<Atlas>>();
-    let mut view = use_context::<View>();
-    let mut shown = use_signal(|| ROWS_SHOWN);
-    let counts = use_memo({
-        let atlas = atlas.clone();
-        move || atlas.origin_counts(&atlas.structures((view.taxon)(), view.region().as_ref()))
-    });
-    let counts = counts.read();
-    let index = atlas.index();
-    let mut rows: Vec<(usize, String, usize, bool)> = atlas
-        .origin_children(parent)
-        .iter()
-        .map(|&origin| {
-            (
-                origin,
-                index.origins[origin].label.clone(),
-                counts[origin],
-                !atlas.origin_children(Some(origin)).is_empty(),
-            )
-        })
-        .filter(|&(_, _, count, _)| count > 0)
-        .collect();
-    rows.sort_by_key(|row| core::cmp::Reverse(row.2));
-    let largest = parent
-        .map(|parent| counts[parent])
-        .or_else(|| rows.first().map(|row| row.2))
-        .unwrap_or(0)
-        .max(1);
-    let hidden = rows.len().saturating_sub(shown());
-    rows.truncate(shown());
-    rsx! {
-        for (origin , label , count , has_children) in rows {
-            div {
-                key: "{origin}",
-                class: if view.selected_origin() == Some(origin) { "row selected" } else { "row" },
-                style: "padding-left: {depth}rem",
-                if has_children {
-                    button {
-                        class: "toggle",
-                        onclick: move |_| {
-                            let mut open = view.open_origins.write();
-                            if !open.remove(&origin) {
-                                open.insert(origin);
-                            }
-                        },
-                        if view.open_origins.read().contains(&origin) {
-                            "▾"
-                        } else {
-                            "▸"
-                        }
-                    }
-                } else {
-                    span { class: "toggle" }
-                }
-                span {
-                    class: "name",
-                    title: label.clone(),
-                    onclick: move |_| view.select_origin(origin),
-                    {label.clone()}
-                }
-                span { class: "count", "{count}" }
-                Meter { value: count, largest }
-            }
-            if has_children && view.open_origins.read().contains(&origin) {
-                OriginChildren { parent: Some(origin), depth: depth + 1 }
-            }
-        }
-        if hidden > 0 {
-            button {
-                class: "link",
-                style: "padding-left: {depth + 1}rem",
-                onclick: move |_| shown += ROWS_SHOWN,
-                "Show more of {hidden} entries"
-            }
-        }
-    }
-}
-
-/// A bar whose length is `value` relative to `largest`.
-#[component]
-fn Meter(value: usize, largest: usize) -> Element {
-    rsx! {
-        div { class: "meter",
-            span { style: "flex-grow: {value}" }
-            span { class: "rest", style: "flex-grow: {largest.saturating_sub(value)}" }
-        }
-    }
-}
-
-#[component]
-fn TaxonSearch() -> Element {
-    let atlas = use_context::<Rc<Atlas>>();
-    let mut view = use_context::<View>();
+    let view = use_context::<View>();
+    let lead = use_context::<Lead>();
     let mut query = use_signal(String::new);
     let needle = query.read().trim().to_lowercase();
-    let matches: Vec<(usize, String, String)> = if needle.len() < 3 {
-        Vec::new()
+    let index = atlas.index();
+    let (taxa, origins) = if needle.len() < 3 {
+        (Vec::new(), Vec::new())
     } else {
-        atlas
-            .index()
+        let taxa: Vec<usize> = index
             .taxa
             .iter()
             .enumerate()
             .filter(|(_, taxon)| taxon.name.to_lowercase().contains(&needle))
             .take(SEARCH_MATCHES)
-            .map(|(position, taxon)| (position, taxon.name.clone(), taxon.rank.clone()))
-            .collect()
+            .map(|(position, _)| position)
+            .collect();
+        let mut origins: Vec<usize> = index
+            .origins
+            .iter()
+            .enumerate()
+            .filter(|(_, origin)| origin.label.to_lowercase().contains(&needle))
+            .map(|(position, _)| position)
+            .collect();
+        origins.sort_by_key(|&origin| core::cmp::Reverse(index.origins[origin].structures.len()));
+        origins.truncate(SEARCH_MATCHES);
+        (taxa, origins)
     };
+    let found = [(Tree::Taxonomy, taxa), (Tree::Chemistry, origins)];
     rsx! {
         input {
             r#type: "search",
-            placeholder: "Find a taxon, such as Gentiana",
+            placeholder: "Find a taxon or an origin, such as Gentiana or secologanin",
             value: "{query}",
             oninput: move |event| query.set(event.value()),
         }
-        if !matches.is_empty() {
-            div { class: "matches",
-                for (taxon , name , rank) in matches {
-                    button {
-                        key: "{taxon}",
-                        class: "link",
-                        onclick: {
-                            let atlas = atlas.clone();
-                            move |_| {
-                                view.open_taxa.write().extend(atlas.lineage(taxon));
-                                view.select_taxon(taxon);
-                                query.set(String::new());
+        for (tree , nodes) in found {
+            if !nodes.is_empty() {
+                div { key: "{tree.lens().name()}", class: "matches",
+                    for node in nodes {
+                        button {
+                            key: "{node}",
+                            class: "link",
+                            onclick: {
+                                let atlas = atlas.clone();
+                                move |_| {
+                                    view.select(tree, Some(node));
+                                    lead.send(Event::Found(tree, tree.place(&atlas, node, None)));
+                                    query.set(String::new());
+                                }
+                            },
+                            {
+                                tree.described(&atlas, node)
                             }
-                        },
-                        "{name} "
-                        span { class: "rank", {rank} }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// The taxa directly below `parent`, each followed by its own children when it is open.
-#[component]
-fn TaxonChildren(parent: usize, depth: usize) -> Element {
-    let atlas = use_context::<Rc<Atlas>>();
-    let mut view = use_context::<View>();
-    let mut shown = use_signal(|| ROWS_SHOWN);
-    let summaries = use_memo({
-        let atlas = atlas.clone();
-        move || {
-            let filter = view.chemistry_filter(atlas.index());
-            atlas.child_summaries(parent, filter.as_ref())
-        }
-    });
-    let summaries = summaries.read();
-    let index = atlas.index();
-    let hidden = summaries.len().saturating_sub(shown());
-    let rows: Vec<(TaxonSummary, String, String, bool)> = summaries
-        .iter()
-        .take(shown())
-        .map(|summary| {
-            let taxon = &index.taxa[summary.taxon];
-            (
-                summary.clone(),
-                taxon.name.clone(),
-                taxon.rank.clone(),
-                !atlas.children(summary.taxon).is_empty(),
-            )
-        })
-        .collect();
-    rsx! {
-        for (summary , name , rank , has_children) in rows {
-            div {
-                key: "{summary.taxon}",
-                class: if (view.taxon)() == Some(summary.taxon) { "row selected" } else { "row" },
-                style: "padding-left: {depth}rem",
-                if has_children {
-                    button {
-                        class: "toggle",
-                        onclick: move |_| {
-                            let mut open = view.open_taxa.write();
-                            if !open.remove(&summary.taxon) {
-                                open.insert(summary.taxon);
-                            }
-                        },
-                        if view.open_taxa.read().contains(&summary.taxon) {
-                            "▾"
-                        } else {
-                            "▸"
+                            " "
+                            span { class: "rank", {tree.rank(index, node).to_owned()} }
                         }
                     }
-                } else {
-                    span { class: "toggle" }
                 }
-                span {
-                    class: "name",
-                    onclick: move |_| view.select_taxon(summary.taxon),
-                    {name}
-                    " "
-                    span { class: "rank", {rank} }
-                }
-                span { class: "count", "{summary.structures}" }
-                ShareBar {
-                    segments: index
-                        .pathways
-                        .iter()
-                        .zip(summary.shares)
-                        .filter(|&(_, weight)| weight > 0)
-                        .map(|(pathway, weight)| Segment {
-                            pathway: pathway.clone(),
-                            weight,
-                        })
-                        .collect::<Vec<_>>(),
-                    remainder: (summary.structures * SHARE_SCALE).saturating_sub(summary.shares.iter().sum()),
-                }
-            }
-            if has_children && view.open_taxa.read().contains(&summary.taxon) {
-                TaxonChildren { parent: summary.taxon, depth: depth + 1 }
-            }
-        }
-        if hidden > 0 {
-            button {
-                class: "link",
-                style: "padding-left: {depth + 1}rem",
-                onclick: move |_| shown += ROWS_SHOWN,
-                "Show more of {hidden} taxa"
             }
         }
     }

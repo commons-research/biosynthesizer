@@ -3,7 +3,7 @@
 use std::{collections::BTreeMap, fs, path::PathBuf};
 
 use biosynthesizer_atlas::{
-    Atlas, AtlasError, AtlasSpace, Filter, Index,
+    Atlas, AtlasError, AtlasSpace, Filter, Index, Summary,
     build::{BuildError, Built, Placement, Provenance, Record, build, read_space, write},
     wikidata_shard,
 };
@@ -480,7 +480,7 @@ fn child_summaries_count_distinct_structures_largest_first() {
         .iter()
         .map(|summary| {
             (
-                atlas.index().taxa[summary.taxon].name.clone(),
+                atlas.index().taxa[summary.node].name.clone(),
                 summary.structures,
             )
         })
@@ -510,39 +510,141 @@ fn a_biosynthetic_filter_drops_taxa_without_matching_structures() {
     assert_eq!(summaries.len(), 1);
     assert_eq!(
         (
-            atlas.index().taxa[summaries[0].taxon].name.as_str(),
+            atlas.index().taxa[summaries[0].node].name.as_str(),
             summaries[0].structures
         ),
         ("Eukaryota", 2)
     );
 }
 
+/// Label and number of structures of each summarised node of the biosynthetic hierarchy.
+fn origin_counts<'a>(atlas: &'a Atlas, summaries: &[Summary]) -> Vec<(&'a str, usize)> {
+    summaries
+        .iter()
+        .map(|summary| {
+            (
+                atlas.index().origins[summary.node].label.as_str(),
+                summary.structures,
+            )
+        })
+        .collect()
+}
+
 #[test]
-fn a_taxon_or_a_region_recounts_every_origin() {
+fn origin_summaries_count_the_listed_structures_below_a_node_largest_first() {
     let atlas = atlas();
+    let all = atlas.structures(None, None);
+    let top = atlas.origin_summaries(None, &all);
     assert_eq!(
-        atlas.origin_counts(&atlas.structures(None, None)),
-        [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1]
+        origin_counts(&atlas, &top)[..2],
+        [("acetate + shikimate", 2), ("terpenoid", 2)]
     );
+    assert_eq!((top.len(), top[2].structures), (3, 1));
+    let terpenoid_share = atlas
+        .index()
+        .pathways
+        .iter()
+        .position(|name| name == "terpenoid")
+        .expect("pathway");
+    assert_eq!(top[1].shares[terpenoid_share], 2 * 255);
+    let citrus = atlas.structures(Some(taxon(&atlas, "Citrus")), None);
     assert_eq!(
-        atlas.origin_counts(&atlas.structures(Some(taxon(&atlas, "Citrus")), None)),
-        [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]
+        origin_counts(&atlas, &atlas.origin_summaries(None, &citrus)),
+        [("acetate + shikimate", 1), ("terpenoid", 1)]
     );
+    let terpenoid = origin(&atlas, "terpenoid");
+    assert_eq!(
+        origin_counts(&atlas, &atlas.origin_summaries(Some(terpenoid), &all)),
+        [("C5", 2)]
+    );
+    assert_eq!(atlas.origin_summaries(Some(terpenoid), &[]), Vec::new());
     let region = atlas.structures(None, Some(&Filter::region(vec![2, 0])));
     let inside: Vec<usize> = atlas
-        .index()
-        .origins
+        .origin_children(None)
         .iter()
-        .map(|origin| {
+        .map(|&node| {
             region
                 .iter()
-                .filter(|structure| origin.structures.contains(structure))
+                .filter(|structure| atlas.index().origins[node].structures.contains(structure))
                 .count()
         })
+        .filter(|&count| count > 0)
         .collect();
-    assert_eq!(region, [0, 2]);
-    assert_eq!(atlas.origin_counts(&region), inside);
-    assert_eq!(atlas.origin_counts(&[]), [0; 12]);
+    let mut counted: Vec<usize> = atlas
+        .origin_summaries(None, &region)
+        .iter()
+        .map(|summary| summary.structures)
+        .collect();
+    counted.sort_unstable();
+    let mut expected = inside;
+    expected.sort_unstable();
+    assert_eq!((region.as_slice(), counted), ([0, 2].as_slice(), expected));
+}
+
+#[test]
+fn the_listed_structures_of_a_node_are_a_run_of_the_list_and_their_shares_add_up() {
+    let atlas = atlas();
+    let all = atlas.structures(None, None);
+    let terpenoid = origin(&atlas, "terpenoid");
+    let range = atlas.index().origins[terpenoid].structures.clone();
+    assert_eq!(atlas.within(None, &all), all);
+    assert_eq!(
+        atlas.within(Some(terpenoid), &all),
+        range.clone().collect::<Vec<_>>()
+    );
+    let region = [range.start, usize::MAX];
+    assert_eq!(atlas.within(Some(terpenoid), &region), [range.start]);
+    assert_eq!(atlas.share_sums(&[]), [0; 7]);
+    let sums = atlas.share_sums(atlas.within(Some(terpenoid), &all));
+    assert_eq!(sums.iter().sum::<usize>(), 2 * 255);
+}
+
+#[test]
+fn the_lineage_of_an_origin_runs_from_its_pathways_down_to_it() {
+    let atlas = atlas();
+    let labels: Vec<&str> = atlas
+        .origin_lineage(origin(&atlas, "2 × C5"))
+        .into_iter()
+        .map(|node| atlas.index().origins[node].label.as_str())
+        .collect();
+    assert_eq!(labels, ["terpenoid", "C5", "2 × C5"]);
+}
+
+#[test]
+fn family_summaries_count_the_families_below_a_taxon_largest_first() {
+    let atlas = atlas();
+    let counts = |summaries: Vec<Summary>| -> Vec<(String, usize)> {
+        summaries
+            .iter()
+            .map(|summary| {
+                (
+                    atlas.index().taxa[summary.node].name.clone(),
+                    summary.structures,
+                )
+            })
+            .collect()
+    };
+    assert_eq!(
+        counts(atlas.family_summaries(0, None)),
+        [("Lamiaceae".to_owned(), 3), ("Rutaceae".to_owned(), 2)]
+    );
+    let terpenoids = Filter::origin(
+        atlas.index().origins[origin(&atlas, "terpenoid")]
+            .structures
+            .clone(),
+    );
+    assert_eq!(
+        counts(atlas.family_summaries(taxon(&atlas, "Magnoliopsida"), Some(&terpenoids))),
+        [("Lamiaceae".to_owned(), 2), ("Rutaceae".to_owned(), 1)]
+    );
+    assert_eq!(
+        atlas.family_summaries(taxon(&atlas, "Mentha"), None),
+        Vec::new()
+    );
+    assert_eq!(
+        atlas.family_summaries(taxon(&atlas, "Rutaceae"), None),
+        Vec::new()
+    );
 }
 
 #[test]
