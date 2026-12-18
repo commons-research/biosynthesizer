@@ -596,3 +596,29 @@ fn a_saturated_seven_carbon_ring_with_two_oxygens_is_not_a_tropolone() {
         .expect("the hamigeran parses");
     assert_eq!(hamigeran.carbons(Pathway::Shikimate), 0);
 }
+
+#[test]
+fn a_pseudoindoxyl_of_a_terpenoid_indole_alkaloid_keeps_its_tryptamine_and_secologanin_units() {
+    let mitragynine_pseudoindoxyl = Attributor::new()
+        .attribute("CCC1CN2CCC3(Nc4cccc(OC)c4C3=O)C2CC1C(=COC)C(=O)OC")
+        .expect("mitragynine pseudoindoxyl parses");
+    assert_eq!(mitragynine_pseudoindoxyl.carbons(Pathway::Shikimate), 10);
+    assert_eq!(mitragynine_pseudoindoxyl.carbons(Pathway::Terpenoid), 10);
+    assert_eq!(
+        mitragynine_pseudoindoxyl.class(),
+        Some(Class::TerpenoidIndoleAlkaloids)
+    );
+}
+
+#[test]
+fn an_indoxyl_that_carries_two_indole_rings_has_no_tryptamine_side_chain() {
+    let trisindoline_isomer = Attributor::new()
+        .attribute("O=C1c2ccccc2NC1(c1c[nH]c2ccccc12)c1c[nH]c2ccccc12")
+        .expect("the bis-indolyl indoxyl parses");
+    assert!(
+        trisindoline_isomer
+            .units()
+            .iter()
+            .all(|unit| unit.rule() != "pseudoindoxyl-c2n")
+    );
+}
