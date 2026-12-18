@@ -19,6 +19,7 @@ pub mod build;
 pub mod space;
 
 use core::ops::Range;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
@@ -264,6 +265,88 @@ pub struct TaxonSummary {
     pub shares: [usize; PATHWAY_COUNT],
 }
 
+/// The structures the chemistry side of a selection keeps.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Filter(FilterMembers);
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum FilterMembers {
+    Origin(Range<usize>),
+    Region(Arc<[usize]>),
+}
+
+impl Filter {
+    /// Keeps the structures of one node of the biosynthetic hierarchy.
+    #[must_use]
+    pub const fn origin(structures: Range<usize>) -> Self {
+        Self(FilterMembers::Origin(structures))
+    }
+
+    /// Keeps the distinct structures of a region, given in any order.
+    #[must_use]
+    pub fn region(mut structures: Vec<usize>) -> Self {
+        structures.sort_unstable();
+        structures.dedup();
+        Self(FilterMembers::Region(structures.into()))
+    }
+
+    /// Returns the number of kept structures.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        match &self.0 {
+            FilterMembers::Origin(structures) => structures.len(),
+            FilterMembers::Region(structures) => structures.len(),
+        }
+    }
+
+    /// Returns whether the filter keeps no structures.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Returns the position of `structure` among kept structures in ascending order.
+    ///
+    /// Returns `None` when the filter does not keep `structure`.
+    #[must_use]
+    pub fn position(&self, structure: usize) -> Option<usize> {
+        match &self.0 {
+            FilterMembers::Origin(structures) => structures
+                .contains(&structure)
+                .then(|| structure - structures.start),
+            FilterMembers::Region(structures) => structures.binary_search(&structure).ok(),
+        }
+    }
+
+    /// Returns whether the filter keeps `structure`.
+    #[must_use]
+    pub fn contains(&self, structure: usize) -> bool {
+        self.position(structure).is_some()
+    }
+
+    /// Iterates over the kept structures in ascending order.
+    pub fn iter(&self) -> impl Iterator<Item = usize> + '_ {
+        self.iter_before(None)
+    }
+
+    /// Iterates over kept structures below the exclusive limit, if supplied.
+    fn iter_before(&self, limit: Option<usize>) -> impl Iterator<Item = usize> + '_ {
+        let (range, region) = match &self.0 {
+            FilterMembers::Origin(structures) => (
+                structures.start..structures.end.min(limit.unwrap_or(usize::MAX)),
+                &[][..],
+            ),
+            FilterMembers::Region(structures) => {
+                let end = limit.map_or(structures.len(), |limit| {
+                    structures.partition_point(|&structure| structure < limit)
+                });
+                (0..0, &structures[..end])
+            }
+        };
+        range.chain(region.iter().copied())
+    }
+}
+
 /// An atlas loaded in memory, ready to answer counts under a taxon or a biosynthetic filter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Atlas {
@@ -394,29 +477,22 @@ impl Atlas {
 
     /// Summary of the distinct structures of one taxon, counting only structures inside `filter`.
     #[must_use]
-    pub fn taxon_summary(&self, taxon: usize, filter: Option<&Range<usize>>) -> TaxonSummary {
-        let filter = self.summary_filter(filter);
-        let mut last_seen_by = vec![usize::MAX; filter.len()];
-        self.summarize(taxon, &filter, &mut last_seen_by)
+    pub fn taxon_summary(&self, taxon: usize, filter: Option<&Filter>) -> TaxonSummary {
+        self.summarize(taxon, filter, &mut self.summary_slots(filter))
     }
 
     /// Summaries of the taxa directly below `parent`, counting only structures inside `filter`.
     ///
     /// Taxa without any counted structure are left out, and the rest come largest first.
     #[must_use]
-    pub fn child_summaries(
-        &self,
-        parent: usize,
-        filter: Option<&Range<usize>>,
-    ) -> Vec<TaxonSummary> {
+    pub fn child_summaries(&self, parent: usize, filter: Option<&Filter>) -> Vec<TaxonSummary> {
         if self.children[parent].is_empty() {
             return Vec::new();
         }
-        let filter = self.summary_filter(filter);
-        let mut last_seen_by = vec![usize::MAX; filter.len()];
+        let mut last_seen_by = self.summary_slots(filter);
         let mut summaries: Vec<TaxonSummary> = self.children[parent]
             .iter()
-            .map(|&taxon| self.summarize(taxon, &filter, &mut last_seen_by))
+            .map(|&taxon| self.summarize(taxon, filter, &mut last_seen_by))
             .filter(|summary| summary.structures > 0)
             .collect();
         summaries.sort_by(|left, right| {
@@ -429,15 +505,18 @@ impl Atlas {
         summaries
     }
 
-    fn summary_filter(&self, filter: Option<&Range<usize>>) -> Range<usize> {
+    /// Allocates the deduplication slots for a summary query.
+    fn summary_slots(&self, filter: Option<&Filter>) -> Vec<usize> {
         let count = self.index.structure_count;
-        filter.map_or(0..count, |range| range.start..range.end.min(count))
+        let slots = filter.map_or(count, |filter| filter.len().min(count));
+        vec![usize::MAX; slots]
     }
 
+    /// Counts distinct structures and sums their shares using the query's deduplication slots.
     fn summarize(
         &self,
         taxon: usize,
-        filter: &Range<usize>,
+        filter: Option<&Filter>,
         last_seen_by: &mut [usize],
     ) -> TaxonSummary {
         let mut summary = TaxonSummary {
@@ -446,10 +525,13 @@ impl Atlas {
             shares: [0; PATHWAY_COUNT],
         };
         for &structure in &self.pairs[self.index.taxa[taxon].pairs.clone()] {
-            if !filter.contains(&structure) {
+            let Some(position) =
+                filter.map_or(Some(structure), |filter| filter.position(structure))
+            else {
                 continue;
-            }
-            let seen_by = &mut last_seen_by[structure - filter.start];
+            };
+            // Valid atlas indices precede every out-of-bounds member in the filter.
+            let seen_by = &mut last_seen_by[position];
             if *seen_by == taxon {
                 continue;
             }
@@ -494,13 +576,15 @@ impl Atlas {
 
     /// Indices of the distinct structures found in `taxon` and inside `filter`, in ascending order.
     #[must_use]
-    pub fn structures(&self, taxon: Option<usize>, filter: Option<&Range<usize>>) -> Vec<usize> {
-        let range = filter.cloned().unwrap_or(0..self.index.structure_count);
+    pub fn structures(&self, taxon: Option<usize>, filter: Option<&Filter>) -> Vec<usize> {
+        let count = self.index.structure_count;
+        let all = Filter::origin(0..count);
+        let kept = filter.unwrap_or(&all).iter_before(Some(count));
         match taxon {
-            None => range.collect(),
+            None => kept.collect(),
             Some(taxon) => {
                 let found = self.found_in(taxon);
-                range.filter(|&structure| found[structure]).collect()
+                kept.filter(|&structure| found[structure]).collect()
             }
         }
     }
@@ -517,7 +601,7 @@ impl Atlas {
 
 #[cfg(test)]
 mod tests {
-    use super::{Atlas, Index, PATHWAY_COUNT, Source, Taxon, wikidata_shard};
+    use super::{Atlas, Filter, Index, PATHWAY_COUNT, Source, Taxon, TaxonSummary, wikidata_shard};
 
     #[test]
     fn a_wikidata_item_falls_in_the_shard_of_its_number_and_anything_else_in_none() {
@@ -527,6 +611,118 @@ mod tests {
             assert_eq!(wikidata_shard(identifier, 256), None, "{identifier}");
         }
         assert_eq!(wikidata_shard("Q7", 0), None);
+    }
+
+    #[test]
+    fn origin_filter_lists_only_indices_inside_the_atlas() {
+        let atlas = atlas_with_repeated_pairs();
+
+        let filter = Filter::origin(4..8);
+        assert_eq!(atlas.structures(None, Some(&filter)), [4, 5]);
+        assert_eq!(atlas.structures(Some(1), Some(&filter)), [4]);
+        assert_eq!(
+            atlas.taxon_summary(0, Some(&filter)),
+            TaxonSummary {
+                taxon: 0,
+                structures: 2,
+                shares: [65, 67, 69, 71, 73, 75, 77],
+            }
+        );
+    }
+
+    #[test]
+    fn a_region_positions_each_distinct_member_in_ascending_order() {
+        let filter = Filter::region(vec![5, 1, 4, 1, 5]);
+        assert_eq!(filter.len(), 3);
+        assert!(!filter.is_empty());
+        assert!(Filter::region(Vec::new()).is_empty());
+        assert_eq!(filter.iter().collect::<Vec<_>>(), [1, 4, 5]);
+        assert_eq!(
+            [1, 4, 5, 2].map(|structure| filter.position(structure)),
+            [Some(0), Some(1), Some(2), None,]
+        );
+        assert_eq!(
+            [1, 4, 5, 2].map(|structure| filter.contains(structure)),
+            [true, true, true, false,]
+        );
+    }
+
+    #[test]
+    fn region_queries_include_only_distinct_members_inside_the_atlas() {
+        let atlas = atlas_with_repeated_pairs();
+        let filter = Filter::region(vec![5, 1, 4, 1, 6, 7, 8, usize::MAX]);
+
+        assert_eq!(atlas.structures(None, Some(&filter)), [1, 4, 5]);
+        assert_eq!(atlas.structures(Some(2), Some(&filter)), [4, 5]);
+        assert_eq!(
+            atlas.taxon_summary(0, Some(&filter)),
+            TaxonSummary {
+                taxon: 0,
+                structures: 3,
+                shares: [73, 76, 79, 82, 85, 88, 91],
+            }
+        );
+        assert_eq!(
+            atlas.child_summaries(0, Some(&filter)),
+            [
+                TaxonSummary {
+                    taxon: 1,
+                    structures: 2,
+                    shares: [37, 39, 41, 43, 45, 47, 49],
+                },
+                TaxonSummary {
+                    taxon: 2,
+                    structures: 2,
+                    shares: [65, 67, 69, 71, 73, 75, 77],
+                },
+            ]
+        );
+
+        let filter = Filter::region(vec![1, 1, 6]);
+        assert_eq!(
+            atlas.child_summaries(0, Some(&filter)),
+            [TaxonSummary {
+                taxon: 1,
+                structures: 1,
+                shares: [8, 9, 10, 11, 12, 13, 14],
+            }]
+        );
+    }
+
+    /// Builds an atlas where siblings share one structure and each has repeated pairs.
+    fn atlas_with_repeated_pairs() -> Atlas {
+        let index = Index {
+            source: Source {
+                title: String::new(),
+                link: String::new(),
+                licence: String::new(),
+                pairs: 8,
+                organisms: 2,
+            },
+            pathways: Vec::new(),
+            origins: Vec::new(),
+            taxa: [(None, 0..8), (Some(0), 0..4), (Some(0), 4..8)]
+                .into_iter()
+                .enumerate()
+                .map(|(position, (parent, pairs))| Taxon {
+                    name: format!("Taxon {position}"),
+                    rank: String::new(),
+                    parent,
+                    pairs,
+                    wikidata: None,
+                })
+                .collect(),
+            structure_count: 6,
+            chunk_size: 6,
+            wikidata_shards: 1,
+            has_space: false,
+        };
+        let pairs: Vec<_> = [4_u32, 1, 4, 0, 5, 4, 2, 5]
+            .into_iter()
+            .flat_map(u32::to_le_bytes)
+            .collect();
+        let shares = (1_u8..=42).collect();
+        Atlas::new(index, &pairs, shares).expect("atlas fixture fits together")
     }
 
     #[test]
@@ -569,12 +765,12 @@ mod tests {
             (total.structures, total.shares[0], total.shares[1]),
             (3, 60, 14)
         );
-        let filtered = atlas.taxon_summary(0, Some(&(1..3)));
+        let filtered = atlas.taxon_summary(0, Some(&Filter::origin(1..3)));
         assert_eq!(
             (filtered.structures, filtered.shares[0], filtered.shares[1]),
             (2, 40, 14)
         );
-        let empty = atlas.taxon_summary(0, Some(&(1..1)));
+        let empty = atlas.taxon_summary(0, Some(&Filter::origin(1..1)));
         assert_eq!((empty.structures, empty.shares), (0, [0; PATHWAY_COUNT]));
     }
 }
