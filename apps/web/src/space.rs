@@ -26,7 +26,9 @@ use self::{
 };
 use crate::{
     atlas::{Listed, LoadError, View, compound_page, fetch_bytes, load_chunk},
-    bar::{Legend, pathway_class},
+    bar::pathway_class,
+    dendrogram::Lead,
+    lens::{Event as LensEvent, Lens},
     listener::Listener,
 };
 
@@ -149,6 +151,8 @@ struct Scene {
     layout: Option<Rc<Layout>>,
     palette: Option<Palette>,
     canvas: Option<Canvas>,
+    /// Whether the view is the summary of a lens that does not lead, drawn whole and deaf to gestures.
+    compact: bool,
     frame_pending: bool,
     frame: Option<Closure<dyn FnMut()>>,
     listeners: Vec<Listener>,
@@ -208,6 +212,23 @@ impl Stage {
         if let Some(effect) = effect {
             self.run(effect);
         }
+    }
+
+    /// Takes a gesture of the reader through the table, unless the view is a summary.
+    fn gesture(self, event: Event) {
+        if !self.scene.read().compact {
+            self.dispatch(event);
+        }
+    }
+
+    /// Makes the view a summary or the leading lens, and draws it as such.
+    fn set_compact(mut self, compact: bool) {
+        if self.scene.read().compact == compact {
+            return;
+        }
+        self.scene.write().compact = compact;
+        self.drop_tooltip();
+        self.request_frame();
     }
 
     /// Does what a step of the table asks.
@@ -337,8 +358,13 @@ impl Stage {
         scene.frame_pending = false;
         if let Some(canvas) = &scene.canvas {
             let (base, smallest, largest) = POINT;
-            let diameter = (base * scene.camera.zoom().sqrt()).clamp(smallest, largest);
-            canvas.draw(scene.camera.clip(scene.size), diameter * scene.ratio);
+            let camera = if scene.compact {
+                Camera::default()
+            } else {
+                scene.camera
+            };
+            let diameter = (base * camera.zoom().sqrt()).clamp(smallest, largest);
+            canvas.draw(camera.clip(scene.size), diameter * scene.ratio);
         }
     }
 
@@ -596,11 +622,12 @@ fn LevelLegend() -> Element {
     }
 }
 
-/// The card that shows every structure of the atlas on the tree of its nearest neighbours.
+/// The card that shows every structure of the atlas on the tree of its nearest neighbours. A `compact` card is the summary of the lens while another lens leads: the whole drawing with the selection lit, without gestures.
 #[component]
-pub(crate) fn SpaceView() -> Element {
+pub(crate) fn SpaceView(compact: bool) -> Element {
     let atlas = use_context::<Rc<Atlas>>();
     let view = use_context::<View>();
+    let lead = use_context::<Lead>();
     let Listed(listed) = use_context();
     let scene = use_hook({
         let atlas = atlas.clone();
@@ -615,6 +642,7 @@ pub(crate) fn SpaceView() -> Element {
                 layout: None,
                 palette: None,
                 canvas: None,
+                compact,
                 frame_pending: false,
                 frame: None,
                 listeners: Vec::new(),
@@ -632,6 +660,7 @@ pub(crate) fn SpaceView() -> Element {
         view,
         listed,
     };
+    stage.set_compact(compact);
     let count = atlas.index().structure_count;
     let layout =
         use_resource(move || async move { load_layout(count).await.map(Rc::new).map_err(Rc::new) });
@@ -670,9 +699,18 @@ pub(crate) fn SpaceView() -> Element {
         .and_then(|tooltip| Some((tooltip.at, tooltip.name.clone()?)));
     rsx! {
         section { class: "card space",
-            h2 { "Chemical space" }
+            div { class: "table-header",
+                h2 { "Chemical space" }
+                if compact {
+                    button { onclick: move |_| lead.send(LensEvent::Switch(Lens::Similarity)), "Lead" }
+                }
+            }
             p { class: "hint",
-                "Each point is a structure, joined to the structures most like it. Drag to move, turn the wheel to zoom, and press a point to open its page. Hold shift and drag to select the structures of a region, and press Escape to drop it."
+                if compact {
+                    "Each point is a structure, joined to the structures most like it."
+                } else {
+                    "Each point is a structure, joined to the structures most like it. Drag to move, turn the wheel to zoom, and press a point to open its page. Hold shift and drag to select the structures of a region, and press Escape to drop it."
+                }
             }
             div { class: "controls",
                 span { class: "hint", "Colour by" }
@@ -690,15 +728,10 @@ pub(crate) fn SpaceView() -> Element {
                     span { class: "hint", "{unplaced} structures have no position and are not drawn." }
                 }
             }
-            match layer {
-                Layer::Pathway => rsx! {
-                    Legend {}
-                },
-                Layer::Origin => rsx! {
-                    LevelLegend {}
-                },
+            if layer == Layer::Origin {
+                LevelLegend {}
             }
-            div { class: "space-frame",
+            div { class: if compact { "space-frame compact" } else { "space-frame" },
                 canvas {
                     class: "space-canvas",
                     tabindex: "0",
@@ -723,16 +756,19 @@ pub(crate) fn SpaceView() -> Element {
                             let _ = element.set_pointer_capture(pointer.id);
                         }
                         stage
-                            .dispatch(Event::Down {
+                            .gesture(Event::Down {
                                 pointer,
                                 shift: event.modifiers().shift(),
                             });
                     },
-                    onpointermove: move |event: PointerEvent| stage.dispatch(Event::Move(pointer_of(&event))),
-                    onpointerup: move |event: PointerEvent| stage.dispatch(Event::Up(pointer_of(&event))),
-                    onpointerleave: move |_| stage.dispatch(Event::Gone),
-                    onpointercancel: move |_| stage.dispatch(Event::Gone),
+                    onpointermove: move |event: PointerEvent| stage.gesture(Event::Move(pointer_of(&event))),
+                    onpointerup: move |event: PointerEvent| stage.gesture(Event::Up(pointer_of(&event))),
+                    onpointerleave: move |_| stage.gesture(Event::Gone),
+                    onpointercancel: move |_| stage.gesture(Event::Gone),
                     onwheel: move |event: WheelEvent| {
+                        if compact {
+                            return;
+                        }
                         event.prevent_default();
                         let turned = match event.delta() {
                             WheelDelta::Pixels(delta) => delta.y,
@@ -747,7 +783,7 @@ pub(crate) fn SpaceView() -> Element {
                             });
                     },
                     onkeydown: move |event: KeyboardEvent| {
-                        if let Some(key) = view_key(&event.key()) {
+                        if let Some(key) = view_key(&event.key()).filter(|_| !compact) {
                             event.prevent_default();
                             stage.dispatch(Event::Key(key));
                         }

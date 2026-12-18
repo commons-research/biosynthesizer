@@ -255,11 +255,12 @@ impl AtlasSpace {
     }
 }
 
-/// Distinct structures of one taxon and the pathway shares summed over them.
+/// Distinct structures of one taxon or of one node of the biosynthetic hierarchy, and the pathway
+/// shares summed over them.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TaxonSummary {
-    /// Position of the taxon in [`Index::taxa`].
-    pub taxon: usize,
+pub struct Summary {
+    /// Position of the taxon in [`Index::taxa`] or of the node in [`Index::origins`].
+    pub node: usize,
     /// Number of distinct structures.
     pub structures: usize,
     /// Sum of the share bytes of those structures, per pathway.
@@ -465,14 +466,68 @@ impl Atlas {
     /// Positions of the taxa from the root down to `taxon`.
     #[must_use]
     pub fn lineage(&self, taxon: usize) -> Vec<usize> {
-        let mut lineage = vec![taxon];
-        let mut current = taxon;
-        while let Some(parent) = self.index.taxa[current].parent {
-            lineage.push(parent);
-            current = parent;
+        ancestry(taxon, |taxon| self.index.taxa[taxon].parent)
+    }
+
+    /// Positions of the nodes of the biosynthetic hierarchy from a top node down to `origin`.
+    #[must_use]
+    pub fn origin_lineage(&self, origin: usize) -> Vec<usize> {
+        ancestry(origin, |origin| self.index.origins[origin].parent)
+    }
+
+    /// The part of `structures`, which are in ascending order, that belongs to `origin`, or all
+    /// of them without a node.
+    #[must_use]
+    pub fn within<'a>(&self, origin: Option<usize>, structures: &'a [usize]) -> &'a [usize] {
+        let Some(origin) = origin else {
+            return structures;
+        };
+        let range = &self.index.origins[origin].structures;
+        let before = |end: usize| structures.partition_point(|&structure| structure < end);
+        &structures[before(range.start)..before(range.end)]
+    }
+
+    /// Sum of the share bytes of `structures`, per pathway.
+    #[must_use]
+    pub fn share_sums(&self, structures: &[usize]) -> [usize; PATHWAY_COUNT] {
+        let mut sums = [0; PATHWAY_COUNT];
+        for &structure in structures {
+            self.add_shares(&mut sums, structure);
         }
-        lineage.reverse();
-        lineage
+        sums
+    }
+
+    /// Adds the share bytes of `structure` to `sums`.
+    fn add_shares(&self, sums: &mut [usize; PATHWAY_COUNT], structure: usize) {
+        let record = &self.shares[structure * PATHWAY_COUNT..(structure + 1) * PATHWAY_COUNT];
+        for (sum, &share) in sums.iter_mut().zip(record) {
+            *sum += usize::from(share);
+        }
+    }
+
+    /// Summaries of the nodes directly below `parent`, or of the top nodes without one, counting
+    /// only `structures`, which are in ascending order without repeats.
+    ///
+    /// Nodes without any counted structure are left out, and the rest come largest first.
+    #[must_use]
+    pub fn origin_summaries(&self, parent: Option<usize>, structures: &[usize]) -> Vec<Summary> {
+        let mut summaries: Vec<Summary> = self
+            .origin_children(parent)
+            .iter()
+            .map(|&node| {
+                let inside = self.within(Some(node), structures);
+                Summary {
+                    node,
+                    structures: inside.len(),
+                    shares: self.share_sums(inside),
+                }
+            })
+            .filter(|summary| summary.structures > 0)
+            .collect();
+        sort_largest_first(&mut summaries, |node| {
+            self.index.origins[node].label.as_str()
+        });
+        summaries
     }
 
     /// Positions of the organisms `structure` was reported in, in taxonomic order.
@@ -491,7 +546,7 @@ impl Atlas {
 
     /// Summary of the distinct structures of one taxon, counting only structures inside `filter`.
     #[must_use]
-    pub fn taxon_summary(&self, taxon: usize, filter: Option<&Filter>) -> TaxonSummary {
+    pub fn taxon_summary(&self, taxon: usize, filter: Option<&Filter>) -> Summary {
         self.summarize(taxon, filter, &mut self.summary_slots(filter))
     }
 
@@ -499,23 +554,41 @@ impl Atlas {
     ///
     /// Taxa without any counted structure are left out, and the rest come largest first.
     #[must_use]
-    pub fn child_summaries(&self, parent: usize, filter: Option<&Filter>) -> Vec<TaxonSummary> {
-        if self.children[parent].is_empty() {
+    pub fn child_summaries(&self, parent: usize, filter: Option<&Filter>) -> Vec<Summary> {
+        self.ranked_summaries(&self.children[parent], filter)
+    }
+
+    /// Summaries of the taxa of rank `family` below `taxon`, counting only structures inside
+    /// `filter`.
+    ///
+    /// Families without any counted structure are left out, and the rest come largest first.
+    #[must_use]
+    pub fn family_summaries(&self, taxon: usize, filter: Option<&Filter>) -> Vec<Summary> {
+        let mut families = Vec::new();
+        let mut pending = self.children[taxon].clone();
+        while let Some(below) = pending.pop() {
+            if self.index.taxa[below].rank == "family" {
+                families.push(below);
+            } else {
+                pending.extend(&self.children[below]);
+            }
+        }
+        self.ranked_summaries(&families, filter)
+    }
+
+    /// Summaries of `taxa`, counting only structures inside `filter`, without the taxa that have
+    /// none and largest first.
+    fn ranked_summaries(&self, taxa: &[usize], filter: Option<&Filter>) -> Vec<Summary> {
+        if taxa.is_empty() {
             return Vec::new();
         }
         let mut last_seen_by = self.summary_slots(filter);
-        let mut summaries: Vec<TaxonSummary> = self.children[parent]
+        let mut summaries: Vec<Summary> = taxa
             .iter()
             .map(|&taxon| self.summarize(taxon, filter, &mut last_seen_by))
             .filter(|summary| summary.structures > 0)
             .collect();
-        summaries.sort_by(|left, right| {
-            right.structures.cmp(&left.structures).then_with(|| {
-                self.index.taxa[left.taxon]
-                    .name
-                    .cmp(&self.index.taxa[right.taxon].name)
-            })
-        });
+        sort_largest_first(&mut summaries, |taxon| self.index.taxa[taxon].name.as_str());
         summaries
     }
 
@@ -532,9 +605,9 @@ impl Atlas {
         taxon: usize,
         filter: Option<&Filter>,
         last_seen_by: &mut [usize],
-    ) -> TaxonSummary {
-        let mut summary = TaxonSummary {
-            taxon,
+    ) -> Summary {
+        let mut summary = Summary {
+            node: taxon,
             structures: 0,
             shares: [0; PATHWAY_COUNT],
         };
@@ -551,24 +624,9 @@ impl Atlas {
             }
             *seen_by = taxon;
             summary.structures += 1;
-            let record = &self.shares[structure * PATHWAY_COUNT..(structure + 1) * PATHWAY_COUNT];
-            for (sum, &share) in summary.shares.iter_mut().zip(record) {
-                *sum += usize::from(share);
-            }
+            self.add_shares(&mut summary.shares, structure);
         }
         summary
-    }
-
-    /// Number of `structures`, which are in ascending order without repeats, in each node of the
-    /// biosynthetic hierarchy.
-    #[must_use]
-    pub fn origin_counts(&self, structures: &[usize]) -> Vec<usize> {
-        let before = |end: usize| structures.partition_point(|&structure| structure < end);
-        self.index
-            .origins
-            .iter()
-            .map(|origin| before(origin.structures.end) - before(origin.structures.start))
-            .collect()
     }
 
     /// Indices of the distinct structures found in `taxon` and inside `filter`, in ascending order.
@@ -596,9 +654,32 @@ impl Atlas {
     }
 }
 
+/// Positions from the top of a hierarchy down to `node`, `parent_of` giving the node above each.
+fn ancestry(node: usize, parent_of: impl Fn(usize) -> Option<usize>) -> Vec<usize> {
+    let mut lineage = vec![node];
+    let mut current = node;
+    while let Some(parent) = parent_of(current) {
+        lineage.push(parent);
+        current = parent;
+    }
+    lineage.reverse();
+    lineage
+}
+
+/// Orders summaries by falling number of structures, and those of one size by the name `name_of`
+/// gives their node.
+fn sort_largest_first<'a>(summaries: &mut [Summary], name_of: impl Fn(usize) -> &'a str) {
+    summaries.sort_by(|left, right| {
+        right
+            .structures
+            .cmp(&left.structures)
+            .then_with(|| name_of(left.node).cmp(name_of(right.node)))
+    });
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Atlas, Filter, Index, PATHWAY_COUNT, Source, Taxon, TaxonSummary, wikidata_shard};
+    use super::{Atlas, Filter, Index, PATHWAY_COUNT, Source, Summary, Taxon, wikidata_shard};
 
     #[test]
     fn a_wikidata_item_falls_in_the_shard_of_its_number_and_anything_else_in_none() {
@@ -619,8 +700,8 @@ mod tests {
         assert_eq!(atlas.structures(Some(1), Some(&filter)), [4]);
         assert_eq!(
             atlas.taxon_summary(0, Some(&filter)),
-            TaxonSummary {
-                taxon: 0,
+            Summary {
+                node: 0,
                 structures: 2,
                 shares: [65, 67, 69, 71, 73, 75, 77],
             }
@@ -653,8 +734,8 @@ mod tests {
         assert_eq!(atlas.structures(Some(2), Some(&filter)), [4, 5]);
         assert_eq!(
             atlas.taxon_summary(0, Some(&filter)),
-            TaxonSummary {
-                taxon: 0,
+            Summary {
+                node: 0,
                 structures: 3,
                 shares: [73, 76, 79, 82, 85, 88, 91],
             }
@@ -662,13 +743,13 @@ mod tests {
         assert_eq!(
             atlas.child_summaries(0, Some(&filter)),
             [
-                TaxonSummary {
-                    taxon: 1,
+                Summary {
+                    node: 1,
                     structures: 2,
                     shares: [37, 39, 41, 43, 45, 47, 49],
                 },
-                TaxonSummary {
-                    taxon: 2,
+                Summary {
+                    node: 2,
                     structures: 2,
                     shares: [65, 67, 69, 71, 73, 75, 77],
                 },
@@ -678,8 +759,8 @@ mod tests {
         let filter = Filter::region(vec![1, 1, 6]);
         assert_eq!(
             atlas.child_summaries(0, Some(&filter)),
-            [TaxonSummary {
-                taxon: 1,
+            [Summary {
+                node: 1,
                 structures: 1,
                 shares: [8, 9, 10, 11, 12, 13, 14],
             }]

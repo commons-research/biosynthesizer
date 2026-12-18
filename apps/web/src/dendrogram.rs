@@ -1,4 +1,4 @@
-//! Browsable circular view of the atlas taxonomy.
+//! Browsable circular view of a hierarchy of the atlas, the tree of life or the biosynthetic hierarchy.
 
 use core::{cell::RefCell, cmp::Reverse};
 use std::{
@@ -6,16 +6,20 @@ use std::{
     rc::Rc,
 };
 
-use biosynthesizer_atlas::{Atlas, Filter, Index, PATHWAY_COUNT, TaxonSummary};
+use biosynthesizer_atlas::{Atlas, Index};
 use dioxus::prelude::*;
 
 use crate::{
     atlas::{SHARE_SCALE, View},
     bar::pathway_class,
+    hierarchy::{Counted, Counts},
+    lens::{Event, Lenses, Tree},
     radial::{LayoutNode, Polar, layout, scalar},
 };
 
-const LIFE: usize = 0;
+/// A node of a tree, or the whole of a hierarchy that has several top nodes.
+type Node = Option<usize>;
+
 const LEAF_BUDGET: usize = 220;
 const CHILD_STEP: usize = 30;
 const VIEWBOX_HALF: f64 = 550.0;
@@ -35,105 +39,91 @@ const LABELLED_INNER_DEPTH: usize = 2;
 const DOT_RADIUS: f64 = 2.6;
 const COLLAPSED_RADIUS: f64 = 3.0;
 
-#[derive(Default)]
-struct CountCache {
-    filter: Option<Filter>,
-    children: HashMap<usize, Vec<TaxonSummary>>,
-    roots: HashMap<usize, TaxonSummary>,
-}
-
-impl CountCache {
-    /// Sets the filter and discards counts for a different selection.
-    fn set_filter(&mut self, filter: Option<Filter>) {
-        if self.filter != filter {
-            self.filter = filter;
-            self.children.clear();
-            self.roots.clear();
-        }
-    }
-
-    fn children(&mut self, atlas: &Atlas, parent: usize) -> &[TaxonSummary] {
-        self.children
-            .entry(parent)
-            .or_insert_with(|| atlas.child_summaries(parent, self.filter.as_ref()))
-    }
-
-    fn root_counts(&mut self, atlas: &Atlas, root: usize) -> Counts {
-        let summary = self
-            .roots
-            .entry(root)
-            .or_insert_with(|| atlas.taxon_summary(root, self.filter.as_ref()));
-        Counts::from(&*summary)
-    }
-
-    fn has_children(&self, atlas: &Atlas, taxon: usize) -> bool {
-        self.children.get(&taxon).map_or_else(
-            || !atlas.children(taxon).is_empty(),
-            |children| !children.is_empty(),
-        )
-    }
-}
-
+/// The nodes the reader opened or closed, and how many nodes are shown below each.
 #[derive(Default)]
 struct Disclosure {
-    expanded: HashMap<usize, bool>,
-    caps: HashMap<usize, usize>,
+    expanded: HashMap<Node, bool>,
+    caps: HashMap<Node, usize>,
 }
 
 impl Disclosure {
-    fn cap(&self, parent: usize) -> usize {
+    fn cap(&self, parent: Node) -> usize {
         self.caps.get(&parent).copied().unwrap_or(CHILD_STEP)
     }
 
-    fn show_more(&mut self, parent: usize) {
+    fn show_more(&mut self, parent: Node) {
         *self.caps.entry(parent).or_insert(CHILD_STEP) += CHILD_STEP;
+    }
+}
+
+/// The lens that leads, the root of each tree and the nodes opened in each, kept while a tree is not drawn.
+#[derive(Clone, Copy)]
+pub(crate) struct Lead {
+    lenses: Signal<Lenses>,
+    chemistry: Signal<Disclosure>,
+    taxonomy: Signal<Disclosure>,
+}
+
+impl Lead {
+    /// The state of a page that opens, with a Similarity lens when the atlas holds a layout.
+    pub(crate) fn new(similarity: bool) -> Self {
+        Self {
+            lenses: Signal::new(Lenses::new(similarity)),
+            chemistry: Signal::new(Disclosure::default()),
+            taxonomy: Signal::new(Disclosure::default()),
+        }
+    }
+
+    /// The lens that leads and the roots of the trees.
+    pub(crate) fn lenses(self) -> Lenses {
+        (self.lenses)()
+    }
+
+    /// The nodes opened in `tree`.
+    fn disclosure(self, tree: Tree) -> Signal<Disclosure> {
+        match tree {
+            Tree::Chemistry => self.chemistry,
+            Tree::Taxonomy => self.taxonomy,
+        }
+    }
+
+    /// Takes the lenses through `event`. A tree that is rooted anew, or focused again, forgets its opened nodes.
+    pub(crate) fn send(mut self, event: Event) {
+        let before = *self.lenses.peek();
+        let after = before.after(event);
+        for tree in [Tree::Chemistry, Tree::Taxonomy] {
+            let focused = matches!(event, Event::Focus(focused, _) if focused == tree);
+            if focused || before.root(tree) != after.root(tree) {
+                self.disclosure(tree).set(Disclosure::default());
+            }
+        }
+        if after != before {
+            self.lenses.set(after);
+        }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum NodeKind {
-    Taxon(usize),
-    More { parent: usize, hidden: usize },
+    Node(Node),
+    More { parent: Node, hidden: usize },
 }
 
 impl NodeKind {
     fn on_path(self, lineage: &[usize]) -> bool {
-        matches!(self, Self::Taxon(taxon) if lineage.contains(&taxon))
+        matches!(self, Self::Node(Some(node)) if lineage.contains(&node))
     }
 
     fn key(self) -> String {
         match self {
-            Self::Taxon(taxon) => taxon.to_string(),
-            Self::More { parent, .. } => format!("more-{parent}"),
+            Self::Node(Some(node)) => node.to_string(),
+            Self::Node(None) => "whole".to_owned(),
+            Self::More {
+                parent: Some(parent),
+                ..
+            } => format!("more-{parent}"),
+            Self::More { parent: None, .. } => "more".to_owned(),
         }
-    }
-}
-
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-struct Counts {
-    structures: usize,
-    shares: [usize; PATHWAY_COUNT],
-}
-
-impl From<&TaxonSummary> for Counts {
-    fn from(summary: &TaxonSummary) -> Self {
-        Self {
-            structures: summary.structures,
-            shares: summary.shares,
-        }
-    }
-}
-
-impl Counts {
-    fn across_taxa(summaries: &[TaxonSummary]) -> Self {
-        let mut counts = Self::default();
-        for summary in summaries {
-            counts.structures += summary.structures;
-            for (sum, share) in counts.shares.iter_mut().zip(summary.shares) {
-                *sum += share;
-            }
-        }
-        counts
     }
 }
 
@@ -145,24 +135,24 @@ struct VisibleNode {
     expandable: bool,
 }
 
-/// Opens the largest eligible clades without exceeding the budget of drawn leaves.
+/// Opens the largest nodes that fit without exceeding the budget of drawn leaves.
 fn initial_expansions(
     atlas: &Atlas,
-    cache: &mut CountCache,
-    root: usize,
+    counted: &mut Counted,
+    root: Node,
     leaf_budget: usize,
-) -> HashSet<usize> {
+) -> HashSet<Node> {
     let mut open = HashSet::new();
     let mut candidates = BinaryHeap::from([(0, Reverse(root))]);
     let mut leaves = 1;
     while leaves < leaf_budget {
-        let Some((_, Reverse(taxon))) = candidates.pop() else {
+        let Some((_, Reverse(node))) = candidates.pop() else {
             break;
         };
-        if atlas.children(taxon).is_empty() {
+        if !counted.has_children(atlas, node) {
             continue;
         }
-        let children = cache.children(atlas, taxon);
+        let children = counted.children(atlas, node);
         let visible = children.len().min(CHILD_STEP);
         let aggregate = usize::from(visible < children.len());
         let expanded_leaves = leaves - 1 + visible + aggregate;
@@ -170,12 +160,11 @@ fn initial_expansions(
             continue;
         }
         leaves = expanded_leaves;
-        open.insert(taxon);
+        open.insert(node);
         candidates.extend(
             children[..visible]
                 .iter()
-                .filter(|child| !atlas.children(child.taxon).is_empty())
-                .map(|child| (child.structures, Reverse(child.taxon))),
+                .map(|child| (child.structures, Reverse(Some(child.node)))),
         );
     }
     open
@@ -184,31 +173,26 @@ fn initial_expansions(
 /// Emits real and aggregate nodes in preorder under the current disclosure.
 fn visible_nodes(
     atlas: &Atlas,
-    cache: &mut CountCache,
-    root: usize,
-    defaults: &HashSet<usize>,
+    counted: &mut Counted,
+    root: Node,
+    defaults: &HashSet<Node>,
     disclosure: &Disclosure,
 ) -> Vec<VisibleNode> {
     let mut nodes = Vec::new();
-    let mut pending = vec![(
-        NodeKind::Taxon(root),
-        cache.root_counts(atlas, root),
-        None,
-        0,
-    )];
+    let mut pending = vec![(NodeKind::Node(root), counted.counts(atlas, root), None, 0)];
     while let Some((kind, counts, parent, depth)) = pending.pop() {
         let mut expandable = false;
         let mut leaf = true;
-        if let NodeKind::Taxon(taxon) = kind {
-            expandable = cache.has_children(atlas, taxon);
+        if let NodeKind::Node(node) = kind {
+            expandable = counted.has_children(atlas, node);
             let open = disclosure
                 .expanded
-                .get(&taxon)
+                .get(&node)
                 .copied()
-                .unwrap_or_else(|| defaults.contains(&taxon));
+                .unwrap_or_else(|| defaults.contains(&node));
             if expandable && open {
-                let children = cache.children(atlas, taxon);
-                let cap = children.len().min(disclosure.cap(taxon));
+                let children = counted.children(atlas, node);
+                let cap = children.len().min(disclosure.cap(node));
                 let (shown, hidden) = children.split_at(cap);
                 leaf = shown.is_empty();
                 expandable = !leaf;
@@ -216,17 +200,17 @@ fn visible_nodes(
                 if !hidden.is_empty() {
                     pending.push((
                         NodeKind::More {
-                            parent: taxon,
+                            parent: node,
                             hidden: hidden.len(),
                         },
-                        Counts::across_taxa(hidden),
+                        Counts::across(hidden),
                         parent,
                         depth + 1,
                     ));
                 }
                 pending.extend(shown.iter().rev().map(|child| {
                     (
-                        NodeKind::Taxon(child.taxon),
+                        NodeKind::Node(Some(child.node)),
                         child.into(),
                         parent,
                         depth + 1,
@@ -294,30 +278,27 @@ impl Drawing {
 
 #[derive(Clone, Copy)]
 struct Actions {
-    root: Signal<usize>,
-    disclosure: Signal<Disclosure>,
+    tree: Tree,
+    lead: Lead,
     view: View,
 }
 
 impl Actions {
-    fn focus(mut self, taxon: usize) {
-        self.disclosure.set(Disclosure::default());
-        self.root.set(taxon);
+    /// Draws the tree from `node`, or from its top without one.
+    fn focus(self, node: Node) {
+        self.lead.send(Event::Focus(self.tree, node));
     }
 }
 
+/// The large panel of a lens that leads with one of the two hierarchies.
 #[component]
-pub(crate) fn Dendrogram() -> Element {
+pub(crate) fn Dendrogram(tree: Tree) -> Element {
     let atlas = use_context::<Rc<Atlas>>();
     let view = use_context::<View>();
-    let root = use_signal(|| LIFE);
-    let disclosure = use_signal(Disclosure::default);
-    let actions = Actions {
-        root,
-        disclosure,
-        view,
-    };
-    let cache = use_hook(|| Rc::new(RefCell::new(CountCache::default())));
+    let lead = use_context::<Lead>();
+    let actions = Actions { tree, lead, view };
+    let disclosure = lead.disclosure(tree);
+    let counted = use_hook(|| Rc::new(RefCell::new(Counted::new(tree))));
     let pathway_classes = use_hook(|| {
         Rc::new(
             atlas
@@ -328,26 +309,29 @@ pub(crate) fn Dendrogram() -> Element {
                 .collect::<Vec<_>>(),
         )
     });
+    let basis = use_memo({
+        let atlas = Rc::clone(&atlas);
+        move || Rc::new(view.basis(tree, &atlas))
+    });
+    let root = use_memo(move || lead.lenses().root(tree).or(tree.top()));
     let defaults = use_memo({
         let atlas = Rc::clone(&atlas);
-        let cache = Rc::clone(&cache);
+        let counted = Rc::clone(&counted);
         move || {
-            let filter = view.chemistry_filter(atlas.index());
-            let mut cache = cache.borrow_mut();
-            cache.set_filter(filter);
-            initial_expansions(&atlas, &mut cache, root(), LEAF_BUDGET)
+            let mut counted = counted.borrow_mut();
+            counted.set_basis(&basis.read());
+            initial_expansions(&atlas, &mut counted, root(), LEAF_BUDGET)
         }
     });
     let drawing = use_memo({
         let atlas = Rc::clone(&atlas);
         move || {
             let defaults = defaults.read();
-            let filter = view.chemistry_filter(atlas.index());
-            let mut cache = cache.borrow_mut();
-            cache.set_filter(filter);
+            let mut counted = counted.borrow_mut();
+            counted.set_basis(&basis.read());
             Drawing::new(visible_nodes(
                 &atlas,
-                &mut cache,
+                &mut counted,
                 root(),
                 &defaults,
                 &disclosure.read(),
@@ -356,41 +340,61 @@ pub(crate) fn Dendrogram() -> Element {
     });
     let index = atlas.index();
     let root = root();
-    let crumbs = atlas.lineage(root);
-    let selected = view.selected_taxon();
+    let crumbs = tree
+        .top()
+        .is_none()
+        .then_some(None)
+        .into_iter()
+        .chain(
+            root.map(|root| tree.lineage(&atlas, root))
+                .unwrap_or_default()
+                .into_iter()
+                .map(Some),
+        )
+        .collect::<Vec<Node>>();
+    let name_of = |node: Node| node.map_or(tree.whole(), |node| tree.name(index, node));
+    let selected = view.selected(tree);
     let selected_path = selected
-        .map(|taxon| atlas.lineage(taxon))
+        .map(|node| tree.lineage(&atlas, node))
         .unwrap_or_default();
     let drawing = drawing.read();
     let side = 2.0 * VIEWBOX_HALF;
+    let (title, hint) = match tree {
+        Tree::Chemistry => (
+            "Biosynthetic origin",
+            "The pathways that supply the core skeleton, then its building blocks, their numbers and the partners that hang on it through esters or ethers. Methyl and sugar units are left out. Select a name to filter the atlas. Use the dots to open or close a node, or double-click a node to focus on it.",
+        ),
+        Tree::Taxonomy => (
+            "Tree of life",
+            "Select a name to filter the atlas. Use the dots to open or close clades, or double-click a taxon to focus on it.",
+        ),
+    };
 
     rsx! {
         section { class: "card dendrogram",
-            h2 { "Tree of life" }
-            p { class: "hint",
-                "Select a name to filter the atlas. Use the dots to open or close clades, or double-click a taxon to focus on it."
-            }
+            h2 { {title} }
+            p { class: "hint", {hint} }
             nav { class: "dendrogram-controls", aria_label: "Focus lineage",
                 for ancestor in crumbs {
                     button {
-                        key: "{ancestor}",
+                        key: "{NodeKind::Node(ancestor).key()}",
                         class: "link",
                         aria_current: if ancestor == root { "location" },
                         onclick: move |_| actions.focus(ancestor),
-                        {index.taxa[ancestor].name.as_str()}
+                        {name_of(ancestor)}
                     }
                 }
             }
             div { class: "controls",
-                if let Some(taxon) = selected {
-                    button { onclick: move |_| actions.focus(taxon), "Focus on {index.taxa[taxon].name}" }
+                if let Some(node) = selected {
+                    button { onclick: move |_| actions.focus(Some(node)), "Focus on {tree.name(index, node)}" }
                 }
-                button { onclick: move |_| actions.focus(LIFE), "Reset" }
+                button { onclick: move |_| actions.focus(None), "Reset" }
             }
             svg {
                 class: "dendrogram-graphic",
                 view_box: "-{VIEWBOX_HALF} -{VIEWBOX_HALF} {side} {side}",
-                "aria-label": "Circular dendrogram rooted at {index.taxa[root].name}",
+                "aria-label": "Circular dendrogram rooted at {name_of(root)}",
                 for entry in &drawing.nodes {
                     if let Some(path) = &entry.path {
                         path {
@@ -413,19 +417,20 @@ pub(crate) fn Dendrogram() -> Element {
 
 #[derive(Clone, Copy)]
 enum NodeAction {
-    Toggle { taxon: usize, leaf: bool },
-    Select(usize),
-    More(usize),
+    Toggle { node: Node, leaf: bool },
+    Select(Node),
+    More(Node),
 }
 
 impl NodeAction {
-    fn run(self, mut actions: Actions) {
+    fn run(self, actions: Actions) {
+        let mut disclosure = actions.lead.disclosure(actions.tree);
         match self {
-            Self::Toggle { taxon, leaf } => {
-                actions.disclosure.write().expanded.insert(taxon, leaf);
+            Self::Toggle { node, leaf } => {
+                disclosure.write().expanded.insert(node, leaf);
             }
-            Self::Select(taxon) => actions.view.select_taxon(taxon),
-            Self::More(parent) => actions.disclosure.write().show_more(parent),
+            Self::Select(node) => actions.view.select(actions.tree, node),
+            Self::More(parent) => disclosure.write().show_more(parent),
         }
     }
 }
@@ -450,27 +455,39 @@ fn render_node(
     let node = &entry.node;
     let count = node.counts.structures;
     let grouped_name;
+    let tree = actions.tree;
     let (name, description, selection, focus) = match node.kind {
-        NodeKind::Taxon(taxon) => {
-            let record = &index.taxa[taxon];
+        NodeKind::Node(Some(position)) => {
+            let name = tree.name(index, position);
+            let rank = tree.rank(index, position);
             (
-                record.name.as_str(),
-                format!("{} ({}) · {count} structures", record.name, record.rank),
-                NodeAction::Select(taxon),
-                Some(taxon),
+                name,
+                if rank.is_empty() {
+                    format!("{name} · {count} structures")
+                } else {
+                    format!("{name} ({rank}) · {count} structures")
+                },
+                NodeAction::Select(Some(position)),
+                Some(Some(position)),
             )
         }
+        NodeKind::Node(None) => (
+            tree.whole(),
+            format!("{} · {count} structures", tree.whole()),
+            NodeAction::Select(None),
+            Some(None),
+        ),
         NodeKind::More { parent, hidden } => {
             grouped_name = format!("{hidden} more");
             (
                 grouped_name.as_str(),
-                format!("{hidden} more taxa · {count} structures counted across those taxa"),
+                format!("{hidden} more · {count} structures counted across them"),
                 NodeAction::More(parent),
                 None,
             )
         }
     };
-    let class = if selected.is_some() && selected == focus {
+    let class = if selected.is_some() && focus == Some(selected) {
         "dendrogram-node selected"
     } else if node.kind.on_path(selected_path) {
         "dendrogram-node on-path"
@@ -490,8 +507,8 @@ fn render_node(
         g {
             class,
             ondoubleclick: move |_| {
-                if let Some(taxon) = focus {
-                    actions.focus(taxon);
+                if let Some(node) = focus {
+                    actions.focus(node);
                 }
             },
             {svg_title(&description)}
@@ -541,19 +558,25 @@ fn render_dot(
     actions: Actions,
 ) -> Element {
     let (class, radius, label, action) = match node.kind {
-        NodeKind::Taxon(taxon) if node.expandable && node.layout.leaf => (
+        NodeKind::Node(position) if node.expandable && node.layout.leaf => (
             "dendrogram-dot collapsed",
             COLLAPSED_RADIUS,
             "Expand",
-            NodeAction::Toggle { taxon, leaf: true },
+            NodeAction::Toggle {
+                node: position,
+                leaf: true,
+            },
         ),
-        NodeKind::Taxon(taxon) if node.expandable => (
+        NodeKind::Node(position) if node.expandable => (
             "dendrogram-dot",
             DOT_RADIUS,
             "Collapse",
-            NodeAction::Toggle { taxon, leaf: false },
+            NodeAction::Toggle {
+                node: position,
+                leaf: false,
+            },
         ),
-        NodeKind::Taxon(_) => ("dendrogram-dot", DOT_RADIUS, "Select", selection),
+        NodeKind::Node(_) => ("dendrogram-dot", DOT_RADIUS, "Select", selection),
         NodeKind::More { .. } => ("dendrogram-dot", DOT_RADIUS, "Show", selection),
     };
     rsx! {
@@ -655,14 +678,16 @@ fn render_leaf(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
+    use core::ops::Range;
+    use std::{collections::HashSet, rc::Rc};
 
-    use biosynthesizer_atlas::{Atlas, Index, PATHWAY_COUNT, Source, Taxon};
-
+    use biosynthesizer_atlas::{Atlas, Filter, Index, Origin, PATHWAY_COUNT, Source, Taxon};
     use dioxus::prelude::dioxus_core::TemplateNode;
 
-    use super::{
-        CountCache, Disclosure, Filter, NodeKind, initial_expansions, svg_title, visible_nodes,
+    use super::{Disclosure, Node, NodeKind, initial_expansions, svg_title, visible_nodes};
+    use crate::{
+        hierarchy::{Basis, Counted},
+        lens::Tree,
     };
 
     #[test]
@@ -678,7 +703,12 @@ mod tests {
         ));
     }
 
-    fn make_atlas(taxa: &[(Option<usize>, &[u32])], structure_count: usize) -> Atlas {
+    /// Builds an atlas from the parent and the structures of each taxon, and the parent and the structure range of each node of the biosynthetic hierarchy.
+    fn make_atlas(
+        taxa: &[(Option<usize>, &[u32])],
+        origins: &[(Option<usize>, Range<usize>)],
+        structure_count: usize,
+    ) -> Atlas {
         let mut pairs = Vec::new();
         let mut pair_count = 0;
         let taxa = taxa
@@ -697,6 +727,15 @@ mod tests {
                 }
             })
             .collect();
+        let origins = origins
+            .iter()
+            .enumerate()
+            .map(|(origin, (parent, structures))| Origin {
+                label: format!("Origin {origin:03}"),
+                parent: *parent,
+                structures: structures.clone(),
+            })
+            .collect();
         let index = Index {
             source: Source {
                 title: String::new(),
@@ -706,7 +745,7 @@ mod tests {
                 organisms: 0,
             },
             pathways: Vec::new(),
-            origins: Vec::new(),
+            origins,
             taxa,
             structure_count,
             chunk_size: structure_count,
@@ -717,8 +756,15 @@ mod tests {
             .expect("atlas fixture fits together")
     }
 
+    /// The nodes opened at first for `tree` drawn from `root` under `basis`, with room for three leaves.
+    fn opened(atlas: &Atlas, tree: Tree, root: Node, basis: Basis) -> HashSet<Node> {
+        let mut counted = Counted::new(tree);
+        counted.set_basis(&Rc::new(basis));
+        initial_expansions(atlas, &mut counted, root, 3)
+    }
+
     #[test]
-    fn overview_expands_the_largest_clade_that_fits_and_recounts_after_filtering() {
+    fn overview_expands_the_largest_node_that_fits_and_recounts_under_another_basis() {
         let atlas = make_atlas(
             &[
                 (None, &[0, 1, 2, 3, 4, 5]),
@@ -729,17 +775,41 @@ mod tests {
                 (Some(2), &[4]),
                 (Some(2), &[5]),
             ],
+            &[
+                (None, 0..4),
+                (Some(0), 0..2),
+                (Some(0), 2..4),
+                (None, 4..6),
+                (Some(3), 4..5),
+                (Some(3), 5..6),
+            ],
             6,
         );
-        let mut cache = CountCache::default();
         assert_eq!(
-            initial_expansions(&atlas, &mut cache, 0, 3),
-            HashSet::from([0, 1])
+            opened(&atlas, Tree::Taxonomy, Some(0), Basis::Taxonomy(None)),
+            HashSet::from([Some(0), Some(1)])
         );
-        cache.set_filter(Some(Filter::origin(4..6)));
         assert_eq!(
-            initial_expansions(&atlas, &mut cache, 0, 3),
-            HashSet::from([0, 2])
+            opened(
+                &atlas,
+                Tree::Taxonomy,
+                Some(0),
+                Basis::Taxonomy(Some(Filter::origin(4..6)))
+            ),
+            HashSet::from([Some(0), Some(2)])
+        );
+        assert_eq!(
+            opened(
+                &atlas,
+                Tree::Chemistry,
+                None,
+                Basis::Chemistry((0..6).collect())
+            ),
+            HashSet::from([None, Some(0)])
+        );
+        assert_eq!(
+            opened(&atlas, Tree::Chemistry, None, Basis::Chemistry(vec![4, 5])),
+            HashSet::from([None, Some(3)])
         );
     }
 
@@ -748,28 +818,41 @@ mod tests {
         let structure = [0];
         let mut taxa = vec![(None, structure.as_slice())];
         taxa.extend(core::iter::repeat_n((Some(0), structure.as_slice()), 32));
-        let atlas = make_atlas(&taxa, 1);
-        let mut cache = CountCache::default();
-        let defaults = HashSet::from([0]);
-        let mut disclosure = Disclosure::default();
-        let nodes = visible_nodes(&atlas, &mut cache, 0, &defaults, &disclosure);
-        let aggregate = nodes
-            .last()
-            .expect("an aggregate follows the visible children");
-        assert_eq!(
-            aggregate.kind,
-            NodeKind::More {
-                parent: 0,
-                hidden: 2
-            }
-        );
-        assert_eq!(aggregate.counts.structures, 2);
-        disclosure.show_more(0);
-        let nodes = visible_nodes(&atlas, &mut cache, 0, &defaults, &disclosure);
-        assert_eq!(
-            nodes.last().expect("last child is visible").kind,
-            NodeKind::Taxon(32)
-        );
-        assert_eq!(nodes[0].counts.structures, 1);
+        let origins: Vec<_> = (0..32).map(|origin| (None, origin..origin + 1)).collect();
+        let atlas = make_atlas(&taxa, &origins, 32);
+        for (tree, root, basis, last, whole) in [
+            (Tree::Taxonomy, Some(0), Basis::Taxonomy(None), 32, 1),
+            (
+                Tree::Chemistry,
+                None,
+                Basis::Chemistry((0..32).collect()),
+                31,
+                32,
+            ),
+        ] {
+            let mut counted = Counted::new(tree);
+            counted.set_basis(&Rc::new(basis));
+            let defaults = HashSet::from([root]);
+            let mut disclosure = Disclosure::default();
+            let nodes = visible_nodes(&atlas, &mut counted, root, &defaults, &disclosure);
+            let aggregate = nodes
+                .last()
+                .expect("an aggregate follows the visible children");
+            assert_eq!(
+                aggregate.kind,
+                NodeKind::More {
+                    parent: root,
+                    hidden: 2
+                }
+            );
+            assert_eq!(aggregate.counts.structures, 2);
+            disclosure.show_more(root);
+            let nodes = visible_nodes(&atlas, &mut counted, root, &defaults, &disclosure);
+            assert_eq!(
+                nodes.last().expect("last child is visible").kind,
+                NodeKind::Node(Some(last))
+            );
+            assert_eq!(nodes[0].counts.structures, whole);
+        }
     }
 }

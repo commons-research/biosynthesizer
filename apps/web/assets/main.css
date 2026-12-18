@@ -240,22 +240,49 @@ td.smiles {
   vertical-align: baseline;
 }
 
-.atlas {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
+.selection-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
-.atlas .card {
+.selection-bar button[aria-pressed="true"],
+.space button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lenses {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  align-items: start;
+  margin: 1rem 0;
+}
+
+.lenses .card {
   margin: 0;
-  max-height: 34rem;
-  overflow-y: auto;
+}
+
+.lens.lead {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.lens:not(.lead) {
+  grid-column: 2;
 }
 
 @media (max-width: 800px) {
-  .atlas {
+  .lenses {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lens.lead,
+  .lens:not(.lead) {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 
@@ -290,39 +317,14 @@ td.smiles {
   color: var(--muted);
 }
 
-.tree .bar,
-.tree .meter {
+.tree .bar {
   flex: 0 0 8rem;
   min-width: 0;
-}
-
-.toggle {
-  width: 1.4rem;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--muted);
-  flex: none;
 }
 
 .rank {
   color: var(--muted);
   font-size: 0.8em;
-}
-
-.meter {
-  display: flex;
-  height: 0.5rem;
-}
-
-.meter span {
-  flex-basis: 0;
-  background: var(--accent);
-  border-radius: 2px;
-}
-
-.meter span.rest {
-  background: none;
 }
 
 button.chip {
@@ -802,7 +804,10 @@ code.smarts {
   pointer-events: none;
 }
 
-.space button[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+.space-frame.compact {
+  height: 16rem;
+}
+
+.space-frame.compact .space-canvas {
+  cursor: default;
 }

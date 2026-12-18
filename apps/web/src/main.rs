@@ -9,6 +9,8 @@ mod classify;
 mod compound;
 mod dendrogram;
 mod download;
+mod hierarchy;
+mod lens;
 mod listener;
 mod proposal;
 mod radial;
@@ -16,6 +18,7 @@ mod reference;
 mod rules;
 mod space;
 mod structure;
+mod summary;
 
 use std::rc::Rc;
 
