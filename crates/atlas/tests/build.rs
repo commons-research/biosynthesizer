@@ -269,6 +269,56 @@ fn older_indexes_default_to_no_space() {
     assert!(!index.has_space);
 }
 
+#[test]
+fn older_indexes_default_origins_to_no_class() {
+    let index: Index = serde_json::from_str(
+        r#"{
+        "source": {"title": "LOTUS", "link": "", "licence": "CC0", "pairs": 1, "organisms": 1},
+        "pathways": [], "origins": [{"label":"terpenoid","parent":null,"structures":{"start":0,"end":1}}],
+        "taxa": [], "structure_count": 1, "chunk_size": 2, "wikidata_shards": 1
+    }"#,
+    )
+    .expect("an index without classes parses");
+    assert_eq!(index.origins[0].class, None);
+}
+
+#[test]
+fn an_even_split_between_terpenoid_classes_labels_the_common_family() {
+    let mint = ("Q156037", "Mentha piperita");
+    let records = [
+        record(1, LIMONENE, "limonene", mint, MINT),
+        record(
+            2,
+            "CC(C)CCCC(C)C1CCC2C3CC=C4CC(O)CCC4(C)C3CCC12C",
+            "cholesterol",
+            mint,
+            MINT,
+        ),
+    ];
+    let provenance = Provenance {
+        title: "Two terpenoids".to_owned(),
+        link: String::new(),
+        licence: "CC0".to_owned(),
+    };
+    let built = build(&records, provenance, 2, None).expect("atlas builds");
+    for (label, expected_lineage, expected_count) in [
+        ("terpenoid", "terpenoids and steroids", 2),
+        ("2 × C5", "terpenoids and steroids > monoterpenes", 1),
+    ] {
+        let origin = built
+            .index
+            .origins
+            .iter()
+            .find(|origin| origin.label == label)
+            .expect("origin exists");
+        let class = origin.class.as_ref().expect("origin has a majority class");
+        assert_eq!(
+            (class.lineage.as_str(), class.structures),
+            (expected_lineage, expected_count)
+        );
+    }
+}
+
 fn atlas() -> Atlas {
     let built = built();
     let pair_bytes: Vec<u8> = built

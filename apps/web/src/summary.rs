@@ -88,14 +88,14 @@ pub(crate) fn GroupSummary(tree: Tree) -> Element {
                         class: if selected == Some(summary.node) { "row selected" } else { "row" },
                         span {
                             class: "name",
-                            title: tree.name(index, summary.node),
+                            title: tree.tooltip(index, summary.node, summary.structures),
                             onclick: {
                                 let node = summary.node;
                                 move |_| view.select(tree, Some(node))
                             },
                             {tree.name(index, summary.node)}
                             " "
-                            span { class: "rank", {tree.rank(index, summary.node)} }
+                            span { class: "rank", {tree.kind(index, summary.node)} }
                         }
                         span { class: "count", "{summary.structures}" }
                         ShareBar {

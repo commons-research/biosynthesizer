@@ -13,7 +13,7 @@ use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
 
 use crate::{
-    AtlasSpace, Detail, Index, Origin, PATHWAY_COUNT, Source, Taxon,
+    AtlasSpace, Detail, Index, Origin, OriginClass, PATHWAY_COUNT, Source, Taxon,
     space::{Space, lay_out},
     wikidata_shard,
 };
@@ -327,6 +327,31 @@ impl Tree {
 
 type ClassifiedRecord<'a> = (&'a Record, Classified);
 
+/// Finds the most specific class shared by more than half of the structures.
+///
+/// Any two strict-majority lineages must be nested, so the longest qualifying prefix is the most specific.
+fn majority_class<'a>(lineages: impl Iterator<Item = &'a str>) -> Option<OriginClass> {
+    let mut counts = HashMap::<&str, usize>::new();
+    let mut total = 0;
+    for lineage in lineages {
+        total += 1;
+        if !lineage.is_empty() {
+            for (separator, _) in lineage.match_indices(" > ") {
+                *counts.entry(&lineage[..separator]).or_default() += 1;
+            }
+            *counts.entry(lineage).or_default() += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .filter(|&(_, structures)| structures > total / 2)
+        .max_by_key(|(lineage, _)| lineage.len())
+        .map(|(lineage, structures)| OriginClass {
+            lineage: lineage.to_owned(),
+            structures,
+        })
+}
+
 /// Orders the structures along the biosynthetic hierarchy and describes its nodes.
 ///
 /// Siblings come largest first, and the structures of one node are ordered by name.
@@ -384,6 +409,11 @@ fn arrange_level<'a, 'b>(
             label: label.to_owned(),
             parent,
             structures: start..start,
+            class: majority_class(
+                group
+                    .iter()
+                    .map(|(_, classified)| classified.class.as_str()),
+            ),
         });
         arrange_level(group, depth + 1, Some(position), ordered, origins);
         origins[position].structures.end = ordered.len();
@@ -840,4 +870,33 @@ pub fn write(built: &Built, directory: &Path) -> Result<(), BuildError> {
         serde_json::to_writer(create(&path)?, positions)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::majority_class;
+
+    #[test]
+    fn a_class_must_cover_more_than_half_of_all_structures() {
+        for (lineages, expected) in [
+            (
+                &["A > B > C", "A > B > C", "A > B > D"][..],
+                Some(("A > B > C", 2)),
+            ),
+            (&["A > B", "A > C", "D"][..], Some(("A", 2))),
+            (&["A > B > C", "A > B", "A > D", ""][..], Some(("A", 3))),
+            (&["A > B > C", "A > B > D"][..], Some(("A > B", 2))),
+            (&["A", "B"][..], None),
+            (&["A", ""][..], None),
+            (&[][..], None),
+        ] {
+            let class = majority_class(lineages.iter().copied());
+            assert_eq!(
+                class
+                    .as_ref()
+                    .map(|class| (class.lineage.as_str(), class.structures)),
+                expected
+            );
+        }
+    }
 }
