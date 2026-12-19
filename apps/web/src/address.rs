@@ -86,6 +86,13 @@ pub(crate) fn scroll_script(ids: &[&str]) -> String {
     )
 }
 
+/// Brings the top of the page into view, where the tabs are.
+pub(crate) fn scroll_to_top() {
+    if let Some(window) = web_sys::window() {
+        window.scroll_to_with_x_and_y(0.0, 0.0);
+    }
+}
+
 /// Brings the element with this `id` into view, without moving the page when it already shows.
 pub(crate) fn scroll_to(id: &str) {
     let element = web_sys::window()

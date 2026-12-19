@@ -51,10 +51,14 @@ enum Destination {
         class: Option<Class>,
     },
     Compound(Compound),
+    /// The LOTUS atlas, narrowed to the organism of this Wikidata item.
+    Atlas {
+        organism: String,
+    },
 }
 
 impl Destination {
-    /// Reads an escaped fragment such as `smiles=CCO&name=ethanol`, `rule=secologanin-unit`, `class=terpenoid%20indole%20alkaloids` or `rules`.
+    /// Reads an escaped fragment such as `smiles=CCO&name=ethanol`, `rule=secologanin-unit`, `class=terpenoid%20indole%20alkaloids`, `taxon=Q156037` or `rules`.
     ///
     /// A rule or a class name the catalogue does not hold, like any other fragment, leads to the Classify tab.
     fn from_fragment(fragment: &str) -> Self {
@@ -88,11 +92,18 @@ impl Destination {
                 class: Some(class),
             };
         }
+        if let Some(item) = fragment.strip_prefix("taxon=")
+            && biosynthesizer_atlas::wikidata_item_number(item).is_some()
+        {
+            return Self::Atlas {
+                organism: item.to_owned(),
+            };
+        }
         Self::Classify
     }
 }
 
-/// The tab on show, the rule and the class the Rules tab details and the structure of the page an address opened, shared so that a result can open them.
+/// The tab on show, the rule and the class the Rules tab details, the organism an address asked the atlas for and the structure of the page an address opened, shared so that a result can open them.
 #[derive(Clone, Copy)]
 pub(crate) struct Navigation {
     tab: Signal<Tab>,
@@ -101,11 +112,16 @@ pub(crate) struct Navigation {
     /// Address fragment of the Rules tab, which names what was opened last.
     rules_fragment: Signal<String>,
     rules_opened: Signal<bool>,
+    /// Address fragment of the atlas tab, which names the organism selected there.
+    atlas_fragment: Signal<String>,
+    atlas_opened: Signal<bool>,
+    /// Wikidata item of the organism an address asked the atlas for last.
+    organism: Signal<Option<String>>,
     compound: Signal<Option<Compound>>,
 }
 
 impl Navigation {
-    /// Shows what the page address names, as in `#rule=secologanin-unit`, `#class=lignans`, `#rules` or `#smiles=CCO`.
+    /// Shows what the page address names, as in `#rule=secologanin-unit`, `#class=lignans`, `#rules`, `#taxon=Q156037` or `#smiles=CCO`.
     fn from_address() -> Self {
         let navigation = Self {
             tab: Signal::new(Tab::Classify),
@@ -113,6 +129,9 @@ impl Navigation {
             class: Signal::new(None),
             rules_fragment: Signal::new("rules".to_owned()),
             rules_opened: Signal::new(false),
+            atlas_fragment: Signal::new(String::new()),
+            atlas_opened: Signal::new(false),
+            organism: Signal::new(None),
             compound: Signal::new(None),
         };
         navigation.follow_address();
@@ -135,7 +154,30 @@ impl Navigation {
                 self.compound.set(Some(compound));
                 self.tab.set(Tab::Compound);
             }
+            Destination::Atlas { organism } => {
+                self.organism.set(Some(organism));
+                self.atlas_fragment.set(fragment);
+                self.atlas_opened.set(true);
+                self.tab.set(Tab::Atlas);
+                address::scroll_to_top();
+            }
         }
+    }
+
+    /// Wikidata item of the organism an address asked the atlas for last.
+    pub(crate) fn organism(self) -> Option<String> {
+        (self.organism)()
+    }
+
+    /// Records the address fragment that names the selection of the atlas tab, and writes it to the page address while that tab shows.
+    pub(crate) fn set_atlas_fragment(mut self, fragment: String) {
+        if *self.atlas_fragment.peek() == fragment {
+            return;
+        }
+        if *self.tab.peek() == Tab::Atlas {
+            address::set_fragment(&fragment);
+        }
+        self.atlas_fragment.set(fragment);
     }
 
     /// Name of the rule the Rules tab details.
@@ -176,7 +218,11 @@ impl Navigation {
                     address::set_fragment(&compound.fragment());
                 }
             }
-            Tab::Classify | Tab::Atlas => address::set_fragment(""),
+            Tab::Atlas => {
+                address::set_fragment(&self.atlas_fragment.peek());
+                self.atlas_opened.set(true);
+            }
+            Tab::Classify => address::set_fragment(""),
         }
     }
 }
@@ -193,7 +239,6 @@ fn App() -> Element {
     });
     let tab = navigation.tab;
     let compound = navigation.compound.read().clone();
-    let mut atlas_opened = use_signal(|| false);
     let title = match (&compound, tab()) {
         (Some(compound), Tab::Compound) => format!("{} · biosynthesizer", compound.title()),
         _ => "biosynthesizer".to_owned(),
@@ -223,10 +268,7 @@ fn App() -> Element {
                 }
                 button {
                     class: if tab() == Tab::Atlas { "active" },
-                    onclick: move |_| {
-                        atlas_opened.set(true);
-                        navigation.show(Tab::Atlas);
-                    },
+                    onclick: move |_| navigation.show(Tab::Atlas),
                     "LOTUS atlas"
                 }
                 button {
@@ -248,7 +290,7 @@ fn App() -> Element {
                 }
             }
             div { hidden: tab() != Tab::Classify, classify::Classifier {} }
-            if atlas_opened() {
+            if (navigation.atlas_opened)() {
                 div { hidden: tab() != Tab::Atlas, atlas::Explorer {} }
             }
             if (navigation.rules_opened)() {
@@ -283,6 +325,16 @@ mod tests {
     }
 
     #[test]
+    fn a_taxon_fragment_with_a_wikidata_item_opens_the_atlas_on_that_organism() {
+        assert_eq!(
+            Destination::from_fragment("taxon=Q156037"),
+            Destination::Atlas {
+                organism: "Q156037".to_owned()
+            }
+        );
+    }
+
+    #[test]
     fn rule_and_class_fragments_open_the_rules_tab_and_any_other_fragment_the_classify_tab() {
         let rule = biosynthesizer::rules()[0].name();
         assert_eq!(
@@ -305,6 +357,9 @@ mod tests {
             "class=no%20such%20class",
             "atlas",
             "smiles=",
+            "taxon=",
+            "taxon=Mentha%20piperita",
+            "taxon=P31",
         ] {
             assert_eq!(
                 Destination::from_fragment(fragment),
