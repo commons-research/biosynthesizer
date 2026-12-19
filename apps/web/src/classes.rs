@@ -151,7 +151,7 @@ pub(crate) fn Catalogue() -> Element {
                 }
             }
             match selected {
-                Some(class) => class_card(class, &cases, &attributor, navigation),
+                Some(class) => class_card(class, &cases, &attributor, &navigation),
                 None => rsx! {
                     section { class: "card",
                         h2 { "Class" }
@@ -168,8 +168,9 @@ fn class_card(
     class: Class,
     cases: &[Case],
     attributor: &Attributor,
-    navigation: Navigation,
+    navigation: &Navigation,
 ) -> Element {
+    let navigation = *navigation;
     let lineage = class.lineage();
     let rows: Vec<(usize, &'static ClassRule)> = class_rules()
         .iter()
