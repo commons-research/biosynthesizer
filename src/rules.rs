@@ -273,6 +273,16 @@ const fn template(
 
 const BUILDING_BLOCKS: Reference = Reference(&[Citation::dewick(2, "the building blocks")]);
 const ACETATE: Reference = Reference(&[Citation::dewick(3, "the acetate pathway")]);
+const ALKYLRESORCINOL: Reference = Reference(&[
+    Citation::dewick(
+        2,
+        "p. 12, fig. 2.3, the units of tetrahydrocannabinolic acid",
+    ),
+    Citation::dewick(
+        3,
+        "p. 119, fig. 3.93, olivetolic acid from a hexanoate starter and three malonate units",
+    ),
+]);
 const SHIKIMATE: Reference = Reference(&[Citation::dewick(4, "the shikimate pathway")]);
 const TERPENOID: Reference = Reference(&[Citation::dewick(
     5,
@@ -1330,12 +1340,20 @@ pub(crate) const RULES: &[Rule] = &[
         "c1ccc2occc2c1",
     ),
     template(
+        "alkylresorcinol-ring",
+        "An aromatic ring with oxygen on alternate carbons, a carbon chain on the third and hydrogen on both ring carbons beside the chain, as in olivetol. The ring carbon bearing the chain is left to the chain, whose starter unit it closes, and one ring carbon beside it, the one that lost the carboxyl, is a one-carbon acetate unit.",
+        ALKYLRESORCINOL,
+        "[c:1]1([#8])[c;!$(c[#8]):1][c:2]([#8])[cH1:2][c;$(c-[#6])][cH1:3]1",
+        &[(1, C2), (2, C2), (3, C2)],
+        "CCCCCc1cc(O)cc(O)c1",
+    ),
+    template(
         "meta-oxygenated-ring",
-        "An aromatic ring with oxygen on alternate carbons, made of three acetate units, as in orcinol.",
+        "An aromatic ring with oxygen on alternate carbons, made of three acetate units, as in resorcinol.",
         ACETATE,
         "[c:1]1([#8])[c;!$(c[#8]):1][c:2]([#8])[c;!$(c[#8]):2][c:3][c;!$(c[#8]):3]1",
         &[(1, C2), (2, C2), (3, C2)],
-        "Cc1cc(O)cc(O)c1",
+        "Oc1cccc(O)c1",
     ),
     template(
         "c6c3",

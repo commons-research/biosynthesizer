@@ -737,3 +737,79 @@ fn a_single_aspidospermane_reads_as_before() {
     assert_eq!(tabersonine.carbons(Pathway::Shikimate), 10);
     assert_eq!(tabersonine.unassigned_carbons().len(), 0);
 }
+
+/// The acetate units of an attribution, each as its sorted atoms.
+fn acetate_units(smiles: &str) -> Vec<Vec<usize>> {
+    Attributor::new()
+        .attribute(smiles)
+        .expect("the structure parses")
+        .units()
+        .iter()
+        .filter(|unit| unit.block() == BuildingBlock::C2)
+        .map(|unit| {
+            let mut atoms = unit.atoms().to_vec();
+            atoms.sort_unstable();
+            atoms
+        })
+        .collect()
+}
+
+/// A decarboxylated alkylresorcinol and where its starter unit lies.
+struct Alkylresorcinol {
+    name: &'static str,
+    smiles: &'static str,
+    /// The pairs of the starter chain, counted from its end, the last closing on the ring.
+    starter: &'static [[usize; 2]],
+    /// The two ring carbons beside the substituted one, of which one bore the carboxyl.
+    beside: [usize; 2],
+}
+
+#[test]
+fn the_ring_carbon_bearing_the_chain_of_a_resorcinol_is_one_unit_with_its_first_chain_carbon() {
+    let cases = [
+        Alkylresorcinol {
+            name: "tetrahydrocannabinol",
+            smiles: "CCCCCc1cc(O)c2c(c1)OC(C)(C)C1CCC(C)=CC21",
+            starter: &[[0, 1], [2, 3], [4, 5]],
+            beside: [6, 11],
+        },
+        Alkylresorcinol {
+            name: "cannabidiol",
+            smiles: "CCCCCC1=CC(=C(C(=C1)O)C2C=C(CCC2C(=C)C)C)O",
+            starter: &[[0, 1], [2, 3], [4, 5]],
+            beside: [6, 10],
+        },
+        Alkylresorcinol {
+            name: "olivetol",
+            smiles: "CCCCCc1cc(O)cc(O)c1",
+            starter: &[[0, 1], [2, 3], [4, 5]],
+            beside: [6, 12],
+        },
+        Alkylresorcinol {
+            name: "orcinol",
+            smiles: "Cc1cc(O)cc(O)c1",
+            starter: &[[0, 1]],
+            beside: [2, 8],
+        },
+    ];
+    for Alkylresorcinol {
+        name,
+        smiles,
+        starter,
+        beside,
+    } in cases
+    {
+        let units = acetate_units(smiles);
+        for pair in starter {
+            assert!(
+                units.contains(&pair.to_vec()),
+                "{name}: atoms {pair:?} form no acetate unit, units {units:?}"
+            );
+        }
+        let single: Vec<&Vec<usize>> = units.iter().filter(|atoms| atoms.len() == 1).collect();
+        assert!(
+            single.len() == 1 && beside.contains(&single[0][0]),
+            "{name}: the one-carbon acetate unit is not beside the substituted ring carbon, units {units:?}"
+        );
+    }
+}
