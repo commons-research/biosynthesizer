@@ -7,6 +7,7 @@ use smiles_rs::{Smiles, bond::Bond};
 use crate::{
     BuildingBlock, Class, Error, Pathway, Reference,
     classification::Classifier,
+    fold::fold,
     packing::largest_disjoint_subset,
     rules::{AnchorBonds, FragmentLinks, RULES, Rule, RuleKind},
 };
@@ -321,6 +322,7 @@ enum Matcher {
         signs: Vec<CompiledQuery>,
     },
     Fragment,
+    Fold,
 }
 
 impl Default for Attributor {
@@ -432,6 +434,7 @@ fn compile(rule: &'static Rule) -> Matcher {
             }
         }
         RuleKind::Fragment { .. } => Matcher::Fragment,
+        RuleKind::Fold { .. } => Matcher::Fold,
     }
 }
 
@@ -459,6 +462,8 @@ struct Workspace<'a> {
     is_nitrogen: Vec<bool>,
     /// Carbons that hold a double bond to oxygen.
     is_acyl_carbon: Vec<bool>,
+    /// Carbons bonded to oxygen.
+    is_oxygenated_carbon: Vec<bool>,
     unit_of_atom: Vec<Option<usize>>,
     units: Vec<Unit>,
 }
@@ -493,6 +498,14 @@ impl<'a> Workspace<'a> {
         };
         let is_carbon = atoms_of(Element::C);
         let is_oxygen = atoms_of(Element::O);
+        let is_oxygenated_carbon = (0..atom_count)
+            .map(|atom| {
+                is_carbon[atom]
+                    && molecule
+                        .edges_for_node(atom)
+                        .any(|edge| is_oxygen[edge.source()] || is_oxygen[edge.target()])
+            })
+            .collect();
         let is_acyl_carbon = (0..atom_count)
             .map(|atom| {
                 is_carbon[atom]
@@ -508,6 +521,7 @@ impl<'a> Workspace<'a> {
             is_carbon,
             is_nitrogen: atoms_of(Element::N),
             is_acyl_carbon,
+            is_oxygenated_carbon,
             unit_of_atom: vec![None; atom_count],
             units: Vec::new(),
         }
@@ -798,7 +812,101 @@ impl<'a> Workspace<'a> {
                     }
                 }
             }
-            (Matcher::Fragment, _) => {}
+            (Matcher::Fold, RuleKind::Fold { reads }) => self.fold(compiled.rule, reads),
+            (Matcher::Fragment | Matcher::Fold, _) => {}
+        }
+    }
+
+    /// Reads the C2 units that the `reads` rules located on each carbon skeleton again as one folded chain.
+    ///
+    /// A unit the chain keeps stays with the rule that located it, and a new unit goes to `rule`.
+    fn fold(&mut self, rule: &'static Rule, reads: &[&str]) {
+        let mut on_chain = vec![false; self.unit_of_atom.len()];
+        for unit in &self.units {
+            if unit.block == BuildingBlock::C2
+                && reads.contains(&unit.rule)
+                && unit.atoms.iter().all(|&atom| self.is_carbon[atom])
+            {
+                for &atom in &unit.atoms {
+                    on_chain[atom] = true;
+                }
+            }
+        }
+        let mut dropped = vec![false; self.units.len()];
+        let mut added: Vec<Vec<usize>> = Vec::new();
+        let mut reached = vec![false; on_chain.len()];
+        let chain_carbons: Vec<usize> = on_chain
+            .iter()
+            .enumerate()
+            .filter_map(|(atom, &on)| on.then_some(atom))
+            .collect();
+        for &start in &chain_carbons {
+            if reached[start] {
+                continue;
+            }
+            reached[start] = true;
+            let mut carbons = vec![start];
+            let mut index = 0;
+            while let Some(&atom) = carbons.get(index) {
+                index += 1;
+                for &neighbor in &self.neighbors[atom] {
+                    if on_chain[neighbor] && !reached[neighbor] {
+                        reached[neighbor] = true;
+                        carbons.push(neighbor);
+                    }
+                }
+            }
+            carbons.sort_unstable();
+            let mut members: Vec<usize> = carbons
+                .iter()
+                .filter_map(|&atom| self.unit_of_atom[atom])
+                .collect();
+            members.sort_unstable();
+            members.dedup();
+            let present: Vec<Vec<usize>> = members
+                .iter()
+                .map(|&unit| {
+                    let mut atoms = self.units[unit].atoms.clone();
+                    atoms.sort_unstable();
+                    atoms
+                })
+                .collect();
+            let Some(mut chain) = fold(
+                &carbons,
+                &self.neighbors,
+                &self.is_oxygenated_carbon,
+                &present,
+            ) else {
+                continue;
+            };
+            for group in &mut chain {
+                group.sort_unstable();
+            }
+            for (&unit, atoms) in members.iter().zip(&present) {
+                if !chain.contains(atoms) {
+                    dropped[unit] = true;
+                }
+            }
+            added.extend(chain.into_iter().filter(|group| !present.contains(group)));
+        }
+        if added.is_empty() {
+            return;
+        }
+        let units = core::mem::take(&mut self.units);
+        self.unit_of_atom.fill(None);
+        for (unit, _) in units
+            .into_iter()
+            .zip(dropped)
+            .filter(|&(_, dropped)| !dropped)
+        {
+            let index = self.units.len();
+            for &atom in &unit.atoms {
+                self.unit_of_atom[atom] = Some(index);
+            }
+            self.units.push(unit);
+        }
+        for atoms in added {
+            self.claim(rule, BuildingBlock::C2, atoms);
         }
     }
 
