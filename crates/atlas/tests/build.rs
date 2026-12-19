@@ -733,6 +733,20 @@ fn the_organisms_of_a_structure_are_the_organisms_it_was_reported_in_in_taxonomi
 }
 
 #[test]
+fn an_organism_is_found_by_its_wikidata_item_and_nothing_else_is() {
+    let atlas = atlas();
+    let mint = atlas.organism("Q156037").expect("mint is in the atlas");
+    assert_eq!(atlas.index().taxa[mint].name, "Mentha piperita");
+    assert_eq!(
+        names(&atlas, atlas.organism("Q999")),
+        ["Unknownus mysticus"]
+    );
+    for identifier in ["Q1", "Mentha piperita", "", "Q156037 "] {
+        assert_eq!(atlas.organism(identifier), None, "{identifier:?}");
+    }
+}
+
+#[test]
 fn structures_are_listed_under_both_filters() {
     let atlas = atlas();
     let flavonoids = Filter::origin(

@@ -7,6 +7,7 @@ use dioxus::prelude::*;
 use gloo_net::http::Request;
 
 use crate::{
+    Navigation,
     bar::{Legend, Segment, ShareBar},
     compound::page_fragment,
     dendrogram::{Dendrogram, Lead},
@@ -366,9 +367,8 @@ fn OrganismList(atlas: Rc<Atlas>, wikidata: String) -> Element {
                 li { key: "{taxon}",
                     if let Some(item) = &taxa[taxon].wikidata {
                         a {
-                            href: "https://www.wikidata.org/wiki/{item}",
-                            target: "_blank",
-                            rel: "noopener",
+                            href: "#taxon={item}",
+                            title: "Show {taxa[taxon].name} in the LOTUS atlas",
                             "{taxa[taxon].name}"
                         }
                     } else {
@@ -384,6 +384,16 @@ fn OrganismList(atlas: Rc<Atlas>, wikidata: String) -> Element {
                                 .map(|&ancestor| taxa[ancestor].name.as_str())
                                 .collect::<Vec<_>>()
                                 .join(" > ")
+                        }
+                    }
+                    if let Some(item) = &taxa[taxon].wikidata {
+                        a {
+                            class: "hint",
+                            href: "https://www.wikidata.org/wiki/{item}",
+                            target: "_blank",
+                            rel: "noopener",
+                            title: "{item} on Wikidata",
+                            "Wikidata"
                         }
                     }
                 }
@@ -432,6 +442,38 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     use_context_provider(|| Listed(listed));
     let index = atlas.index();
     let lead = use_context_provider(|| Lead::new(index.has_space));
+    let navigation = use_context::<Navigation>();
+    let mut missing = use_signal(|| None::<String>);
+    use_effect({
+        let atlas = atlas.clone();
+        move || {
+            let Some(organism) = navigation.organism() else {
+                return;
+            };
+            if let Some(taxon) = atlas.organism(&organism) {
+                missing.set(None);
+                view.select(Tree::Taxonomy, Some(taxon));
+                lead.send(Event::Found(
+                    Tree::Taxonomy,
+                    Tree::Taxonomy.place(&atlas, taxon, None),
+                ));
+            } else {
+                view.select(Tree::Taxonomy, None);
+                missing.set(Some(organism));
+            }
+        }
+    });
+    use_effect({
+        let atlas = atlas.clone();
+        move || {
+            let fragment = view
+                .selected_taxon()
+                .and_then(|taxon| atlas.index().taxa[taxon].wikidata.as_ref())
+                .map(|item| format!("taxon={item}"))
+                .unwrap_or_default();
+            navigation.set_atlas_fragment(fragment);
+        }
+    });
     let lenses = lead.lenses();
     let source = &index.source;
     let taxon_name = (view.taxon)().map(|taxon| index.taxa[taxon].name.clone());
@@ -473,6 +515,9 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
                 if let Some(label) = chemistry_label {
                     button { class: "chip", onclick: move |_| view.clear_chemistry(), "{label} ✕" }
                 }
+            }
+            if let Some(item) = missing().filter(|_| (view.taxon)().is_none()) {
+                p { class: "notice", "The organism {item} is not in the atlas." }
             }
             Legend {}
         }

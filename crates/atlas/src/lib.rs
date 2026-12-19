@@ -566,6 +566,15 @@ impl Atlas {
             .collect()
     }
 
+    /// Position of the organism the Wikidata item `wikidata` names, such as `Q156037`.
+    #[must_use]
+    pub fn organism(&self, wikidata: &str) -> Option<usize> {
+        self.index
+            .taxa
+            .iter()
+            .position(|taxon| taxon.wikidata.as_deref() == Some(wikidata))
+    }
+
     /// Summary of the distinct structures of one taxon, counting only structures inside `filter`.
     #[must_use]
     pub fn taxon_summary(&self, taxon: usize, filter: Option<&Filter>) -> Summary {
