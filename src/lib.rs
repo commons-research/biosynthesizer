@@ -5,6 +5,7 @@ mod building_block;
 mod class;
 mod classification;
 mod error;
+mod fold;
 mod packing;
 mod pathway;
 mod reference;

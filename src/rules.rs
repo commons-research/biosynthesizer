@@ -55,7 +55,7 @@ impl Rule {
     pub const fn smarts(&self) -> Option<&'static str> {
         match self.kind {
             RuleKind::Template { smarts, .. } | RuleKind::Packing { smarts, .. } => Some(smarts),
-            RuleKind::Fragment { .. } => None,
+            RuleKind::Fragment { .. } | RuleKind::Fold { .. } => None,
         }
     }
 
@@ -73,6 +73,7 @@ impl Rule {
                 distinct
             }
             RuleKind::Packing { block, .. } | RuleKind::Fragment { block, .. } => vec![block],
+            RuleKind::Fold { .. } => vec![C2],
         }
     }
 
@@ -101,29 +102,7 @@ impl Rule {
                 minimum_linked_units,
                 signs,
                 ..
-            } => {
-                let mut text = format!(
-                    "The pattern is laid over the unassigned atoms as many times as fit without overlap, and each copy is one {block} unit."
-                );
-                if minimum_linked_units > 1 {
-                    let _ = write!(
-                        text,
-                        " Copies are kept where at least {minimum_linked_units} of them are bonded together."
-                    );
-                }
-                if !signs.is_empty() {
-                    let names: Vec<String> = signs
-                        .iter()
-                        .map(|sign| format!("a {}", sign.name))
-                        .collect();
-                    let _ = write!(
-                        text,
-                        " They are kept only on a carbon skeleton that shows {}.",
-                        series(&names, "or")
-                    );
-                }
-                text
-            }
+            } => packing_mechanism(block, minimum_linked_units, signs),
             RuleKind::Fragment {
                 anchors,
                 located_by,
@@ -178,8 +157,47 @@ impl Rule {
                     series(&anchors, "or")
                 )
             }
+            RuleKind::Fold { reads } => fold_mechanism(reads),
         }
     }
+}
+
+/// How a packing rule decides, for [`Rule::mechanism`].
+fn packing_mechanism(
+    block: BuildingBlock,
+    minimum_linked_units: usize,
+    signs: &[Substructure],
+) -> String {
+    let mut text = format!(
+        "The pattern is laid over the unassigned atoms as many times as fit without overlap, and each copy is one {block} unit."
+    );
+    if minimum_linked_units > 1 {
+        let _ = write!(
+            text,
+            " Copies are kept where at least {minimum_linked_units} of them are bonded together."
+        );
+    }
+    if !signs.is_empty() {
+        let names: Vec<String> = signs
+            .iter()
+            .map(|sign| format!("a {}", sign.name))
+            .collect();
+        let _ = write!(
+            text,
+            " They are kept only on a carbon skeleton that shows {}.",
+            series(&names, "or")
+        );
+    }
+    text
+}
+
+/// How a fold rule decides, for [`Rule::mechanism`].
+fn fold_mechanism(reads: &[&str]) -> String {
+    let names: Vec<String> = reads.iter().map(|name| (*name).to_owned()).collect();
+    format!(
+        "The carbons of the C2 units that {} located on one carbon skeleton are read again as one chain that passes once through each of them, and each two neighbouring carbons along it form one C2 unit, a lone first carbon when their number is odd. The chain chosen puts fewest carbons bearing oxygen at even places counted from its carboxyl end, then bears oxygen at its first carbonyl place, then splits fewest of the units already located.",
+        series(&names, "or")
+    )
 }
 
 /// Writes `items` as a list in running text, with `conjunction` before the last one.
@@ -230,6 +248,8 @@ pub(crate) enum RuleKind {
         anchor_bonds: AnchorBonds,
         links: FragmentLinks,
     },
+    /// The C2 units that the `reads` rules located, read again as one folded poly-beta-keto chain per carbon skeleton.
+    Fold { reads: &'static [&'static str] },
 }
 
 /// What holds the atoms of a fragment together.
@@ -273,14 +293,22 @@ const fn template(
 
 const BUILDING_BLOCKS: Reference = Reference(&[Citation::dewick(2, "the building blocks")]);
 const ACETATE: Reference = Reference(&[Citation::dewick(3, "the acetate pathway")]);
-const ALKYLRESORCINOL: Reference = Reference(&[
+const POLYKETIDE_FOLD: Reference = Reference(&[
     Citation::dewick(
-        2,
-        "p. 12, fig. 2.3, the units of tetrahydrocannabinolic acid",
+        3,
+        "p. 101, oxygen on alternate carbons of a poly-beta-keto chain",
     ),
     Citation::dewick(
         3,
-        "p. 119, fig. 3.93, olivetolic acid from a hexanoate starter and three malonate units",
+        "p. 102, fig. 3.72, the intact acetate units of alternariol",
+    ),
+    Citation::dewick(
+        3,
+        "p. 103, endocrocin losing the carboxyl beside a phenol to give emodin",
+    ),
+    Citation::dewick(
+        2,
+        "p. 12, fig. 2.3, the units of tetrahydrocannabinolic acid",
     ),
 ]);
 const SHIKIMATE: Reference = Reference(&[Citation::dewick(4, "the shikimate pathway")]);
@@ -1340,14 +1368,6 @@ pub(crate) const RULES: &[Rule] = &[
         "c1ccc2occc2c1",
     ),
     template(
-        "alkylresorcinol-ring",
-        "An aromatic ring with oxygen on alternate carbons, a carbon chain on the third and hydrogen on both ring carbons beside the chain, as in olivetol. The ring carbon bearing the chain is left to the chain, whose starter unit it closes, and one ring carbon beside it, the one that lost the carboxyl, is a one-carbon acetate unit.",
-        ALKYLRESORCINOL,
-        "[c:1]1([#8])[c;!$(c[#8]):1][c:2]([#8])[cH1:2][c;$(c-[#6])][cH1:3]1",
-        &[(1, C2), (2, C2), (3, C2)],
-        "CCCCCc1cc(O)cc(O)c1",
-    ),
-    template(
         "meta-oxygenated-ring",
         "An aromatic ring with oxygen on alternate carbons, made of three acetate units, as in resorcinol.",
         ACETATE,
@@ -1434,7 +1454,7 @@ pub(crate) const RULES: &[Rule] = &[
     Rule {
         name: "acetate-remnant",
         description: "One or two carbons left on a chain of acetate units, as where a polyketide lost a carboxyl carbon.",
-        example: "Cc1cc(O)c2C(=O)c3c(O)cc(O)cc3C(=O)c2c1",
+        example: "CN1CCCC1CC(C)=O",
         reference: ACETATE,
         kind: RuleKind::Fragment {
             anchors: &[C2],
@@ -1445,6 +1465,20 @@ pub(crate) const RULES: &[Rule] = &[
             minimum_bonds: 1,
             anchor_bonds: AnchorBonds::Carbon,
             links: FragmentLinks::Carbon,
+        },
+    },
+    Rule {
+        name: "polyketide-fold",
+        description: "The acetate carbons of one carbon skeleton read as a single folded poly-beta-keto chain, as in alternariol. Along the chain each acetate unit is two neighbouring carbons, a carbon bearing oxygen is the carbonyl carbon of its unit, and a carbon left alone at the carboxyl end remains of a carboxyl the polyketide lost.",
+        example: "CC1=CC(=CC2=C1C3=C(C(=CC(=C3)O)O)C(=O)O2)O",
+        reference: POLYKETIDE_FOLD,
+        kind: RuleKind::Fold {
+            reads: &[
+                "triketide",
+                "meta-oxygenated-ring",
+                "acetate-chain",
+                "acetate-remnant",
+            ],
         },
     },
     Rule {
@@ -1494,12 +1528,14 @@ mod tests {
     use super::{RULES, RuleKind};
 
     #[test]
-    fn a_fragment_names_only_rules_placed_before_it() {
+    fn a_rule_names_only_rules_placed_before_it() {
         for (position, rule) in RULES.iter().enumerate() {
-            let RuleKind::Fragment { located_by, .. } = rule.kind else {
-                continue;
+            let names = match rule.kind {
+                RuleKind::Fragment { located_by, .. } => located_by,
+                RuleKind::Fold { reads } => reads,
+                RuleKind::Template { .. } | RuleKind::Packing { .. } => continue,
             };
-            for name in located_by {
+            for name in names {
                 assert!(
                     RULES[..position]
                         .iter()
