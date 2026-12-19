@@ -1,12 +1,12 @@
 //! Browsable circular view of a hierarchy of the atlas, the tree of life or the biosynthetic hierarchy.
 
-use core::{cell::RefCell, cmp::Reverse};
+use core::{cell::RefCell, cmp::Reverse, iter};
 use std::{
     collections::{BinaryHeap, HashMap, HashSet},
     rc::Rc,
 };
 
-use biosynthesizer_atlas::{Atlas, Index};
+use biosynthesizer_atlas::{Atlas, Index, Summary};
 use dioxus::prelude::*;
 
 use crate::{
@@ -39,14 +39,21 @@ const LABELLED_INNER_DEPTH: usize = 2;
 const DOT_RADIUS: f64 = 2.6;
 const COLLAPSED_RADIUS: f64 = 3.0;
 
-/// The nodes the reader opened or closed, and how many nodes are shown below each.
+/// The node the reader zoomed on, the nodes opened since, and how many nodes are shown below each.
 #[derive(Default)]
 struct Disclosure {
-    expanded: HashMap<Node, bool>,
+    zoomed: Option<usize>,
+    opened: HashSet<Node>,
     caps: HashMap<Node, usize>,
 }
 
 impl Disclosure {
+    /// Zooms on `node`, or back out to the whole drawing without one, and closes the nodes the reader opened.
+    fn zoom(&mut self, node: Node) {
+        self.zoomed = node;
+        self.opened.clear();
+    }
+
     fn cap(&self, parent: Node) -> usize {
         self.caps.get(&parent).copied().unwrap_or(CHILD_STEP)
     }
@@ -135,37 +142,77 @@ struct VisibleNode {
     expandable: bool,
 }
 
-/// Opens the largest nodes that fit without exceeding the budget of drawn leaves.
+/// The nodes from `root`, which the tree is drawn from, down to the node zoomed on. `root` alone when nothing is zoomed on or the node lies outside the drawing.
+fn zoom_path(tree: Tree, atlas: &Atlas, root: Node, zoomed: Option<usize>) -> Vec<Node> {
+    let lineage = zoomed
+        .map(|node| tree.lineage(atlas, node))
+        .unwrap_or_default();
+    let below = root.map_or(0, |root| {
+        lineage
+            .iter()
+            .position(|&node| node == root)
+            .map_or(lineage.len(), |position| position + 1)
+    });
+    iter::once(root)
+        .chain(lineage.into_iter().skip(below).map(Some))
+        .collect()
+}
+
+/// The leaves `node` adds to the drawing when it opens, with the nodes below it that hold a structure of the basis. Nothing for a node without any.
+fn opening<'counted>(
+    atlas: &Atlas,
+    counted: &'counted mut Counted,
+    node: Node,
+) -> Option<(usize, &'counted [Summary])> {
+    if !counted.has_children(atlas, node) {
+        return None;
+    }
+    let children = counted.children(atlas, node);
+    let shown = children.len().min(CHILD_STEP);
+    let aggregate = usize::from(shown < children.len());
+    (shown > 0).then(|| (shown + aggregate - 1, children))
+}
+
+/// Opens the nodes of `path`, which runs from the root of the drawing down to the node zoomed on, then the largest nodes below the last of them that fit without exceeding the budget of drawn leaves. The nodes beside the path stay closed. A path ends early at a node whose successor holds no structure of the basis.
 fn initial_expansions(
     atlas: &Atlas,
     counted: &mut Counted,
-    root: Node,
+    path: &[Node],
     leaf_budget: usize,
 ) -> HashSet<Node> {
+    let candidate = |child: &Summary| (child.structures, Reverse(Some(child.node)));
     let mut open = HashSet::new();
-    let mut candidates = BinaryHeap::from([(0, Reverse(root))]);
+    let mut candidates = BinaryHeap::new();
     let mut leaves = 1;
+    let mut rest = path;
+    while let [node, below @ ..] = rest {
+        let Some((added, children)) = opening(atlas, counted, *node) else {
+            break;
+        };
+        leaves += added;
+        open.insert(*node);
+        rest = below;
+        let continues = below
+            .first()
+            .is_some_and(|next| children.iter().any(|child| Some(child.node) == *next));
+        if !continues {
+            candidates.extend(children.iter().take(CHILD_STEP).map(candidate));
+            break;
+        }
+    }
     while leaves < leaf_budget {
         let Some((_, Reverse(node))) = candidates.pop() else {
             break;
         };
-        if !counted.has_children(atlas, node) {
+        let Some((added, children)) = opening(atlas, counted, node) else {
+            continue;
+        };
+        if leaves + added > leaf_budget {
             continue;
         }
-        let children = counted.children(atlas, node);
-        let visible = children.len().min(CHILD_STEP);
-        let aggregate = usize::from(visible < children.len());
-        let expanded_leaves = leaves - 1 + visible + aggregate;
-        if visible == 0 || expanded_leaves > leaf_budget {
-            continue;
-        }
-        leaves = expanded_leaves;
+        leaves += added;
         open.insert(node);
-        candidates.extend(
-            children[..visible]
-                .iter()
-                .map(|child| (child.structures, Reverse(Some(child.node)))),
-        );
+        candidates.extend(children.iter().take(CHILD_STEP).map(candidate));
     }
     open
 }
@@ -185,12 +232,7 @@ fn visible_nodes(
         let mut leaf = true;
         if let NodeKind::Node(node) = kind {
             expandable = counted.has_children(atlas, node);
-            let open = disclosure
-                .expanded
-                .get(&node)
-                .copied()
-                .unwrap_or_else(|| defaults.contains(&node));
-            if expandable && open {
+            if expandable && (defaults.contains(&node) || disclosure.opened.contains(&node)) {
                 let children = counted.children(atlas, node);
                 let cap = children.len().min(disclosure.cap(node));
                 let (shown, hidden) = children.split_at(cap);
@@ -314,13 +356,15 @@ pub(crate) fn Dendrogram(tree: Tree) -> Element {
         move || Rc::new(view.basis(tree, &atlas))
     });
     let root = use_memo(move || lead.lenses().root(tree).or(tree.top()));
+    let zoomed = use_memo(move || disclosure.read().zoomed);
     let defaults = use_memo({
         let atlas = Rc::clone(&atlas);
         let counted = Rc::clone(&counted);
         move || {
+            let path = zoom_path(tree, &atlas, root(), zoomed());
             let mut counted = counted.borrow_mut();
             counted.set_basis(&basis.read());
-            initial_expansions(&atlas, &mut counted, root(), LEAF_BUDGET)
+            initial_expansions(&atlas, &mut counted, &path, LEAF_BUDGET)
         }
     });
     let drawing = use_memo({
@@ -362,11 +406,11 @@ pub(crate) fn Dendrogram(tree: Tree) -> Element {
     let (title, hint) = match tree {
         Tree::Chemistry => (
             "Biosynthetic origin",
-            "The pathways that supply the core skeleton, then its building blocks, their numbers and the partners that hang on it through esters or ethers. Methyl and sugar units are left out. Select a name to filter the atlas. Use the dots to open or close a node, or double-click a node to focus on it.",
+            "The pathways that supply the core skeleton, then its building blocks, their numbers and the partners that hang on it through esters or ethers. Methyl and sugar units are left out. Select a name to filter the atlas. Press a ring to open a node, or the dot of an open node to zoom on it, which closes the nodes beside it. Double-click a name to draw the tree from that node.",
         ),
         Tree::Taxonomy => (
             "Tree of life",
-            "Select a name to filter the atlas. Use the dots to open or close clades, or double-click a taxon to focus on it.",
+            "Select a name to filter the atlas. Press a ring to open a clade, or the dot of an open clade to zoom on it, which closes the clades beside it. Double-click a name to draw the tree from that taxon.",
         ),
     };
 
@@ -417,7 +461,8 @@ pub(crate) fn Dendrogram(tree: Tree) -> Element {
 
 #[derive(Clone, Copy)]
 enum NodeAction {
-    Toggle { node: Node, leaf: bool },
+    Open(Node),
+    Zoom(Node),
     Select(Node),
     More(Node),
 }
@@ -426,9 +471,10 @@ impl NodeAction {
     fn run(self, actions: Actions) {
         let mut disclosure = actions.lead.disclosure(actions.tree);
         match self {
-            Self::Toggle { node, leaf } => {
-                disclosure.write().expanded.insert(node, leaf);
+            Self::Open(node) => {
+                disclosure.write().opened.insert(node);
             }
+            Self::Zoom(node) => disclosure.write().zoom(node),
             Self::Select(node) => actions.view.select(actions.tree, node),
             Self::More(parent) => disclosure.write().show_more(parent),
         }
@@ -553,20 +599,14 @@ fn render_dot(
         NodeKind::Node(position) if node.expandable && node.layout.leaf => (
             "dendrogram-dot collapsed",
             COLLAPSED_RADIUS,
-            "Expand",
-            NodeAction::Toggle {
-                node: position,
-                leaf: true,
-            },
+            "Open",
+            NodeAction::Open(position),
         ),
         NodeKind::Node(position) if node.expandable => (
             "dendrogram-dot",
             DOT_RADIUS,
-            "Collapse",
-            NodeAction::Toggle {
-                node: position,
-                leaf: false,
-            },
+            "Zoom on",
+            NodeAction::Zoom(position),
         ),
         NodeKind::Node(_) => ("dendrogram-dot", DOT_RADIUS, "Select", selection),
         NodeKind::More { .. } => ("dendrogram-dot", DOT_RADIUS, "Show", selection),
@@ -676,7 +716,9 @@ mod tests {
     use biosynthesizer_atlas::{Atlas, Filter, Index, Origin, PATHWAY_COUNT, Source, Taxon};
     use dioxus::prelude::dioxus_core::TemplateNode;
 
-    use super::{Disclosure, Node, NodeKind, initial_expansions, svg_title, visible_nodes};
+    use super::{
+        Disclosure, Node, NodeKind, initial_expansions, svg_title, visible_nodes, zoom_path,
+    };
     use crate::{
         hierarchy::{Basis, Counted},
         lens::Tree,
@@ -753,12 +795,12 @@ mod tests {
     fn opened(atlas: &Atlas, tree: Tree, root: Node, basis: Basis) -> HashSet<Node> {
         let mut counted = Counted::new(tree);
         counted.set_basis(&Rc::new(basis));
-        initial_expansions(atlas, &mut counted, root, 3)
+        initial_expansions(atlas, &mut counted, &[root], 3)
     }
 
-    #[test]
-    fn overview_expands_the_largest_node_that_fits_and_recounts_under_another_basis() {
-        let atlas = make_atlas(
+    /// Seven taxa and six nodes of the biosynthetic hierarchy over six structures, each tree two levels deep with a larger and a smaller half.
+    fn two_level_atlas() -> Atlas {
+        make_atlas(
             &[
                 (None, &[0, 1, 2, 3, 4, 5]),
                 (Some(0), &[0, 1, 2, 3]),
@@ -777,7 +819,101 @@ mod tests {
                 (Some(3), 5..6),
             ],
             6,
+        )
+    }
+
+    #[test]
+    fn the_path_of_a_zoom_runs_from_the_root_of_the_drawing_down_to_the_node() {
+        let atlas = two_level_atlas();
+        for (tree, root, zoomed, path) in [
+            (Tree::Taxonomy, Some(0), None, vec![Some(0)]),
+            (
+                Tree::Taxonomy,
+                Some(0),
+                Some(3),
+                vec![Some(0), Some(1), Some(3)],
+            ),
+            (Tree::Taxonomy, Some(1), Some(3), vec![Some(1), Some(3)]),
+            (Tree::Taxonomy, Some(2), Some(3), vec![Some(2)]),
+            (Tree::Chemistry, None, Some(4), vec![None, Some(3), Some(4)]),
+        ] {
+            assert_eq!(zoom_path(tree, &atlas, root, zoomed), path);
+        }
+    }
+
+    #[test]
+    fn a_zoom_keeps_its_lineage_open_and_leaves_the_nodes_beside_it_closed() {
+        let atlas = two_level_atlas();
+        for (tree, basis, overview, path) in [
+            (
+                Tree::Taxonomy,
+                Basis::Taxonomy(None),
+                [Some(0), Some(1), Some(2)],
+                [Some(0), Some(2)],
+            ),
+            (
+                Tree::Chemistry,
+                Basis::Chemistry((0..6).collect()),
+                [None, Some(0), Some(3)],
+                [None, Some(3)],
+            ),
+        ] {
+            let mut counted = Counted::new(tree);
+            counted.set_basis(&Rc::new(basis));
+            assert_eq!(
+                initial_expansions(&atlas, &mut counted, &path[..1], 10),
+                HashSet::from(overview)
+            );
+            assert_eq!(
+                initial_expansions(&atlas, &mut counted, &path, 10),
+                HashSet::from(path)
+            );
+        }
+    }
+
+    #[test]
+    fn a_zoom_on_a_node_the_selection_empties_falls_back_to_the_node_above_it() {
+        let atlas = two_level_atlas();
+        let mut counted = Counted::new(Tree::Taxonomy);
+        counted.set_basis(&Rc::new(Basis::Taxonomy(Some(Filter::origin(0..4)))));
+        assert_eq!(
+            initial_expansions(&atlas, &mut counted, &[Some(0), Some(2)], 10),
+            HashSet::from([Some(0), Some(1)])
         );
+    }
+
+    #[test]
+    fn a_zoom_closes_the_nodes_the_reader_opened_and_opens_the_zoomed_one() {
+        let atlas = two_level_atlas();
+        let mut counted = Counted::new(Tree::Taxonomy);
+        counted.set_basis(&Rc::new(Basis::Taxonomy(None)));
+        let mut disclosure = Disclosure::default();
+        let mut drawn = |disclosure: &Disclosure| {
+            let path = zoom_path(Tree::Taxonomy, &atlas, Some(0), disclosure.zoomed);
+            let defaults = initial_expansions(&atlas, &mut counted, &path, 2);
+            visible_nodes(&atlas, &mut counted, Some(0), &defaults, disclosure)
+                .iter()
+                .map(|node| match node.kind {
+                    NodeKind::Node(Some(taxon)) => (taxon, node.layout.leaf),
+                    kind => panic!("unexpected node {kind:?}"),
+                })
+                .collect::<Vec<_>>()
+        };
+        disclosure.opened.insert(Some(1));
+        assert_eq!(
+            drawn(&disclosure),
+            [(0, false), (1, false), (3, true), (4, true), (2, true)]
+        );
+        disclosure.zoom(Some(2));
+        assert_eq!(
+            drawn(&disclosure),
+            [(0, false), (1, true), (2, false), (5, true), (6, true)]
+        );
+    }
+
+    #[test]
+    fn overview_expands_the_largest_node_that_fits_and_recounts_under_another_basis() {
+        let atlas = two_level_atlas();
         assert_eq!(
             opened(&atlas, Tree::Taxonomy, Some(0), Basis::Taxonomy(None)),
             HashSet::from([Some(0), Some(1)])
