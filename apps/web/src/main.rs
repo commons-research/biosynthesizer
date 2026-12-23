@@ -12,6 +12,7 @@ mod download;
 mod hierarchy;
 mod lens;
 mod listener;
+mod outline;
 mod proposal;
 mod radial;
 mod reference;

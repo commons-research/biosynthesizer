@@ -1,4 +1,4 @@
-//! The page that explores a structure-organism atlas by biosynthetic origin and by taxonomy.
+//! The page that explores a structure-organism atlas by class, by building blocks and by taxonomy.
 
 use std::{collections::HashMap, rc::Rc};
 
@@ -13,6 +13,7 @@ use crate::{
     dendrogram::{Dendrogram, Lead},
     hierarchy::Basis,
     lens::{Event, Lens, Tree},
+    outline::{ClassOutline, ClassSummary, class_described, classes_found},
     space::SpaceView,
     structure::StructureThumbnail,
     summary::GroupSummary,
@@ -78,7 +79,8 @@ async fn load_atlas() -> Result<Atlas, LoadError> {
         })?;
     let pairs = fetch_bytes("atlas/pairs.bin").await?;
     let shares = fetch_bytes("atlas/shares.bin").await?;
-    Ok(Atlas::new(index, &pairs, shares)?)
+    let classes = fetch_bytes("atlas/classes.bin").await?;
+    Ok(Atlas::new(index, &pairs, shares, classes)?)
 }
 
 /// Loads one detail file, which holds the structures from `chunk` times the chunk size on.
@@ -111,10 +113,10 @@ async fn load_details(atlas: &Atlas, structures: &[usize]) -> Result<Vec<Detail>
     Ok(details)
 }
 
-/// What narrows the atlas on the chemistry side.
+/// What narrows the atlas beside a taxon and a class, a node of building blocks or a region, of which the selection holds one at most.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Chemistry {
-    /// Position of a node in the biosynthetic hierarchy of the index.
+    /// Position of a node in the hierarchy of building blocks of the index.
     Origin(usize),
     /// The structures inside a region marked on the chemical-space view.
     Region(Filter),
@@ -142,6 +144,7 @@ impl Chemistry {
 #[derive(Clone, Copy)]
 pub(crate) struct View {
     taxon: Signal<Option<usize>>,
+    class: Signal<Option<usize>>,
     chemistry: Signal<Option<Chemistry>>,
     page: Signal<usize>,
 }
@@ -166,7 +169,24 @@ impl View {
         self.page.set(0);
     }
 
-    /// Position of the selected node in the biosynthetic hierarchy, if a node is selected.
+    /// Position of the selected class in the index, if a class is selected.
+    pub(crate) fn selected_class(self) -> Option<usize> {
+        (self.class)()
+    }
+
+    /// Narrows the atlas to one class and the classes below it, beside the rest of the selection.
+    pub(crate) fn select_class(mut self, class: usize) {
+        self.class.set(Some(class));
+        self.page.set(0);
+    }
+
+    /// Drops the class that narrows the atlas.
+    fn clear_class(mut self) {
+        self.class.set(None);
+        self.page.set(0);
+    }
+
+    /// Position of the selected node in the hierarchy of building blocks, if a node is selected.
     pub(crate) fn selected_origin(self) -> Option<usize> {
         Chemistry::origin(self.chemistry.read().as_ref())
     }
@@ -184,12 +204,30 @@ impl View {
         }
     }
 
-    /// The structures the chemistry side of the selection keeps, all of them without a selection.
-    fn chemistry_filter(self, index: &Index) -> Option<Filter> {
+    /// The structures the node of building blocks or the region keeps, all of them without either.
+    fn marked(self, index: &Index) -> Option<Filter> {
         self.chemistry
             .read()
             .as_ref()
             .map(|chemistry| chemistry.filter(index))
+    }
+
+    /// The structures of the selected class among those `within` keeps, or what `within` keeps without a class.
+    fn in_class(self, atlas: &Atlas, within: Option<Filter>) -> Option<Filter> {
+        match self.selected_class() {
+            Some(class) => Some(atlas.class_filter(class, within.as_ref())),
+            None => within,
+        }
+    }
+
+    /// The structures the class, the node of building blocks and the region keep together, all of them without any.
+    fn chemistry_filter(self, atlas: &Atlas) -> Option<Filter> {
+        self.in_class(atlas, self.marked(atlas.index()))
+    }
+
+    /// The structures of the selected taxon, node of building blocks and region in ascending order, which the class list counts. A class does not narrow its own list.
+    pub(crate) fn class_basis(self, atlas: &Atlas) -> Vec<usize> {
+        atlas.structures(self.selected_taxon(), self.marked(atlas.index()).as_ref())
     }
 
     /// Narrows the atlas to one node of the biosynthetic hierarchy, in place of any region.
@@ -221,7 +259,7 @@ impl View {
     /// Position of the node selected in `tree`.
     pub(crate) fn selected(self, tree: Tree) -> Option<usize> {
         match tree {
-            Tree::Chemistry => self.selected_origin(),
+            Tree::Blocks => self.selected_origin(),
             Tree::Taxonomy => self.selected_taxon(),
         }
     }
@@ -229,9 +267,9 @@ impl View {
     /// Narrows the atlas to `node` of `tree`. Without a node, which stands for the whole of a tree, the node selected in that tree is dropped and a region is kept.
     pub(crate) fn select(self, tree: Tree, node: Option<usize>) {
         match (tree, node) {
-            (Tree::Chemistry, Some(origin)) => self.select_origin(origin),
+            (Tree::Blocks, Some(origin)) => self.select_origin(origin),
             (Tree::Taxonomy, Some(taxon)) => self.select_taxon(taxon),
-            (Tree::Chemistry, None) => {
+            (Tree::Blocks, None) => {
                 if self.peek_origin().is_some() {
                     self.clear_chemistry();
                 }
@@ -240,13 +278,14 @@ impl View {
         }
     }
 
-    /// What the rest of the selection leaves for `tree` to count. A node of the biosynthetic hierarchy does not narrow its own tree.
+    /// What the rest of the selection leaves for `tree` to count. A node of building blocks does not narrow its own tree.
     pub(crate) fn basis(self, tree: Tree, atlas: &Atlas) -> Basis {
         match tree {
-            Tree::Chemistry => {
-                Basis::Chemistry(atlas.structures(self.selected_taxon(), self.region().as_ref()))
-            }
-            Tree::Taxonomy => Basis::Taxonomy(self.chemistry_filter(atlas.index())),
+            Tree::Blocks => Basis::Blocks(atlas.structures(
+                self.selected_taxon(),
+                self.in_class(atlas, self.region()).as_ref(),
+            )),
+            Tree::Taxonomy => Basis::Taxonomy(self.chemistry_filter(atlas)),
         }
     }
 }
@@ -429,13 +468,14 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     let atlas = use_context_provider(|| atlas);
     let view = use_context_provider(|| View {
         taxon: Signal::new(None),
+        class: Signal::new(None),
         chemistry: Signal::new(None),
         page: Signal::new(0),
     });
     let listed = use_memo({
         let atlas = atlas.clone();
         move || {
-            let filter = view.chemistry_filter(atlas.index());
+            let filter = view.chemistry_filter(&atlas);
             atlas.structures((view.taxon)(), filter.as_ref())
         }
     });
@@ -477,12 +517,17 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     let lenses = lead.lenses();
     let source = &index.source;
     let taxon_name = (view.taxon)().map(|taxon| index.taxa[taxon].name.clone());
+    let class_name = view
+        .selected_class()
+        .map(|class| index.classes[class].name.clone());
     let chemistry_label = view
         .chemistry
         .read()
         .as_ref()
         .map(|chemistry| match chemistry {
-            Chemistry::Origin(origin) => format!("Origin {}", index.origins[*origin].label),
+            Chemistry::Origin(origin) => {
+                format!("Building blocks {}", index.origins[*origin].label)
+            }
             Chemistry::Region(region) => format!("Region of {} structures", region.len()),
         });
     let panel = |lens: Lens| {
@@ -512,6 +557,9 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
                 if let Some(name) = taxon_name {
                     button { class: "chip", onclick: move |_| view.clear_taxon(), "Taxon {name} ✕" }
                 }
+                if let Some(name) = class_name {
+                    button { class: "chip", onclick: move |_| view.clear_class(), "Class {name} ✕" }
+                }
                 if let Some(label) = chemistry_label {
                     button { class: "chip", onclick: move |_| view.clear_chemistry(), "{label} ✕" }
                 }
@@ -522,7 +570,14 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
             Legend {}
         }
         div { class: "lenses",
-            for tree in [Tree::Chemistry, Tree::Taxonomy] {
+            div { class: panel(Lens::Class),
+                if lenses.lead() == Lens::Class {
+                    ClassOutline {}
+                } else {
+                    ClassSummary {}
+                }
+            }
+            for tree in [Tree::Blocks, Tree::Taxonomy] {
                 div { key: "{tree.lens().name()}", class: panel(tree.lens()),
                     if lenses.lead() == tree.lens() {
                         Dendrogram { tree }
@@ -546,7 +601,7 @@ fn Loaded(atlas: Rc<Atlas>) -> Element {
     }
 }
 
-/// One box that finds a taxon by its name or a node of the biosynthetic hierarchy by its label or its class, selects it and lets its lens lead.
+/// One box that finds a taxon by its name, a class by a name of its lineage or a node of building blocks by its label, selects it and lets its lens lead.
 #[component]
 fn Search() -> Element {
     let atlas = use_context::<Rc<Atlas>>();
@@ -555,8 +610,8 @@ fn Search() -> Element {
     let mut query = use_signal(String::new);
     let needle = query.read().trim().to_lowercase();
     let index = atlas.index();
-    let (taxa, origins) = if needle.len() < 3 {
-        (Vec::new(), Vec::new())
+    let (taxa, classes, origins) = if needle.len() < 3 {
+        (Vec::new(), Vec::new(), Vec::new())
     } else {
         let taxa: Vec<usize> = index
             .taxa
@@ -566,15 +621,37 @@ fn Search() -> Element {
             .take(SEARCH_MATCHES)
             .map(|(position, _)| position)
             .collect();
-        (taxa, Tree::origins_found(index, &needle, SEARCH_MATCHES))
+        (
+            taxa,
+            classes_found(&atlas, &needle, SEARCH_MATCHES),
+            Tree::origins_found(index, &needle, SEARCH_MATCHES),
+        )
     };
-    let found = [(Tree::Taxonomy, taxa), (Tree::Chemistry, origins)];
+    let found = [(Tree::Taxonomy, taxa), (Tree::Blocks, origins)];
     rsx! {
         input {
             r#type: "search",
-            placeholder: "Find a taxon, an origin or a class, such as Gentiana, secologanin or lignans",
+            placeholder: "Find a taxon, a class or a building-block formula, such as Gentiana, lignans or secologanin",
             value: "{query}",
             oninput: move |event| query.set(event.value()),
+        }
+        if !classes.is_empty() {
+            div { class: "matches",
+                for class in classes {
+                    button {
+                        key: "{class}",
+                        class: "link",
+                        onclick: move |_| {
+                            view.select_class(class);
+                            lead.send(Event::Switch(Lens::Class));
+                            query.set(String::new());
+                        },
+                        {class_described(&atlas, class)}
+                        " "
+                        span { class: "rank", "class" }
+                    }
+                }
+            }
         }
         for (tree , nodes) in found {
             if !nodes.is_empty() {

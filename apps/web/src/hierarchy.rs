@@ -1,4 +1,4 @@
-//! The two hierarchies of the atlas behind one set of questions, so that the circular tree and the summaries read either of them.
+//! The two hierarchies the circular tree draws behind one set of questions, so that the tree and the summaries read either of them.
 
 use std::{collections::HashMap, rc::Rc};
 
@@ -13,7 +13,7 @@ impl Tree {
     /// The node the whole tree is drawn from: the root of the tree of life, or no node for the biosynthetic hierarchy, which has several top nodes.
     pub(crate) const fn top(self) -> Option<usize> {
         match self {
-            Self::Chemistry => None,
+            Self::Blocks => None,
             Self::Taxonomy => Some(LIFE),
         }
     }
@@ -21,7 +21,7 @@ impl Tree {
     /// Positions of the nodes directly below `node`, or of the top nodes without one.
     pub(crate) fn below(self, atlas: &Atlas, node: Option<usize>) -> &[usize] {
         match self {
-            Self::Chemistry => atlas.origin_children(node),
+            Self::Blocks => atlas.origin_children(node),
             Self::Taxonomy => atlas.children(node.unwrap_or(LIFE)),
         }
     }
@@ -29,7 +29,7 @@ impl Tree {
     /// Position of the node above `node`, absent for a top node.
     pub(crate) fn parent(self, index: &Index, node: usize) -> Option<usize> {
         match self {
-            Self::Chemistry => index.origins[node].parent,
+            Self::Blocks => index.origins[node].parent,
             Self::Taxonomy => index.taxa[node].parent,
         }
     }
@@ -37,7 +37,7 @@ impl Tree {
     /// Positions of the nodes from the top of the tree down to `node`.
     pub(crate) fn lineage(self, atlas: &Atlas, node: usize) -> Vec<usize> {
         match self {
-            Self::Chemistry => atlas.origin_lineage(node),
+            Self::Blocks => atlas.origin_lineage(node),
             Self::Taxonomy => atlas.lineage(node),
         }
     }
@@ -45,7 +45,7 @@ impl Tree {
     /// Label of a node of the biosynthetic hierarchy or name of a taxon.
     pub(crate) fn name(self, index: &Index, node: usize) -> &str {
         match self {
-            Self::Chemistry => &index.origins[node].label,
+            Self::Blocks => &index.origins[node].label,
             Self::Taxonomy => &index.taxa[node].name,
         }
     }
@@ -53,7 +53,7 @@ impl Tree {
     /// What completes the name of a node: the rank of a taxon, or the class most structures of a node of the biosynthetic hierarchy belong to. A node whose class is that of the node above it has none, since the node above says it.
     pub(crate) fn kind(self, index: &Index, node: usize) -> &str {
         match self {
-            Self::Chemistry => own_class(index, node).map_or("", OriginClass::name),
+            Self::Blocks => own_class(index, node).map_or("", OriginClass::name),
             Self::Taxonomy => &index.taxa[node].rank,
         }
     }
@@ -62,7 +62,7 @@ impl Tree {
     pub(crate) fn tooltip(self, index: &Index, node: usize, count: usize) -> String {
         let name = self.name(index, node);
         match self {
-            Self::Chemistry => {
+            Self::Blocks => {
                 let origin = &index.origins[node];
                 origin.class.as_ref().map_or_else(
                     || format!("{name} · {count} structures"),
@@ -80,17 +80,13 @@ impl Tree {
         }
     }
 
-    /// Positions of up to `limit` nodes of the biosynthetic hierarchy that the lower-case `needle` finds, largest first. A node is found by its label, or by the lineage of its class unless the node above it is of the same class.
+    /// Positions of up to `limit` nodes of the hierarchy of building blocks whose label holds the lower-case `needle`, largest first.
     pub(crate) fn origins_found(index: &Index, needle: &str, limit: usize) -> Vec<usize> {
         let mut found: Vec<usize> = index
             .origins
             .iter()
             .enumerate()
-            .filter(|&(node, origin)| {
-                origin.label.to_lowercase().contains(needle)
-                    || own_class(index, node)
-                        .is_some_and(|class| class.lineage.to_lowercase().contains(needle))
-            })
+            .filter(|(_, origin)| origin.label.to_lowercase().contains(needle))
             .map(|(node, _)| node)
             .collect();
         found.sort_by_key(|&node| core::cmp::Reverse(index.origins[node].structures.len()));
@@ -101,7 +97,7 @@ impl Tree {
     /// What tells a node from another of the same name: the name of a taxon, which its rank completes, or the labels of a node of the biosynthetic hierarchy from its pathways down to it.
     pub(crate) fn described(self, atlas: &Atlas, node: usize) -> String {
         match self {
-            Self::Chemistry => atlas
+            Self::Blocks => atlas
                 .origin_lineage(node)
                 .into_iter()
                 .map(|ancestor| atlas.index().origins[ancestor].label.as_str())
@@ -114,7 +110,7 @@ impl Tree {
     /// What the tree as a whole is called where a node would be named.
     pub(crate) const fn whole(self) -> &'static str {
         match self {
-            Self::Chemistry => "All origins",
+            Self::Blocks => "All building blocks",
             Self::Taxonomy => "Life",
         }
     }
@@ -185,9 +181,9 @@ impl Counts {
 /// What the rest of the selection leaves of the atlas for one tree to count.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Basis {
-    /// The structures of the selected taxon and region, in ascending order, which the biosynthetic hierarchy counts.
-    Chemistry(Vec<usize>),
-    /// The structures the chemistry side of the selection keeps, which the tree of life counts.
+    /// The structures of the selected taxon, class and region, in ascending order, which the hierarchy of building blocks counts.
+    Blocks(Vec<usize>),
+    /// The structures the class, the node of building blocks and the region of the selection keep, which the tree of life counts.
     Taxonomy(Option<Filter>),
 }
 
@@ -206,7 +202,7 @@ impl Counted {
         Self {
             tree,
             basis: Rc::new(match tree {
-                Tree::Chemistry => Basis::Chemistry(Vec::new()),
+                Tree::Blocks => Basis::Blocks(Vec::new()),
                 Tree::Taxonomy => Basis::Taxonomy(None),
             }),
             children: HashMap::new(),
@@ -230,7 +226,7 @@ impl Counted {
     pub(crate) fn children(&mut self, atlas: &Atlas, parent: Option<usize>) -> &[Summary] {
         let basis = &*self.basis;
         self.children.entry(parent).or_insert_with(|| match basis {
-            Basis::Chemistry(structures) => atlas.origin_summaries(parent, structures),
+            Basis::Blocks(structures) => atlas.origin_summaries(parent, structures),
             Basis::Taxonomy(filter) => {
                 atlas.child_summaries(parent.unwrap_or(LIFE), filter.as_ref())
             }
@@ -241,7 +237,7 @@ impl Counted {
     pub(crate) fn counts(&mut self, atlas: &Atlas, node: Option<usize>) -> Counts {
         let basis = &*self.basis;
         *self.nodes.entry(node).or_insert_with(|| match basis {
-            Basis::Chemistry(structures) => {
+            Basis::Blocks(structures) => {
                 let inside = atlas.within(node, structures);
                 Counts {
                     structures: inside.len(),
@@ -290,6 +286,7 @@ mod tests {
                 organisms: 0,
             },
             pathways: Vec::new(),
+            classes: Vec::new(),
             origins: vec![
                 origin(
                     "terpenoid",
@@ -348,7 +345,7 @@ mod tests {
         let index = index();
         assert_eq!(Tree::Taxonomy.kind(&index, 0), "genus");
         assert_eq!(
-            [0, 1, 2, 3, 4].map(|node| Tree::Chemistry.kind(&index, node)),
+            [0, 1, 2, 3, 4].map(|node| Tree::Blocks.kind(&index, node)),
             [
                 "terpenoids and steroids",
                 "",
@@ -367,25 +364,21 @@ mod tests {
             "Gentiana (genus) · 380 structures"
         );
         assert_eq!(
-            Tree::Chemistry.tooltip(&index, 1, 3),
+            Tree::Blocks.tooltip(&index, 1, 3),
             "C5 · 3 structures · in the whole atlas terpenoids and steroids, 90 % of 10 structures"
         );
-        assert_eq!(
-            Tree::Chemistry.tooltip(&index, 4, 2),
-            "acetate · 2 structures"
-        );
+        assert_eq!(Tree::Blocks.tooltip(&index, 4, 2), "acetate · 2 structures");
     }
 
     #[test]
-    fn an_origin_is_found_by_its_label_or_by_the_topmost_node_of_its_class() {
+    fn a_node_of_building_blocks_is_found_by_its_label_and_not_by_its_class() {
         let index = index();
         let found = |needle| Tree::origins_found(&index, needle, 20);
-        assert_eq!(found("terpenoids"), [0, 2, 3]);
-        assert_eq!(found("steroids"), [0, 2, 3]);
-        assert_eq!(found("sesqui"), [2]);
+        assert_eq!(found("terpenoid"), [0]);
         assert_eq!(found("c5"), [1, 2, 3]);
         assert_eq!(found("acet"), [4]);
-        assert_eq!(found("alkaloid"), Vec::<usize>::new());
+        assert_eq!(found("sesqui"), Vec::<usize>::new());
+        assert_eq!(found("steroids"), Vec::<usize>::new());
         assert_eq!(Tree::origins_found(&index, "c5", 2), [1, 2]);
     }
 }

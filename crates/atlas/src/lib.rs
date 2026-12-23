@@ -1,9 +1,11 @@
 //! Data model and queries of an atlas that orders the structures of a structure-organism table
-//! by biosynthetic origin and by taxonomy.
+//! by class, by building blocks and by taxonomy.
 //!
 //! `index.json` holds an [`Index`], `pairs.bin` lists for every taxon the
 //! structures found in it as little-endian `u32` indices, and `shares.bin` holds [`PATHWAY_COUNT`]
 //! bytes per structure, the fraction of its carbons each pathway supplies scaled to 255.
+//! `classes.bin` holds one byte per structure, the position of its class in [`Index::classes`],
+//! or 255 for a structure without a class.
 //! Structure details are split into `structures/<chunk>.json` files, each a list of [`Detail`].
 //! The structure index of each Wikidata item is split into `wikidata/<shard>.json` files, each an
 //! object from identifier to index, the shard of an item given by [`wikidata_shard`].
@@ -25,6 +27,11 @@ use serde::{Deserialize, Serialize};
 
 /// Number of share bytes stored for one structure, one per pathway of [`Index::pathways`].
 pub const PATHWAY_COUNT: usize = 7;
+
+pub(crate) const NO_CLASS: u8 = u8::MAX;
+
+/// Must stay the position of the formula among the labels `build::lineage` writes for a structure.
+const FORMULA_DEPTH: usize = 2;
 
 /// Provenance of the table an atlas was built from.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -79,6 +86,15 @@ impl OriginClass {
     }
 }
 
+/// One class of the class tree, a chapter or a section of Dewick or a class added from a later work.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClassNode {
+    /// Name, such as `lignans`.
+    pub name: String,
+    /// Position of the wider class in [`Index::classes`], absent for a chapter.
+    pub parent: Option<usize>,
+}
+
 /// One node of the taxonomic tree, from the root down to an organism.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Taxon {
@@ -94,13 +110,17 @@ pub struct Taxon {
     pub wikidata: Option<String>,
 }
 
-/// The two hierarchies of an atlas.
+/// The hierarchies of an atlas.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Index {
     /// Where the data comes from.
     pub source: Source,
     /// Pathway names in the order of the share bytes.
     pub pathways: Vec<String>,
+    /// Every class in the order of the book, each after the class it belongs to, whether or not
+    /// a structure is filed under it.
+    #[serde(default)]
+    pub classes: Vec<ClassNode>,
     /// Nodes of the biosynthetic hierarchy in depth-first order, siblings largest first.
     pub origins: Vec<Origin>,
     /// Taxa in depth-first order, the root first.
@@ -178,6 +198,27 @@ pub enum AtlasError {
     /// A node of the biosynthetic hierarchy reaches outside its parent or names a parent that does not precede it.
     #[error("origin {0} does not fit the structures or the hierarchy")]
     Origin(usize),
+    /// The class file does not hold one byte per structure.
+    #[error("the class file holds {found} bytes where {expected} are needed")]
+    ClassLength {
+        /// Bytes found.
+        found: usize,
+        /// Bytes the index calls for.
+        expected: usize,
+    },
+    /// A structure is filed under a class the index does not know.
+    #[error("structure {structure} is filed under class {class} of {count}")]
+    UnknownClass {
+        /// Index of the structure.
+        structure: usize,
+        /// Byte read from the class file.
+        class: u8,
+        /// Number of classes in the index.
+        count: usize,
+    },
+    /// A class names a parent that does not precede it.
+    #[error("class {0} does not fit the class tree")]
+    Class(usize),
     /// The position file does not hold two coordinates per structure.
     #[error("the position file holds {bytes} bytes for {count} structures")]
     SpaceLength {
@@ -296,7 +337,7 @@ pub struct Filter(FilterMembers);
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum FilterMembers {
     Origin(Range<usize>),
-    Region(Arc<[usize]>),
+    Listed(Arc<[usize]>),
 }
 
 impl Filter {
@@ -311,7 +352,7 @@ impl Filter {
     pub fn region(mut structures: Vec<usize>) -> Self {
         structures.sort_unstable();
         structures.dedup();
-        Self(FilterMembers::Region(structures.into()))
+        Self(FilterMembers::Listed(structures.into()))
     }
 
     /// Returns the number of kept structures.
@@ -319,7 +360,7 @@ impl Filter {
     pub fn len(&self) -> usize {
         match &self.0 {
             FilterMembers::Origin(structures) => structures.len(),
-            FilterMembers::Region(structures) => structures.len(),
+            FilterMembers::Listed(structures) => structures.len(),
         }
     }
 
@@ -338,7 +379,7 @@ impl Filter {
             FilterMembers::Origin(structures) => structures
                 .contains(&structure)
                 .then(|| structure - structures.start),
-            FilterMembers::Region(structures) => structures.binary_search(&structure).ok(),
+            FilterMembers::Listed(structures) => structures.binary_search(&structure).ok(),
         }
     }
 
@@ -360,7 +401,7 @@ impl Filter {
                 structures.start..structures.end.min(limit.unwrap_or(usize::MAX)),
                 &[][..],
             ),
-            FilterMembers::Region(structures) => {
+            FilterMembers::Listed(structures) => {
                 let end = limit.map_or(structures.len(), |limit| {
                     structures.partition_point(|&structure| structure < limit)
                 });
@@ -377,19 +418,28 @@ pub struct Atlas {
     index: Index,
     pairs: Vec<usize>,
     shares: Vec<u8>,
+    classes: Vec<u8>,
     children: Vec<Vec<usize>>,
     top_origins: Vec<usize>,
     origin_children: Vec<Vec<usize>>,
+    top_classes: Vec<usize>,
+    class_children: Vec<Vec<usize>>,
 }
 
 impl Atlas {
-    /// Assembles an atlas from the parsed index and the bytes of the pair and share files.
+    /// Assembles an atlas from the parsed index and the bytes of the pair, share and class files.
     ///
     /// # Errors
     ///
     /// Returns an [`AtlasError`] when the files disagree on the number of structures or pairs,
-    /// or when the taxa do not form a tree rooted at the first one.
-    pub fn new(index: Index, pair_bytes: &[u8], shares: Vec<u8>) -> Result<Self, AtlasError> {
+    /// when the taxa do not form a tree rooted at the first one, or when a structure or a class
+    /// names a class the index does not hold before it.
+    pub fn new(
+        index: Index,
+        pair_bytes: &[u8],
+        shares: Vec<u8>,
+        classes: Vec<u8>,
+    ) -> Result<Self, AtlasError> {
         let (words, trailing) = pair_bytes.as_chunks::<4>();
         if !trailing.is_empty() {
             return Err(AtlasError::PairLength(pair_bytes.len()));
@@ -444,14 +494,107 @@ impl Atlas {
                 Some(_) => return Err(AtlasError::Origin(position)),
             }
         }
+        if classes.len() != index.structure_count {
+            return Err(AtlasError::ClassLength {
+                found: classes.len(),
+                expected: index.structure_count,
+            });
+        }
+        if let Some((structure, &class)) = classes
+            .iter()
+            .enumerate()
+            .find(|&(_, &class)| class != NO_CLASS && usize::from(class) >= index.classes.len())
+        {
+            return Err(AtlasError::UnknownClass {
+                structure,
+                class,
+                count: index.classes.len(),
+            });
+        }
+        let mut top_classes = Vec::new();
+        let mut class_children = vec![Vec::new(); index.classes.len()];
+        for (position, class) in index.classes.iter().enumerate() {
+            match class.parent {
+                None => top_classes.push(position),
+                Some(parent) if parent < position => class_children[parent].push(position),
+                Some(_) => return Err(AtlasError::Class(position)),
+            }
+        }
         Ok(Self {
             index,
             pairs,
             shares,
+            classes,
             children,
             top_origins,
             origin_children,
+            top_classes,
+            class_children,
         })
+    }
+
+    /// Positions of the classes directly below `class`, or of the chapters without one, in the
+    /// order of the book.
+    #[must_use]
+    pub fn class_children(&self, class: Option<usize>) -> &[usize] {
+        class.map_or(&self.top_classes, |class| &self.class_children[class])
+    }
+
+    /// Positions of the classes from a chapter down to `class`.
+    #[must_use]
+    pub fn class_lineage(&self, class: usize) -> Vec<usize> {
+        ancestry(class, |class| self.index.classes[class].parent)
+    }
+
+    /// Position in [`Index::classes`] of the class `structure` is filed under, or `None` for a
+    /// structure without a class.
+    #[must_use]
+    pub fn class_of(&self, structure: usize) -> Option<usize> {
+        let class = self.classes[structure];
+        (class != NO_CLASS).then_some(usize::from(class))
+    }
+
+    /// The classes `structure` belongs to, from the one it is filed under up to its chapter.
+    fn classes_of(&self, structure: usize) -> impl Iterator<Item = usize> + '_ {
+        core::iter::successors(self.class_of(structure), |&class| {
+            self.index.classes[class].parent
+        })
+    }
+
+    /// A summary of every class, in the order of [`Index::classes`], counting only `structures`.
+    ///
+    /// A class counts the structures filed under the classes below it, and a class that holds
+    /// none of `structures` keeps its place with a count of zero.
+    #[must_use]
+    pub fn class_summaries(&self, structures: &[usize]) -> Vec<Summary> {
+        let mut summaries: Vec<Summary> = (0..self.index.classes.len())
+            .map(|node| Summary {
+                node,
+                structures: 0,
+                shares: [0; PATHWAY_COUNT],
+            })
+            .collect();
+        for &structure in structures {
+            for class in self.classes_of(structure) {
+                summaries[class].structures += 1;
+                self.add_shares(&mut summaries[class].shares, structure);
+            }
+        }
+        summaries
+    }
+
+    /// Keeps the structures filed under `class` or under a class below it, among those `within`
+    /// keeps, or among all of them without one.
+    #[must_use]
+    pub fn class_filter(&self, class: usize, within: Option<&Filter>) -> Filter {
+        let count = self.index.structure_count;
+        let all = Filter::origin(0..count);
+        let members: Vec<usize> = within
+            .unwrap_or(&all)
+            .iter_before(Some(count))
+            .filter(|&structure| self.classes_of(structure).any(|above| above == class))
+            .collect();
+        Filter(FilterMembers::Listed(members.into()))
     }
 
     /// Positions of the nodes directly below `origin`, or of the top nodes without one.
@@ -533,8 +676,39 @@ impl Atlas {
     /// Nodes without any counted structure are left out, and the rest come largest first.
     #[must_use]
     pub fn origin_summaries(&self, parent: Option<usize>, structures: &[usize]) -> Vec<Summary> {
-        let mut summaries: Vec<Summary> = self
+        self.summarize_origins(self.origin_children(parent), structures)
+    }
+
+    /// Summaries of the formulas below `parent`, or of every formula without one, counting only
+    /// `structures`, which are in ascending order without repeats.
+    ///
+    /// A node above the formulas that has no node below it is listed with them. At a formula
+    /// or below one, the nodes directly below `parent` are listed. Nodes without any counted
+    /// structure are left out, and the rest come largest first.
+    #[must_use]
+    pub fn formula_summaries(&self, parent: Option<usize>, structures: &[usize]) -> Vec<Summary> {
+        let depth = parent.map_or(0, |parent| self.origin_lineage(parent).len());
+        let mut listed = Vec::new();
+        let mut pending: Vec<(usize, usize)> = self
             .origin_children(parent)
+            .iter()
+            .map(|&node| (node, depth))
+            .collect();
+        while let Some((node, depth)) = pending.pop() {
+            let below = &self.origin_children[node];
+            if depth >= FORMULA_DEPTH || below.is_empty() {
+                listed.push(node);
+            } else {
+                pending.extend(below.iter().map(|&node| (node, depth + 1)));
+            }
+        }
+        self.summarize_origins(&listed, structures)
+    }
+
+    /// Summaries of `nodes` of the biosynthetic hierarchy, counting only `structures`, without
+    /// the nodes that hold none and largest first.
+    fn summarize_origins(&self, nodes: &[usize], structures: &[usize]) -> Vec<Summary> {
+        let mut summaries: Vec<Summary> = nodes
             .iter()
             .map(|&node| {
                 let inside = self.within(Some(node), structures);
@@ -710,7 +884,9 @@ fn sort_largest_first<'a>(summaries: &mut [Summary], name_of: impl Fn(usize) -> 
 
 #[cfg(test)]
 mod tests {
-    use super::{Atlas, Filter, Index, PATHWAY_COUNT, Source, Summary, Taxon, wikidata_shard};
+    use super::{
+        Atlas, Filter, Index, NO_CLASS, PATHWAY_COUNT, Source, Summary, Taxon, wikidata_shard,
+    };
 
     #[test]
     fn a_wikidata_item_falls_in_the_shard_of_its_number_and_anything_else_in_none() {
@@ -826,6 +1002,7 @@ mod tests {
                 organisms: 2,
             },
             pathways: Vec::new(),
+            classes: Vec::new(),
             origins: Vec::new(),
             taxa: [(None, 0..8), (Some(0), 0..4), (Some(0), 4..8)]
                 .into_iter()
@@ -847,7 +1024,7 @@ mod tests {
             .into_iter()
             .flat_map(u32::to_le_bytes)
             .collect();
-        Atlas::new(index, &pairs, shares).expect("atlas fixture fits together")
+        Atlas::new(index, &pairs, shares, vec![NO_CLASS; 6]).expect("atlas fixture fits together")
     }
 
     #[test]
@@ -861,6 +1038,7 @@ mod tests {
                 organisms: 2,
             },
             pathways: Vec::new(),
+            classes: Vec::new(),
             origins: Vec::new(),
             taxa: vec![Taxon {
                 name: "Life".to_owned(),
@@ -883,7 +1061,8 @@ mod tests {
         shares[PATHWAY_COUNT] = 30;
         shares[2 * PATHWAY_COUNT] = 10;
         shares[2 * PATHWAY_COUNT + 1] = 14;
-        let atlas = Atlas::new(index, &pairs, shares).expect("atlas fixture fits together");
+        let atlas = Atlas::new(index, &pairs, shares, vec![NO_CLASS; 3])
+            .expect("atlas fixture fits together");
 
         let total = atlas.taxon_summary(0, None);
         assert_eq!(

@@ -231,6 +231,10 @@ td.smiles {
   font-size: 0.9em;
 }
 
+.legend li:first-child {
+  font-weight: 600;
+}
+
 .swatch {
   display: inline-block;
   width: 0.75rem;
@@ -255,7 +259,7 @@ td.smiles {
 .lenses {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   gap: 1rem;
   align-items: start;
   margin: 1rem 0;
@@ -267,7 +271,7 @@ td.smiles {
 
 .lens.lead {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 3;
 }
 
 .lens:not(.lead) {
@@ -291,12 +295,21 @@ td.smiles {
   align-items: center;
   gap: 0.5rem;
   padding: 0.12rem 0.3rem;
+  padding-left: calc(0.3rem + var(--depth, 0) * 1.4rem);
   border-radius: 4px;
 }
 
-.tree .row:hover,
+.tree .row:not(.empty):hover,
 .tree .row.selected {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.tree .row.empty {
+  color: var(--muted);
+}
+
+.tree .row.empty .name {
+  cursor: default;
 }
 
 .tree .row.nested {

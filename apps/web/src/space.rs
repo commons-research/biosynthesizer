@@ -722,7 +722,7 @@ pub(crate) fn SpaceView(compact: bool) -> Element {
                 button {
                     aria_pressed: layer == Layer::Origin,
                     onclick: move |_| stage.layer.set(Layer::Origin),
-                    "Origin"
+                    "Building blocks"
                 }
                 if unplaced > 0 {
                     span { class: "hint", "{unplaced} structures have no position and are not drawn." }

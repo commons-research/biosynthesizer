@@ -319,14 +319,54 @@ fn an_even_split_between_terpenoid_classes_labels_the_common_family() {
     }
 }
 
-fn atlas() -> Atlas {
-    let built = built();
-    let pair_bytes: Vec<u8> = built
+fn pair_bytes(built: &Built) -> Vec<u8> {
+    built
         .pairs
         .iter()
         .flat_map(|&structure| u32::try_from(structure).expect("index fits").to_le_bytes())
-        .collect();
-    Atlas::new(built.index, &pair_bytes, built.shares).expect("built files fit together")
+        .collect()
+}
+
+fn loaded(built: Built) -> Atlas {
+    let pair_bytes = pair_bytes(&built);
+    Atlas::new(built.index, &pair_bytes, built.shares, built.classes)
+        .expect("built files fit together")
+}
+
+fn atlas() -> Atlas {
+    loaded(built())
+}
+
+/// An atlas of limonene, water and a string that is no structure, all reported in mint.
+fn atlas_with_unfiled_structures() -> Atlas {
+    let mint = ("Q156037", "Mentha piperita");
+    let records = [
+        record(1, LIMONENE, "limonene", mint, MINT),
+        record(2, "O", "water", mint, MINT),
+        record(3, "not a structure", "scribble", mint, MINT),
+    ];
+    let provenance = Provenance {
+        title: "three rows".to_owned(),
+        link: String::new(),
+        licence: "CC0".to_owned(),
+    };
+    loaded(build(&records, provenance, 3, None).expect("atlas builds"))
+}
+
+fn class(atlas: &Atlas, name: &str) -> usize {
+    atlas
+        .index()
+        .classes
+        .iter()
+        .position(|class| class.name == name)
+        .expect("class exists")
+}
+
+fn class_names(atlas: &Atlas, classes: impl IntoIterator<Item = usize>) -> Vec<&str> {
+    classes
+        .into_iter()
+        .map(|class| atlas.index().classes[class].name.as_str())
+        .collect()
 }
 
 fn names(atlas: &Atlas, taxa: impl IntoIterator<Item = usize>) -> Vec<String> {
@@ -695,6 +735,338 @@ fn family_summaries_count_the_families_below_a_taxon_largest_first() {
         atlas.family_summaries(taxon(&atlas, "Rutaceae"), None),
         Vec::new()
     );
+}
+
+#[test]
+fn every_class_is_in_the_index_in_the_order_of_the_book_and_a_structure_is_filed_under_one() {
+    let atlas = atlas();
+    let index = atlas.index();
+    assert_eq!(
+        class_names(&atlas, 0..index.classes.len()),
+        biosynthesizer::Class::ALL
+            .iter()
+            .map(|class| class.name())
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        class_names(&atlas, atlas.class_children(None).iter().copied()),
+        [
+            "fatty acids and polyketides",
+            "aromatic amino acids and phenylpropanoids",
+            "terpenoids and steroids",
+            "alkaloids",
+            "peptides, proteins and other amino acid derivatives",
+            "carbohydrates",
+        ]
+    );
+    let flavonoids = class(&atlas, "flavonoids and stilbenes");
+    assert_eq!(
+        class_names(&atlas, atlas.class_lineage(flavonoids)),
+        [
+            "aromatic amino acids and phenylpropanoids",
+            "aromatic polyketides with a shikimate starter",
+            "flavonoids and stilbenes",
+        ]
+    );
+    assert_eq!(
+        class_names(
+            &atlas,
+            atlas
+                .class_children(Some(class(&atlas, "phenylpropanoids")))
+                .iter()
+                .copied()
+        ),
+        [
+            "cinnamic acids and esters",
+            "lignans",
+            "phenylpropenes",
+            "coumarins"
+        ]
+    );
+    assert_eq!(atlas.class_children(Some(flavonoids)), [0_usize; 0]);
+    let filed: Vec<&str> = (0..index.structure_count)
+        .map(|structure| {
+            let class = atlas
+                .class_of(structure)
+                .expect("the structure has a class");
+            index.classes[class].name.as_str()
+        })
+        .collect();
+    assert_eq!(
+        filed,
+        [
+            "flavonoids and stilbenes",
+            "flavonoids and stilbenes",
+            "monoterpenes",
+            "monoterpenes",
+            "purine alkaloids",
+        ]
+    );
+}
+
+#[test]
+fn class_summaries_count_every_class_with_the_classes_below_it_and_keep_the_empty_ones() {
+    let atlas = atlas();
+    let all = atlas.structures(None, None);
+    let summaries = atlas.class_summaries(&all);
+    assert_eq!(
+        summaries
+            .iter()
+            .map(|summary| summary.node)
+            .collect::<Vec<_>>(),
+        (0..atlas.index().classes.len()).collect::<Vec<_>>()
+    );
+    let counted = |summaries: &[Summary], name: &str| summaries[class(&atlas, name)].structures;
+    let names = [
+        "aromatic amino acids and phenylpropanoids",
+        "aromatic polyketides with a shikimate starter",
+        "flavonoids and stilbenes",
+        "lignans",
+        "terpenoids and steroids",
+        "monoterpenes",
+        "alkaloids",
+        "purine alkaloids",
+    ];
+    assert_eq!(
+        names.map(|name| counted(&summaries, name)),
+        [2, 2, 2, 0, 2, 2, 1, 1]
+    );
+    let chapters: usize = atlas
+        .class_children(None)
+        .iter()
+        .map(|&chapter| summaries[chapter].structures)
+        .sum();
+    assert_eq!(chapters, all.len());
+    for summary in &summaries {
+        assert_eq!(
+            atlas.class_filter(summary.node, None).len(),
+            summary.structures,
+            "{}",
+            atlas.index().classes[summary.node].name
+        );
+    }
+    let terpenoid = atlas
+        .index()
+        .pathways
+        .iter()
+        .position(|name| name == "terpenoid")
+        .expect("pathway");
+    assert_eq!(
+        summaries[class(&atlas, "terpenoids and steroids")].shares[terpenoid],
+        2 * 255
+    );
+    assert_eq!(summaries[class(&atlas, "lignans")].shares, [0; 7]);
+
+    let citrus = atlas.structures(Some(taxon(&atlas, "Citrus")), None);
+    let in_citrus = atlas.class_summaries(&citrus);
+    assert_eq!(
+        names.map(|name| counted(&in_citrus, name)),
+        [1, 1, 1, 0, 1, 1, 0, 0]
+    );
+    assert!(
+        atlas
+            .class_summaries(&[])
+            .iter()
+            .all(|summary| summary.structures == 0)
+    );
+}
+
+#[test]
+fn a_structure_without_a_class_is_counted_under_no_class() {
+    let atlas = atlas_with_unfiled_structures();
+    let filed: Vec<Option<&str>> = (0..3)
+        .map(|structure| {
+            atlas
+                .class_of(structure)
+                .map(|class| atlas.index().classes[class].name.as_str())
+        })
+        .collect();
+    assert_eq!(
+        filed.iter().flatten().copied().collect::<Vec<_>>(),
+        ["monoterpenes"]
+    );
+    assert_eq!(filed.iter().filter(|class| class.is_none()).count(), 2);
+    let all = atlas.structures(None, None);
+    let chapters: usize = atlas
+        .class_children(None)
+        .iter()
+        .map(|&chapter| atlas.class_summaries(&all)[chapter].structures)
+        .sum();
+    assert_eq!((all.len(), chapters), (3, 1));
+}
+
+#[test]
+fn a_class_filter_keeps_the_structures_of_a_class_among_those_another_filter_keeps() {
+    let atlas = atlas();
+    let terpenoids = class(&atlas, "terpenoids and steroids");
+    let flavonoids = class(&atlas, "flavonoids and stilbenes");
+    let kept = |filter: &Filter| filter.iter().collect::<Vec<_>>();
+    assert_eq!(kept(&atlas.class_filter(terpenoids, None)), [2, 3]);
+    assert_eq!(
+        atlas.structures(
+            Some(taxon(&atlas, "Citrus")),
+            Some(&atlas.class_filter(terpenoids, None))
+        ),
+        [2]
+    );
+    let flavonoid_formula = Filter::origin(
+        atlas.index().origins[origin(&atlas, "C6C3 + 3 × C2")]
+            .structures
+            .clone(),
+    );
+    assert_eq!(
+        kept(&atlas.class_filter(flavonoids, Some(&flavonoid_formula))),
+        [0, 1]
+    );
+    assert!(
+        atlas
+            .class_filter(terpenoids, Some(&flavonoid_formula))
+            .is_empty()
+    );
+    let region = Filter::region(vec![3, 0, 9]);
+    assert_eq!(kept(&atlas.class_filter(terpenoids, Some(&region))), [3]);
+    assert_eq!(
+        atlas
+            .taxon_summary(0, Some(&atlas.class_filter(terpenoids, None)))
+            .structures,
+        2
+    );
+    assert_eq!(
+        atlas
+            .family_summaries(0, Some(&atlas.class_filter(flavonoids, None)))
+            .iter()
+            .map(|summary| (
+                atlas.index().taxa[summary.node].name.as_str(),
+                summary.structures
+            ))
+            .collect::<Vec<_>>(),
+        [("Lamiaceae", 1), ("Rutaceae", 1)]
+    );
+}
+
+#[test]
+fn formula_summaries_list_the_formulas_below_a_node_and_the_partners_below_a_formula() {
+    let atlas = atlas();
+    let all = atlas.structures(None, None);
+    assert_eq!(
+        origin_counts(&atlas, &atlas.formula_summaries(None, &all)),
+        [("2 × C5", 2), ("C6C3 + 3 × C2", 2), ("purine", 1)]
+    );
+    let formula = atlas.formula_summaries(None, &all)[0].node;
+    assert_eq!(
+        origin_counts(
+            &atlas,
+            &atlas.formula_summaries(Some(origin(&atlas, "terpenoid")), &all)
+        ),
+        [("2 × C5", 2)]
+    );
+    assert_eq!(
+        origin_counts(
+            &atlas,
+            &atlas.formula_summaries(Some(origin(&atlas, "C5")), &all)
+        ),
+        [("2 × C5", 2)]
+    );
+    let partners = atlas.formula_summaries(Some(formula), &all);
+    assert_eq!(origin_counts(&atlas, &partners), [("no partner", 2)]);
+    assert_eq!(
+        atlas.formula_summaries(Some(partners[0].node), &all),
+        Vec::new()
+    );
+    let citrus = atlas.structures(Some(taxon(&atlas, "Citrus")), None);
+    assert_eq!(
+        origin_counts(&atlas, &atlas.formula_summaries(None, &citrus)),
+        [("2 × C5", 1), ("C6C3 + 3 × C2", 1)]
+    );
+    let flavonoids = atlas.structures(
+        None,
+        Some(&atlas.class_filter(class(&atlas, "flavonoids and stilbenes"), None)),
+    );
+    assert_eq!(
+        origin_counts(&atlas, &atlas.formula_summaries(None, &flavonoids)),
+        [("C6C3 + 3 × C2", 2)]
+    );
+}
+
+#[test]
+fn a_node_above_the_formulas_with_nothing_below_it_is_listed_with_the_formulas() {
+    let atlas = atlas_with_unfiled_structures();
+    let all = atlas.structures(None, None);
+    assert_eq!(
+        origin_counts(&atlas, &atlas.formula_summaries(None, &all)),
+        [
+            ("2 × C5", 1),
+            ("no building block", 1),
+            ("unreadable structure", 1)
+        ]
+    );
+}
+
+#[test]
+fn a_class_file_that_does_not_fit_the_index_is_refused() {
+    let built = built();
+    let pair_bytes = pair_bytes(&built);
+    let load = |index: Index, classes: Vec<u8>| {
+        Atlas::new(index, &pair_bytes, built.shares.clone(), classes)
+    };
+    assert!(matches!(
+        load(built.index.clone(), built.classes[..4].to_vec()),
+        Err(AtlasError::ClassLength {
+            found: 4,
+            expected: 5
+        })
+    ));
+    let count = built.index.classes.len();
+    let mut unknown = built.classes.clone();
+    unknown[2] = 200;
+    assert!(matches!(
+        load(built.index.clone(), unknown),
+        Err(AtlasError::UnknownClass { structure: 2, class: 200, count: found }) if found == count
+    ));
+    let mut unfiled = built.classes.clone();
+    unfiled[2] = u8::MAX;
+    assert_eq!(
+        load(built.index.clone(), unfiled)
+            .expect("a structure may have no class")
+            .class_of(2),
+        None
+    );
+    let mut index = built.index.clone();
+    index.classes[0].parent = Some(3);
+    assert!(matches!(
+        load(index, built.classes.clone()),
+        Err(AtlasError::Class(0))
+    ));
+}
+
+#[test]
+fn the_written_class_file_reads_back_as_the_class_of_each_structure() {
+    let directory = scratch("classes");
+    let built = built();
+    write(&built, &directory).unwrap();
+    let index: Index =
+        serde_json::from_slice(&fs::read(directory.join("index.json")).unwrap()).unwrap();
+    let atlas = Atlas::new(
+        index,
+        &fs::read(directory.join("pairs.bin")).unwrap(),
+        fs::read(directory.join("shares.bin")).unwrap(),
+        fs::read(directory.join("classes.bin")).unwrap(),
+    )
+    .expect("written files fit together");
+    assert_eq!(
+        class_names(
+            &atlas,
+            (0..5).filter_map(|structure| atlas.class_of(structure))
+        ),
+        [
+            "flavonoids and stilbenes",
+            "flavonoids and stilbenes",
+            "monoterpenes",
+            "monoterpenes",
+            "purine alkaloids",
+        ]
+    );
+    fs::remove_dir_all(directory).unwrap();
 }
 
 #[test]

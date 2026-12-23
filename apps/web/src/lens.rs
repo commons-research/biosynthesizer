@@ -3,8 +3,10 @@
 /// One way of looking at the selection of the atlas.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Lens {
-    /// The biosynthetic hierarchy.
-    Chemistry,
+    /// The classes, as a list in the order of the book.
+    Class,
+    /// The hierarchy of building blocks.
+    Blocks,
     /// The tree of life.
     Taxonomy,
     /// The chemical-space view.
@@ -15,18 +17,19 @@ impl Lens {
     /// What the lead switch calls the lens.
     pub(crate) const fn name(self) -> &'static str {
         match self {
-            Self::Chemistry => "Chemistry",
+            Self::Class => "Class",
+            Self::Blocks => "Building blocks",
             Self::Taxonomy => "Taxonomy",
             Self::Similarity => "Similarity",
         }
     }
 }
 
-/// One of the two hierarchies of the atlas.
+/// One of the two hierarchies the circular tree draws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Tree {
-    /// The biosynthetic hierarchy.
-    Chemistry,
+    /// The hierarchy of building blocks.
+    Blocks,
     /// The tree of life.
     Taxonomy,
 }
@@ -35,7 +38,7 @@ impl Tree {
     /// The lens that draws this tree.
     pub(crate) const fn lens(self) -> Lens {
         match self {
-            Self::Chemistry => Lens::Chemistry,
+            Self::Blocks => Lens::Blocks,
             Self::Taxonomy => Lens::Taxonomy,
         }
     }
@@ -82,18 +85,18 @@ pub(crate) enum Event {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Lenses {
     lead: Lens,
-    chemistry_root: Option<usize>,
+    blocks_root: Option<usize>,
     taxonomy_root: Option<usize>,
     /// Whether the atlas holds a layout, without which no Similarity lens exists.
     similarity: bool,
 }
 
 impl Lenses {
-    /// The lenses of a page that opens, Chemistry leading and both trees whole.
+    /// The lenses of a page that opens, Class leading and both trees whole.
     pub(crate) const fn new(similarity: bool) -> Self {
         Self {
-            lead: Lens::Chemistry,
-            chemistry_root: None,
+            lead: Lens::Class,
+            blocks_root: None,
             taxonomy_root: None,
             similarity,
         }
@@ -107,14 +110,14 @@ impl Lenses {
     /// The node `tree` is drawn from, the whole tree without one.
     pub(crate) const fn root(self, tree: Tree) -> Option<usize> {
         match tree {
-            Tree::Chemistry => self.chemistry_root,
+            Tree::Blocks => self.blocks_root,
             Tree::Taxonomy => self.taxonomy_root,
         }
     }
 
     /// The lenses the atlas offers, in the order of the switch.
     pub(crate) fn offered(self) -> impl Iterator<Item = Lens> {
-        [Lens::Chemistry, Lens::Taxonomy]
+        [Lens::Class, Lens::Blocks, Lens::Taxonomy]
             .into_iter()
             .chain(self.similarity.then_some(Lens::Similarity))
     }
@@ -147,8 +150,8 @@ impl Lenses {
     /// The same lenses with `tree` drawn from `root`.
     const fn rooted(self, tree: Tree, root: Option<usize>) -> Self {
         match tree {
-            Tree::Chemistry => Self {
-                chemistry_root: root,
+            Tree::Blocks => Self {
+                blocks_root: root,
                 ..self
             },
             Tree::Taxonomy => Self {
@@ -181,34 +184,30 @@ mod tests {
         in_view: false,
     };
 
+    const LEADS: [Lens; 4] = [Lens::Class, Lens::Blocks, Lens::Taxonomy, Lens::Similarity];
+
     #[test]
-    fn the_page_opens_with_chemistry_leading_and_both_trees_whole() {
+    fn the_page_opens_with_class_leading_and_both_trees_whole() {
         let lenses = Lenses::new(true);
-        assert_eq!(lenses.lead(), Lens::Chemistry);
+        assert_eq!(lenses.lead(), Lens::Class);
         assert_eq!(
-            (lenses.root(Tree::Chemistry), lenses.root(Tree::Taxonomy)),
+            (lenses.root(Tree::Blocks), lenses.root(Tree::Taxonomy)),
             (None, None)
         );
-        assert_eq!(
-            lenses.offered().collect::<Vec<_>>(),
-            [Lens::Chemistry, Lens::Taxonomy, Lens::Similarity]
-        );
+        assert_eq!(lenses.offered().collect::<Vec<_>>(), LEADS);
     }
 
     #[test]
     fn the_switch_changes_the_lead_and_keeps_the_roots() {
         let rooted = Lenses::new(true)
-            .after(Event::Focus(Tree::Chemistry, Some(4)))
+            .after(Event::Focus(Tree::Blocks, Some(4)))
             .after(Event::Focus(Tree::Taxonomy, Some(12)));
-        for from in [Lens::Chemistry, Lens::Taxonomy, Lens::Similarity] {
-            for to in [Lens::Chemistry, Lens::Taxonomy, Lens::Similarity] {
+        for from in LEADS {
+            for to in LEADS {
                 let switched = rooted.after(Event::Switch(from)).after(Event::Switch(to));
                 assert_eq!(switched.lead(), to, "{from:?} to {to:?}");
                 assert_eq!(
-                    (
-                        switched.root(Tree::Chemistry),
-                        switched.root(Tree::Taxonomy)
-                    ),
+                    (switched.root(Tree::Blocks), switched.root(Tree::Taxonomy)),
                     (Some(4), Some(12))
                 );
             }
@@ -224,7 +223,7 @@ mod tests {
         let lenses = Lenses::new(false);
         assert_eq!(
             lenses.offered().collect::<Vec<_>>(),
-            [Lens::Chemistry, Lens::Taxonomy]
+            [Lens::Class, Lens::Blocks, Lens::Taxonomy]
         );
         assert_eq!(lenses.after(Event::Switch(Lens::Similarity)), lenses);
         assert_eq!(
@@ -235,21 +234,21 @@ mod tests {
 
     #[test]
     fn the_lead_control_of_a_summary_makes_its_lens_lead_and_brings_the_selected_node_into_view() {
-        for lead in [Lens::Taxonomy, Lens::Similarity] {
-            let promoted = leading(lead).after(Event::Promote(Tree::Chemistry, None));
+        for lead in [Lens::Class, Lens::Taxonomy, Lens::Similarity] {
+            let promoted = leading(lead).after(Event::Promote(Tree::Blocks, None));
             assert_eq!(
-                (promoted.lead(), promoted.root(Tree::Chemistry)),
-                (Lens::Chemistry, None)
+                (promoted.lead(), promoted.root(Tree::Blocks)),
+                (Lens::Blocks, None)
             );
-            let promoted = leading(lead).after(Event::Promote(Tree::Chemistry, Some(INNER)));
+            let promoted = leading(lead).after(Event::Promote(Tree::Blocks, Some(INNER)));
             assert_eq!(
-                (promoted.lead(), promoted.root(Tree::Chemistry)),
-                (Lens::Chemistry, Some(7))
+                (promoted.lead(), promoted.root(Tree::Blocks)),
+                (Lens::Blocks, Some(7))
             );
-            let promoted = leading(lead).after(Event::Promote(Tree::Chemistry, Some(LEAF)));
-            assert_eq!(promoted.root(Tree::Chemistry), Some(7));
+            let promoted = leading(lead).after(Event::Promote(Tree::Blocks, Some(LEAF)));
+            assert_eq!(promoted.root(Tree::Blocks), Some(7));
         }
-        let rooted = leading(Lens::Chemistry).after(Event::Focus(Tree::Taxonomy, Some(3)));
+        let rooted = leading(Lens::Class).after(Event::Focus(Tree::Taxonomy, Some(3)));
         let in_view = Place {
             in_view: true,
             ..INNER
@@ -259,7 +258,7 @@ mod tests {
             (
                 promoted.lead(),
                 promoted.root(Tree::Taxonomy),
-                promoted.root(Tree::Chemistry)
+                promoted.root(Tree::Blocks)
             ),
             (Lens::Taxonomy, Some(3), None)
         );
@@ -267,21 +266,21 @@ mod tests {
 
     #[test]
     fn a_double_press_or_a_crumb_roots_one_tree_and_leaves_the_lead_and_the_other_tree() {
-        for lead in [Lens::Chemistry, Lens::Taxonomy, Lens::Similarity] {
-            let focused = leading(lead).after(Event::Focus(Tree::Chemistry, Some(5)));
+        for lead in LEADS {
+            let focused = leading(lead).after(Event::Focus(Tree::Blocks, Some(5)));
             assert_eq!(
                 (
                     focused.lead(),
-                    focused.root(Tree::Chemistry),
+                    focused.root(Tree::Blocks),
                     focused.root(Tree::Taxonomy)
                 ),
                 (lead, Some(5), None)
             );
-            let back = focused.after(Event::Focus(Tree::Chemistry, None));
+            let back = focused.after(Event::Focus(Tree::Blocks, None));
             assert_eq!(back, leading(lead));
             let focused = leading(lead).after(Event::Focus(Tree::Taxonomy, Some(8)));
             assert_eq!(
-                (focused.root(Tree::Chemistry), focused.root(Tree::Taxonomy)),
+                (focused.root(Tree::Blocks), focused.root(Tree::Taxonomy)),
                 (None, Some(8))
             );
         }
@@ -289,24 +288,24 @@ mod tests {
 
     #[test]
     fn a_search_result_makes_its_lens_lead_and_roots_its_tree_at_it_or_above_a_leaf() {
-        for lead in [Lens::Chemistry, Lens::Taxonomy, Lens::Similarity] {
+        for lead in LEADS {
             let found = leading(lead).after(Event::Found(Tree::Taxonomy, INNER));
             assert_eq!(
                 (
                     found.lead(),
                     found.root(Tree::Taxonomy),
-                    found.root(Tree::Chemistry)
+                    found.root(Tree::Blocks)
                 ),
                 (Lens::Taxonomy, Some(7), None)
             );
-            let found = leading(lead).after(Event::Found(Tree::Chemistry, LEAF));
+            let found = leading(lead).after(Event::Found(Tree::Blocks, LEAF));
             assert_eq!(
                 (
                     found.lead(),
-                    found.root(Tree::Chemistry),
+                    found.root(Tree::Blocks),
                     found.root(Tree::Taxonomy)
                 ),
-                (Lens::Chemistry, Some(7), None)
+                (Lens::Blocks, Some(7), None)
             );
             let top_leaf = Place {
                 node: 2,
@@ -315,9 +314,9 @@ mod tests {
                 in_view: true,
             };
             let found = leading(lead)
-                .after(Event::Focus(Tree::Chemistry, Some(5)))
-                .after(Event::Found(Tree::Chemistry, top_leaf));
-            assert_eq!(found.root(Tree::Chemistry), None);
+                .after(Event::Focus(Tree::Blocks, Some(5)))
+                .after(Event::Found(Tree::Blocks, top_leaf));
+            assert_eq!(found.root(Tree::Blocks), None);
         }
     }
 }

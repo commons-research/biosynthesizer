@@ -7,13 +7,14 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use biosynthesizer::{Attribution, Attributor, BuildingBlock, Pathway};
+use biosynthesizer::{Attribution, Attributor, BuildingBlock, Class, Pathway};
 use csv::StringRecord;
 use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
 
 use crate::{
-    AtlasSpace, Detail, Index, Origin, OriginClass, PATHWAY_COUNT, Source, Taxon,
+    AtlasSpace, ClassNode, Detail, Index, NO_CLASS, Origin, OriginClass, PATHWAY_COUNT, Source,
+    Taxon,
     space::{Space, lay_out},
     wikidata_shard,
 };
@@ -106,6 +107,9 @@ pub struct Built {
     pub pairs: Vec<usize>,
     /// Content of `shares.bin`.
     pub shares: Vec<u8>,
+    /// Content of `classes.bin`, the position in [`Index::classes`] of the class of each
+    /// structure, or 255 for a structure without a class.
+    pub classes: Vec<u8>,
     /// Details of every structure, in index order.
     pub details: Vec<Detail>,
     /// Content of each `wikidata/<shard>.json`, the structure index of each Wikidata item of the shard.
@@ -158,6 +162,7 @@ struct Classified {
     /// Labels of the nodes of the biosynthetic hierarchy the structure belongs to, widest first.
     lineage: Vec<String>,
     class: String,
+    class_byte: u8,
     shares: [u8; PATHWAY_COUNT],
     pathways: String,
     blocks: String,
@@ -240,11 +245,17 @@ fn lineage(attribution: &Attribution) -> Vec<String> {
     ]
 }
 
+/// Position of `class` in [`Class::ALL`], which is the order of [`Index::classes`].
+fn class_position(class: Class) -> Option<usize> {
+    Class::ALL.iter().position(|&listed| listed == class)
+}
+
 fn classify(attributor: &Attributor, smiles: &str) -> Classified {
     let Ok(attribution) = attributor.attribute(smiles) else {
         return Classified {
             lineage: vec!["unreadable structure".to_owned()],
             class: String::new(),
+            class_byte: NO_CLASS,
             shares: [0; PATHWAY_COUNT],
             pathways: String::new(),
             blocks: String::new(),
@@ -259,6 +270,11 @@ fn classify(attributor: &Attributor, smiles: &str) -> Classified {
     Classified {
         lineage: lineage(&attribution),
         class: attribution.class_summary(),
+        class_byte: attribution
+            .class()
+            .and_then(class_position)
+            .and_then(|position| u8::try_from(position).ok())
+            .unwrap_or(NO_CLASS),
         shares,
         pathways: attribution.pathway_summary(),
         blocks: attribution.block_summary(),
@@ -519,6 +535,13 @@ pub fn build(
                 .into_iter()
                 .map(|pathway| pathway.name().to_owned())
                 .collect(),
+            classes: Class::ALL
+                .iter()
+                .map(|class| ClassNode {
+                    name: class.name().to_owned(),
+                    parent: class.parent().and_then(class_position),
+                })
+                .collect(),
             origins,
             taxa,
             structure_count: ordered.len(),
@@ -528,6 +551,7 @@ pub fn build(
         },
         pairs,
         shares: ordered.iter().flat_map(|(_, class)| class.shares).collect(),
+        classes: ordered.iter().map(|(_, class)| class.class_byte).collect(),
         details,
         wikidata,
         space,
@@ -836,6 +860,9 @@ pub fn write(built: &Built, directory: &Path) -> Result<(), BuildError> {
     let shares = directory.join("shares.bin");
     fs::write(&shares, &built.shares).map_err(file_error(&shares))?;
 
+    let classes = directory.join("classes.bin");
+    fs::write(&classes, &built.classes).map_err(file_error(&classes))?;
+
     if let Some(space) = &built.space {
         let path = directory.join("space.bin");
         let mut file = create(&path)?;
@@ -874,7 +901,15 @@ pub fn write(built: &Built, directory: &Path) -> Result<(), BuildError> {
 
 #[cfg(test)]
 mod tests {
+    use biosynthesizer::Class;
+
     use super::majority_class;
+    use crate::NO_CLASS;
+
+    #[test]
+    fn every_class_has_a_byte_of_its_own_apart_from_the_one_for_no_class() {
+        assert!(Class::ALL.len() <= usize::from(NO_CLASS));
+    }
 
     #[test]
     fn a_class_must_cover_more_than_half_of_all_structures() {
