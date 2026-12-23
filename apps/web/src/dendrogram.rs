@@ -1,4 +1,4 @@
-//! Browsable circular view of a hierarchy of the atlas, the tree of life or the biosynthetic hierarchy.
+//! Browsable circular view of a hierarchy of the atlas, the tree of life or the hierarchy of building blocks.
 
 use core::{cell::RefCell, cmp::Reverse, iter};
 use std::{
@@ -67,7 +67,7 @@ impl Disclosure {
 #[derive(Clone, Copy)]
 pub(crate) struct Lead {
     lenses: Signal<Lenses>,
-    chemistry: Signal<Disclosure>,
+    blocks: Signal<Disclosure>,
     taxonomy: Signal<Disclosure>,
 }
 
@@ -76,7 +76,7 @@ impl Lead {
     pub(crate) fn new(similarity: bool) -> Self {
         Self {
             lenses: Signal::new(Lenses::new(similarity)),
-            chemistry: Signal::new(Disclosure::default()),
+            blocks: Signal::new(Disclosure::default()),
             taxonomy: Signal::new(Disclosure::default()),
         }
     }
@@ -89,7 +89,7 @@ impl Lead {
     /// The nodes opened in `tree`.
     fn disclosure(self, tree: Tree) -> Signal<Disclosure> {
         match tree {
-            Tree::Chemistry => self.chemistry,
+            Tree::Blocks => self.blocks,
             Tree::Taxonomy => self.taxonomy,
         }
     }
@@ -98,7 +98,7 @@ impl Lead {
     pub(crate) fn send(mut self, event: Event) {
         let before = *self.lenses.peek();
         let after = before.after(event);
-        for tree in [Tree::Chemistry, Tree::Taxonomy] {
+        for tree in [Tree::Blocks, Tree::Taxonomy] {
             let focused = matches!(event, Event::Focus(focused, _) if focused == tree);
             if focused || before.root(tree) != after.root(tree) {
                 self.disclosure(tree).set(Disclosure::default());
@@ -404,9 +404,9 @@ pub(crate) fn Dendrogram(tree: Tree) -> Element {
     let drawing = drawing.read();
     let side = 2.0 * VIEWBOX_HALF;
     let (title, hint) = match tree {
-        Tree::Chemistry => (
-            "Biosynthetic origin",
-            "The pathways that supply the core skeleton, then its building blocks, their numbers and the partners that hang on it through esters or ethers. Methyl and sugar units are left out. Select a name to filter the atlas. Press a ring to open a node, or the dot of an open node to zoom on it, which closes the nodes beside it. Double-click a name to draw the tree from that node.",
+        Tree::Blocks => (
+            "Building blocks",
+            "What a structure is made of, predicted from the structure. From the centre, the pathways that supply the core skeleton, then its building blocks, their numbers as a formula and the partners that hang on it through esters or ethers. Methyl and sugar units are left out. Select a name to filter the atlas. Press a ring to open a node, or the dot of an open node to zoom on it, which closes the nodes beside it. Double-click a name to draw the tree from that node.",
         ),
         Tree::Taxonomy => (
             "Tree of life",
@@ -780,6 +780,7 @@ mod tests {
                 organisms: 0,
             },
             pathways: Vec::new(),
+            classes: Vec::new(),
             origins,
             taxa,
             structure_count,
@@ -787,8 +788,13 @@ mod tests {
             wikidata_shards: 1,
             has_space: false,
         };
-        Atlas::new(index, &pairs, vec![0; structure_count * PATHWAY_COUNT])
-            .expect("atlas fixture fits together")
+        Atlas::new(
+            index,
+            &pairs,
+            vec![0; structure_count * PATHWAY_COUNT],
+            vec![u8::MAX; structure_count],
+        )
+        .expect("atlas fixture fits together")
     }
 
     /// The nodes opened at first for `tree` drawn from `root` under `basis`, with room for three leaves.
@@ -835,7 +841,7 @@ mod tests {
             ),
             (Tree::Taxonomy, Some(1), Some(3), vec![Some(1), Some(3)]),
             (Tree::Taxonomy, Some(2), Some(3), vec![Some(2)]),
-            (Tree::Chemistry, None, Some(4), vec![None, Some(3), Some(4)]),
+            (Tree::Blocks, None, Some(4), vec![None, Some(3), Some(4)]),
         ] {
             assert_eq!(zoom_path(tree, &atlas, root, zoomed), path);
         }
@@ -852,8 +858,8 @@ mod tests {
                 [Some(0), Some(2)],
             ),
             (
-                Tree::Chemistry,
-                Basis::Chemistry((0..6).collect()),
+                Tree::Blocks,
+                Basis::Blocks((0..6).collect()),
                 [None, Some(0), Some(3)],
                 [None, Some(3)],
             ),
@@ -928,16 +934,11 @@ mod tests {
             HashSet::from([Some(0), Some(2)])
         );
         assert_eq!(
-            opened(
-                &atlas,
-                Tree::Chemistry,
-                None,
-                Basis::Chemistry((0..6).collect())
-            ),
+            opened(&atlas, Tree::Blocks, None, Basis::Blocks((0..6).collect())),
             HashSet::from([None, Some(0)])
         );
         assert_eq!(
-            opened(&atlas, Tree::Chemistry, None, Basis::Chemistry(vec![4, 5])),
+            opened(&atlas, Tree::Blocks, None, Basis::Blocks(vec![4, 5])),
             HashSet::from([None, Some(3)])
         );
     }
@@ -951,13 +952,7 @@ mod tests {
         let atlas = make_atlas(&taxa, &origins, 32);
         for (tree, root, basis, last, whole) in [
             (Tree::Taxonomy, Some(0), Basis::Taxonomy(None), 32, 1),
-            (
-                Tree::Chemistry,
-                None,
-                Basis::Chemistry((0..32).collect()),
-                31,
-                32,
-            ),
+            (Tree::Blocks, None, Basis::Blocks((0..32).collect()), 31, 32),
         ] {
             let mut counted = Counted::new(tree);
             counted.set_basis(&Rc::new(basis));

@@ -45,10 +45,12 @@ pub(crate) fn ShareBar(segments: Vec<Segment>, remainder: usize) -> Element {
     }
 }
 
+/// The colour of each pathway, under the word that names what the colours stand for.
 #[component]
 pub(crate) fn Legend() -> Element {
     rsx! {
         ul { class: "legend",
+            li { "Pathways" }
             for pathway in PATHWAYS {
                 li {
                     span { class: "swatch {pathway_class(pathway)}" }
