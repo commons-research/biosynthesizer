@@ -184,9 +184,9 @@ pub(crate) fn Classifier() -> Element {
                             th { "Name" }
                             th { "SMILES" }
                             th { "Class" }
+                            th { "Building blocks" }
                             th { "Pathways" }
                             th { "Carbons per pathway" }
-                            th { "Blocks" }
                         }
                     }
                     tbody {
@@ -202,11 +202,11 @@ pub(crate) fn Classifier() -> Element {
                                         td { title: "{summary.class}",
                                             {summary.class.rsplit(" > ").next().unwrap_or_default().to_owned()}
                                         }
+                                        td { "{summary.formula}" }
                                         td {
                                             PathwayBar { shares: summary.shares, carbon_count: summary.carbon_count }
                                         }
                                         td { "{summary.pathways}" }
-                                        td { "{summary.blocks}" }
                                     },
                                     Err(error) => rsx! {
                                         td { class: "notice", colspan: "4", {error} }

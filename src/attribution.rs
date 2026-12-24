@@ -96,6 +96,18 @@ impl Skeleton {
     }
 }
 
+/// Number of units a formula gives `block`, for `units` located units that hold `carbons` carbons.
+///
+/// Acetate and isoprene units are counted from their carbons, two and five to a unit, because
+/// the rules also claim the shortened ends of a chain as units.
+const fn counted_units(block: BuildingBlock, units: usize, carbons: usize) -> usize {
+    match block {
+        BuildingBlock::C2 => carbons.div_ceil(2),
+        BuildingBlock::C5 => carbons.div_ceil(5),
+        _ => units,
+    }
+}
+
 /// Carbon atoms one pathway supplies to a structure.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PathwayShare {
@@ -233,6 +245,29 @@ impl Attribution {
             .map(|(block, count)| format!("{block}:{count}"))
             .collect();
         entries.join(";")
+    }
+
+    /// Number of units of each block in the whole structure, in the order of [`BuildingBlock`].
+    ///
+    /// Acetate and isoprene units are counted from their carbons, as [`Skeleton::formula`]
+    /// counts them, so a structure and its core skeleton agree on the units they share.
+    #[must_use]
+    pub fn formula(&self) -> Vec<(BuildingBlock, usize)> {
+        let mut blocks: Vec<(BuildingBlock, usize, usize)> = Vec::new();
+        for unit in &self.units {
+            match blocks.iter_mut().find(|entry| entry.0 == unit.block) {
+                Some(entry) => {
+                    entry.1 += 1;
+                    entry.2 += unit.carbons;
+                }
+                None => blocks.push((unit.block, 1, unit.carbons)),
+            }
+        }
+        blocks.sort_unstable_by_key(|entry| entry.0);
+        blocks
+            .into_iter()
+            .map(|(block, units, carbons)| (block, counted_units(block, units, carbons)))
+            .collect()
     }
 
     /// The largest skeleton of the structure, absent when every carbon is in a sugar unit or in a one-carbon unit on a heteroatom.
@@ -628,14 +663,7 @@ impl<'a> Workspace<'a> {
                 carbon_atoms,
                 formula: blocks
                     .into_iter()
-                    .map(|(block, units, carbons)| {
-                        let count = match block {
-                            BuildingBlock::C2 => carbons.div_ceil(2),
-                            BuildingBlock::C5 => carbons.div_ceil(5),
-                            _ => units,
-                        };
-                        (block, count)
-                    })
+                    .map(|(block, units, carbons)| (block, counted_units(block, units, carbons)))
                     .collect(),
             });
         }

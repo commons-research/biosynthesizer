@@ -166,8 +166,9 @@ pub struct Detail {
     pub class: String,
     /// Carbon count of each pathway, such as `shikimate:9;acetate:6`.
     pub pathways: String,
-    /// Number of units of each block, such as `C6C3:1;C2:3`.
-    pub blocks: String,
+    /// Number of units of each block in the whole structure as a reader sees it, such as
+    /// `C6C3 + 3 × C2 + sugar`, empty for a structure without a building block.
+    pub formula: String,
 }
 
 /// Reasons the files of an atlas do not fit together.

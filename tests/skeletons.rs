@@ -1,6 +1,6 @@
 //! The core skeleton of a structure and the partners that hang on it through esters, ethers or sugars.
 
-use biosynthesizer::{Attribution, Attributor, BuildingBlock};
+use biosynthesizer::{Attribution, Attributor, BuildingBlock, formula_text};
 
 fn attribute(smiles: &str) -> Attribution {
     Attributor::new()
@@ -116,4 +116,63 @@ fn another_molecule_of_a_mixture_is_not_a_partner() {
     let mixture = attribute("CCCCCCCC(=O)O.CC(=O)O");
     assert_eq!(mixture.core_summary(), "C2:4");
     assert_eq!(mixture.partners(), []);
+}
+
+/// The formula of the whole structure as a reader sees it.
+fn formula(smiles: &str) -> String {
+    formula_text(&attribute(smiles).formula())
+}
+
+#[test]
+fn the_formula_of_a_structure_counts_chain_units_from_carbons_and_every_other_unit_once() {
+    let cholesteryl_acetate = attribute("CC(C)CCCC(C)C1CCC2C3CC=C4CC(OC(C)=O)CCC4(C)C3CCC12C");
+    assert_eq!(cholesteryl_acetate.block_summary(), "C5:8;C2:1");
+    assert_eq!(
+        cholesteryl_acetate.formula(),
+        [(BuildingBlock::C2, 1), (BuildingBlock::C5, 6)]
+    );
+    assert_eq!(formula_text(&cholesteryl_acetate.formula()), "6 × C5 + C2");
+}
+
+#[test]
+fn the_formula_of_a_structure_holds_the_sugar_and_one_carbon_units_its_skeletons_leave_out() {
+    assert_eq!(
+        formula("O=C1CC(c2ccc(O)cc2)Oc2cc(O)cc(O)c12"),
+        "C6C3 + 3 × C2"
+    );
+    assert_eq!(
+        formula("CC1OC(Oc2c(-c3ccc(O)c(O)c3)oc3cc(O)cc(O)c3c2=O)C(O)C(O)C1O"),
+        "C6C3 + 3 × C2 + sugar"
+    );
+    assert_eq!(formula("COc1cc(C=O)ccc1O"), "C6C1 + C1");
+    assert_eq!(
+        formula(
+            "C=C[C@H]1[C@@H](OC=C([C@H]1C[C@H]2C3=C(CCN2)C4=CC=CC=C4N3)C(=O)OC)O[C@H]5[C@@H]([C@H]([C@@H]([C@H](O5)CO)O)O)O"
+        ),
+        "indole.C2N + secologanin + sugar + C1"
+    );
+    assert_eq!(formula("O"), "");
+}
+
+#[test]
+fn a_formula_is_written_in_reading_order_whatever_order_it_is_given_in() {
+    assert_eq!(
+        formula_text(&[
+            (BuildingBlock::C1, 2),
+            (BuildingBlock::C2, 3),
+            (BuildingBlock::Sugar, 1),
+            (BuildingBlock::C6C3, 1),
+            (BuildingBlock::IndoleC2N, 1),
+        ]),
+        "indole.C2N + C6C3 + 3 × C2 + sugar + 2 × C1"
+    );
+    assert_eq!(formula_text(&[]), "");
+    let every_block: Vec<(BuildingBlock, usize)> = BuildingBlock::ALL
+        .into_iter()
+        .map(|block| (block, 1))
+        .collect();
+    assert_eq!(
+        formula_text(&every_block).split(" + ").count(),
+        BuildingBlock::ALL.len()
+    );
 }

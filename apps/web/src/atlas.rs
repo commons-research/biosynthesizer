@@ -15,7 +15,7 @@ use crate::{
     lens::{Event, Lens, Tree},
     outline::{ClassOutline, ClassSummary, class_described, classes_found},
     space::SpaceView,
-    structure::StructureThumbnail,
+    structure::{Record, StructureThumbnail},
     summary::GroupSummary,
 };
 
@@ -777,11 +777,21 @@ fn StructureList() -> Element {
                                     title: "{detail.wikidata} on Wikidata",
                                     "Wikidata"
                                 }
-                                span { class: "gallery-class", title: "{detail.class}",
-                                    {detail.class.rsplit(" > ").next().unwrap_or_default().to_owned()}
+                                Record {
+                                    class: rsx! {
+                                        span { class: "gallery-class", title: "{detail.class}",
+                                            {detail.class.rsplit(" > ").next().unwrap_or_default().to_owned()}
+                                        }
+                                    },
+                                    blocks: rsx! {
+                                        span { title: "{detail.formula}", {detail.formula.clone()} }
+                                    },
+                                    pathways: rsx! {
+                                        div { title: "{detail.pathways}",
+                                            ShareBar { segments: segments(&detail.pathways), remainder: 0 }
+                                        }
+                                    },
                                 }
-                                ShareBar { segments: segments(&detail.pathways), remainder: 0 }
-                                span { class: "hint", title: "{detail.pathways}", {detail.blocks.clone()} }
                             }
                         }
                     }

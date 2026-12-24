@@ -12,7 +12,6 @@ use crate::{
     address::{escape, page_address, unescape},
     atlas::Organisms,
     bar::{Legend, pathway_class},
-    classify::PathwayBar,
     proposal::proposal_address,
     reference::ReferenceLinks,
     structure::StructureDrawing,
@@ -127,7 +126,6 @@ pub(crate) fn Detail(compound: Compound, standalone: bool) -> Element {
         }
     };
     let shares = attribution.pathways();
-    let carbon_count = attribution.carbon_count();
     let unassigned = attribution.unassigned_carbons().len();
     let listed: Vec<&str> = [
         compound.smiles.as_str(),
@@ -156,7 +154,6 @@ pub(crate) fn Detail(compound: Compound, standalone: bool) -> Element {
             StructureDrawing { smiles: compound.smiles }
 
             Legend {}
-            PathwayBar { shares: shares.clone(), carbon_count }
             table { class: "results",
                 thead {
                     tr {

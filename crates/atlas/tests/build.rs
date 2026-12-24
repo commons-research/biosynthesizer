@@ -96,6 +96,20 @@ fn fixture(placement: Option<&Placement>) -> Result<Built, BuildError> {
     assert_eq!(built.details[0].wikidata, "Q1");
     assert_eq!(built.details[0].pathways, "shikimate:9;acetate:6");
     assert_eq!(
+        built
+            .details
+            .iter()
+            .map(|detail| detail.formula.as_str())
+            .collect::<Vec<_>>(),
+        [
+            "C6C3 + 3 × C2",
+            "C6C3 + 3 × C2 + sugar",
+            "2 × C5",
+            "2 × C5",
+            "purine + 3 × C1"
+        ]
+    );
+    assert_eq!(
         built.details[4].class, "alkaloids > purine alkaloids",
         "caffeine carries its class lineage"
     );
