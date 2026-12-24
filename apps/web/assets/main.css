@@ -621,8 +621,35 @@ code.smarts {
   white-space: nowrap;
 }
 
-.structure-class {
+.record {
+  margin: 0;
+  min-width: 0;
+}
+
+.record dt {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+
+.record dd {
+  margin: 0 0 0.5rem;
+  min-width: 0;
+}
+
+.structure .record {
   flex: 1 1 14rem;
+}
+
+.structure .record .formula {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.gallery-card .record dd {
+  margin-bottom: 0.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lineage {

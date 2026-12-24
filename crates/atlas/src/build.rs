@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use biosynthesizer::{Attribution, Attributor, BuildingBlock, Class, Pathway};
+use biosynthesizer::{Attribution, Attributor, BuildingBlock, Class, Pathway, formula_text};
 use csv::StringRecord;
 use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use rayon::prelude::*;
@@ -47,27 +47,6 @@ pub(crate) const LOTUS_LINEAGE_COLUMNS: [&str; 7] = [
     "organism_taxonomy_05order",
     "organism_taxonomy_06family",
     "organism_taxonomy_08genus",
-];
-
-/// Order in which a formula lists its blocks, nitrogen and aromatic units before the chain units.
-const BLOCK_ORDER: [BuildingBlock; 17] = [
-    BuildingBlock::IndoleC2N,
-    BuildingBlock::C6C2N,
-    BuildingBlock::Anthranilate,
-    BuildingBlock::C6C3,
-    BuildingBlock::C6C2,
-    BuildingBlock::C6C1,
-    BuildingBlock::Purine,
-    BuildingBlock::NicotinicAcid,
-    BuildingBlock::Histidine,
-    BuildingBlock::C4N,
-    BuildingBlock::C5N,
-    BuildingBlock::AminoAcid,
-    BuildingBlock::Secologanin,
-    BuildingBlock::C5,
-    BuildingBlock::C2,
-    BuildingBlock::Sugar,
-    BuildingBlock::C1,
 ];
 
 /// One row of a structure-organism table.
@@ -165,30 +144,7 @@ struct Classified {
     class_byte: u8,
     shares: [u8; PATHWAY_COUNT],
     pathways: String,
-    blocks: String,
-}
-
-/// Writes the number of units of each block, such as `C6C3 + 3 × C2`.
-fn formula_label(formula: &[(BuildingBlock, usize)]) -> String {
-    let blocks: Vec<String> = formula
-        .iter()
-        .map(|&(block, count)| {
-            if count == 1 {
-                block.name().to_owned()
-            } else {
-                format!("{count} × {block}")
-            }
-        })
-        .collect();
-    blocks.join(" + ")
-}
-
-/// Lists the entries of `formula` in the order of [`BLOCK_ORDER`].
-fn in_block_order(formula: &[(BuildingBlock, usize)]) -> Vec<(BuildingBlock, usize)> {
-    BLOCK_ORDER
-        .iter()
-        .filter_map(|&block| formula.iter().find(|entry| entry.0 == block).copied())
-        .collect()
+    formula: String,
 }
 
 /// Labels of the nodes of the biosynthetic hierarchy a structure belongs to, widest first.
@@ -197,19 +153,10 @@ fn in_block_order(formula: &[(BuildingBlock, usize)]) -> Vec<(BuildingBlock, usi
 /// of units of each, and the partners that hang on it. A structure made of sugar and one-carbon
 /// units alone has no core skeleton and is filed by those units.
 fn lineage(attribution: &Attribution) -> Vec<String> {
-    let formula = attribution.core().map_or_else(
-        || {
-            let mut units: Vec<(BuildingBlock, usize)> = Vec::new();
-            for unit in attribution.units() {
-                match units.iter_mut().find(|entry| entry.0 == unit.block()) {
-                    Some(entry) => entry.1 += 1,
-                    None => units.push((unit.block(), 1)),
-                }
-            }
-            in_block_order(&units)
-        },
-        |core| in_block_order(core.formula()),
-    );
+    let whole = attribution.formula();
+    let formula = attribution
+        .core()
+        .map_or(whole.as_slice(), |core| core.formula());
     if formula.is_empty() {
         return vec!["no building block".to_owned()];
     }
@@ -218,7 +165,8 @@ fn lineage(attribution: &Attribution) -> Vec<String> {
         .filter(|&pathway| formula.iter().any(|(block, _)| block.pathway() == pathway))
         .map(Pathway::name)
         .collect();
-    let blocks: Vec<&str> = formula.iter().map(|(block, _)| block.name()).collect();
+    let blocks: Vec<(BuildingBlock, usize)> =
+        formula.iter().map(|&(block, _)| (block, 1)).collect();
     let partners: BTreeSet<String> = attribution
         .partners()
         .iter()
@@ -226,14 +174,14 @@ fn lineage(attribution: &Attribution) -> Vec<String> {
             if partner.formula().is_empty() {
                 "unassigned carbons".to_owned()
             } else {
-                formula_label(&in_block_order(partner.formula()))
+                formula_text(partner.formula())
             }
         })
         .collect();
     vec![
         pathways.join(" + "),
-        blocks.join(" + "),
-        formula_label(&formula),
+        formula_text(&blocks),
+        formula_text(formula),
         if partners.is_empty() {
             "no partner".to_owned()
         } else {
@@ -258,7 +206,7 @@ fn classify(attributor: &Attributor, smiles: &str) -> Classified {
             class_byte: NO_CLASS,
             shares: [0; PATHWAY_COUNT],
             pathways: String::new(),
-            blocks: String::new(),
+            formula: String::new(),
         };
     };
     let carbon_count = attribution.carbon_count().max(1);
@@ -277,7 +225,7 @@ fn classify(attributor: &Attributor, smiles: &str) -> Classified {
             .unwrap_or(NO_CLASS),
         shares,
         pathways: attribution.pathway_summary(),
-        blocks: attribution.block_summary(),
+        formula: formula_text(&attribution.formula()),
     }
 }
 
@@ -509,7 +457,7 @@ pub fn build(
             wikidata: identifier(&record.structure).to_owned(),
             class: class.class.clone(),
             pathways: class.pathways.clone(),
-            blocks: class.blocks.clone(),
+            formula: class.formula.clone(),
         })
         .collect();
     let mut wikidata = vec![BTreeMap::new(); WIKIDATA_SHARDS];

@@ -2,11 +2,11 @@
 
 use std::rc::Rc;
 
-use biosynthesizer::{Attribution, Attributor, BuildingBlock, Class, Unit};
+use biosynthesizer::{Attribution, Attributor, BuildingBlock, Class, Unit, formula_text};
 use biosynthesizer_depict::{DepictError, HighlightGroup, depict, depict_molecule, render_svg};
 use dioxus::prelude::*;
 
-use crate::{Navigation, bar::pathway_class, reference::ReferenceLinks};
+use crate::{Navigation, bar::pathway_class, classify::PathwayBar, reference::ReferenceLinks};
 
 /// Style class that shades a unit in the colour of its pathway.
 fn pathway_shade(unit: &Unit) -> String {
@@ -109,7 +109,22 @@ pub(crate) fn BlockDrawing(block: BuildingBlock) -> Element {
     }
 }
 
-/// The structure with every unit shaded, followed by its class and the works behind the class.
+/// The three lines that describe a structure wherever one is shown, in one order and under the same labels.
+#[component]
+pub(crate) fn Record(class: Element, blocks: Element, pathways: Element) -> Element {
+    rsx! {
+        dl { class: "record",
+            dt { "Class" }
+            dd { {class} }
+            dt { "Building blocks" }
+            dd { {blocks} }
+            dt { "Pathways" }
+            dd { {pathways} }
+        }
+    }
+}
+
+/// The structure with every unit shaded, followed by its class with the works behind it, its building blocks and its pathways.
 #[component]
 pub(crate) fn StructureDrawing(smiles: String) -> Element {
     let attributor = use_context::<Rc<Attributor>>();
@@ -119,6 +134,7 @@ pub(crate) fn StructureDrawing(smiles: String) -> Element {
     let navigation = use_context::<Navigation>();
     let lineage = attribution.class().map(Class::lineage).unwrap_or_default();
     let reference = attribution.class().map(Class::reference);
+    let formula = formula_text(&attribution.formula());
     rsx! {
         div { class: "structure",
             match drawing(&attribution, pathway_shade) {
@@ -129,28 +145,40 @@ pub(crate) fn StructureDrawing(smiles: String) -> Element {
                     p { class: "notice", "The structure could not be drawn. {error}" }
                 },
             }
-            div { class: "structure-class",
-                if lineage.is_empty() {
-                    span { class: "hint", "No class fits this structure." }
-                } else {
-                    ol { class: "lineage",
-                        for class in lineage {
-                            li {
-                                button {
-                                    class: "link",
-                                    title: "Show this class",
-                                    onclick: move |_| navigation.open_class(class),
-                                    {class.name()}
+            Record {
+                class: rsx! {
+                    if lineage.is_empty() {
+                        span { class: "hint", "No class fits this structure." }
+                    } else {
+                        ol { class: "lineage",
+                            for class in lineage {
+                                li {
+                                    button {
+                                        class: "link",
+                                        title: "Show this class",
+                                        onclick: move |_| navigation.open_class(class),
+                                        {class.name()}
+                                    }
                                 }
                             }
                         }
-                    }
-                    if let Some(reference) = reference {
-                        span { class: "hint",
-                            ReferenceLinks { reference }
+                        if let Some(reference) = reference {
+                            span { class: "hint",
+                                ReferenceLinks { reference }
+                            }
                         }
                     }
-                }
+                },
+                blocks: rsx! {
+                    if formula.is_empty() {
+                        span { class: "hint", "No building block was found." }
+                    } else {
+                        span { class: "formula", {formula} }
+                    }
+                },
+                pathways: rsx! {
+                    PathwayBar { shares: attribution.pathways(), carbon_count: attribution.carbon_count() }
+                },
             }
         }
     }

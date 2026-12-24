@@ -1,6 +1,6 @@
 //! Reading of pasted or uploaded structure lists and rendering of their results.
 
-use biosynthesizer::{Attributor, PathwayShare};
+use biosynthesizer::{Attributor, PathwayShare, formula_text};
 
 /// One structure to attribute, with the label the user gave it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,6 +18,8 @@ pub(crate) struct Summary {
     pub(crate) class: String,
     pub(crate) pathways: String,
     pub(crate) blocks: String,
+    /// Number of units of each block as a reader sees it, such as `C6C3 + 3 × C2`.
+    pub(crate) formula: String,
     pub(crate) coverage: f64,
     /// Addresses of the works behind the class and the units, written apart by `;`.
     pub(crate) sources: String,
@@ -92,6 +94,7 @@ pub(crate) fn attribute_entry(attributor: &Attributor, entry: Entry) -> Row {
             class: attribution.class_summary(),
             pathways: attribution.pathway_summary(),
             blocks: attribution.block_summary(),
+            formula: formula_text(&attribution.formula()),
             coverage: attribution.coverage(),
             sources: attribution.source_summary(),
         })

@@ -166,6 +166,46 @@ impl BuildingBlock {
     }
 }
 
+const READING_ORDER: [BuildingBlock; 17] = [
+    BuildingBlock::IndoleC2N,
+    BuildingBlock::C6C2N,
+    BuildingBlock::Anthranilate,
+    BuildingBlock::C6C3,
+    BuildingBlock::C6C2,
+    BuildingBlock::C6C1,
+    BuildingBlock::Purine,
+    BuildingBlock::NicotinicAcid,
+    BuildingBlock::Histidine,
+    BuildingBlock::C4N,
+    BuildingBlock::C5N,
+    BuildingBlock::AminoAcid,
+    BuildingBlock::Secologanin,
+    BuildingBlock::C5,
+    BuildingBlock::C2,
+    BuildingBlock::Sugar,
+    BuildingBlock::C1,
+];
+
+/// Writes the number of units of each block for a reader, as in `C6C3 + 3 × C2`.
+///
+/// Whatever order `formula` lists them in, the units that hold nitrogen or an aromatic ring
+/// come first, then the chain units, then the sugar and one-carbon units.
+#[must_use]
+pub fn formula_text(formula: &[(BuildingBlock, usize)]) -> String {
+    let written: Vec<String> = READING_ORDER
+        .iter()
+        .filter_map(|&block| formula.iter().find(|entry| entry.0 == block))
+        .map(|&(block, count)| {
+            if count == 1 {
+                block.name().to_owned()
+            } else {
+                format!("{count} × {block}")
+            }
+        })
+        .collect();
+    written.join(" + ")
+}
+
 impl fmt::Display for BuildingBlock {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(self.name())

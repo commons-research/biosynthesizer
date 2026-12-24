@@ -12,7 +12,7 @@ mod reference;
 mod rules;
 
 pub use attribution::{Attribution, Attributor, PathwayShare, Skeleton, Unit};
-pub use building_block::BuildingBlock;
+pub use building_block::{BuildingBlock, formula_text};
 pub use class::Class;
 pub use classification::{ClassRule, Requirement, class_rules};
 pub use error::Error;
